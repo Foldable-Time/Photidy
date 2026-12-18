@@ -1,38 +1,47 @@
 package app.photidy.core.designsystem.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
@@ -54,6 +63,30 @@ private fun rememberPressScale(
 }
 
 @Composable
+private fun Modifier.buttonHardShadow(enabled: Boolean): Modifier {
+    val colors = PhotidyTheme.colors
+    val tokens = PhotidyTheme.style
+    if (!tokens.hardShadow) return this
+    return drawBehind {
+        val offset = 4.dp.toPx()
+        val shadowColor = if (colors.isDark && enabled) {
+            colors.textPrimary.copy(alpha = 0.55f)
+        } else {
+            colors.shadow
+        }
+        drawRoundRect(
+            color = shadowColor,
+            topLeft = Offset(offset, offset),
+            size = Size(
+                width = (size.width - offset).coerceAtLeast(0f),
+                height = (size.height - offset).coerceAtLeast(0f),
+            ),
+            cornerRadius = CornerRadius(tokens.smallCorner.toPx()),
+        )
+    }
+}
+
+@Composable
 fun PhotidyPrimaryButton(
     text: String,
     onClick: () -> Unit,
@@ -62,36 +95,94 @@ fun PhotidyPrimaryButton(
     leadingIcon: ImageVector? = null,
 ) {
     val colors = PhotidyTheme.colors
+    val tokens = PhotidyTheme.style
+    val animations = PhotidyTheme.animationsEnabled
     val interactionSource = remember { MutableInteractionSource() }
-    val scale = rememberPressScale(interactionSource, pressedScale = 0.96f)
-    Button(
-        onClick = onClick,
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled && animations) 0.96f else 1f,
+        animationSpec = tween(durationMillis = if (animations) 110 else 0),
+        label = "primary-press",
+    )
+    val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
+    val fill: Brush = if (tokens.glass) {
+        Brush.verticalGradient(
+            listOf(
+                colors.accent.copy(alpha = 0.94f),
+                colors.accent,
+            ),
+        )
+    } else {
+        SolidColor(colors.accent)
+    }
+    Box(
         modifier = modifier
             .heightIn(min = 52.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            },
-        enabled = enabled,
-        shape = CircleShape,
-        interactionSource = interactionSource,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.accent,
-            contentColor = colors.onAccent,
-            disabledContainerColor = colors.accent.copy(alpha = 0.32f),
-            disabledContentColor = colors.onAccent.copy(alpha = 0.7f),
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-        contentPadding = PaddingValues(
-            horizontal = PhotidySpacing.xxl,
-            vertical = PhotidySpacing.md,
-        ),
+                alpha = if (enabled) 1f else 0.42f
+            }
+            .buttonHardShadow(enabled)
+            .then(
+                if (tokens.glass) {
+                    Modifier.shadow(
+                        elevation = 10.dp,
+                        shape = shape,
+                        ambientColor = colors.accent.copy(alpha = 0.45f),
+                        spotColor = colors.accent.copy(alpha = 0.32f),
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .clip(shape)
+            .background(fill, shape)
+            .border(
+                width = tokens.borderWidth,
+                color = if (tokens.hardShadow) colors.textPrimary else Color.White.copy(alpha = 0.22f),
+                shape = shape,
+            )
+            .drawWithContent {
+                drawContent()
+                if (tokens.glass) {
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.32f),
+                        start = Offset(size.height * 0.2f, 1.5f),
+                        end = Offset(size.width - size.height * 0.2f, 1.5f),
+                        strokeWidth = 1.5f,
+                    )
+                }
+            }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = PhotidySpacing.xxl, vertical = PhotidySpacing.md),
+        contentAlignment = Alignment.Center,
     ) {
-        if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(PhotidySizes.iconSmall))
-            Spacer(Modifier.width(PhotidySpacing.sm))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    leadingIcon,
+                    contentDescription = null,
+                    tint = colors.onAccent,
+                    modifier = Modifier.size(PhotidySizes.iconSmall),
+                )
+                Spacer(Modifier.width(PhotidySpacing.sm))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.onAccent,
+            )
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -104,35 +195,94 @@ fun PhotidySecondaryButton(
     leadingIcon: ImageVector? = null,
 ) {
     val colors = PhotidyTheme.colors
+    val tokens = PhotidyTheme.style
+    val animations = PhotidyTheme.animationsEnabled
     val interactionSource = remember { MutableInteractionSource() }
-    val scale = rememberPressScale(interactionSource, pressedScale = 0.96f)
-    OutlinedButton(
-        onClick = onClick,
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled && animations) 0.96f else 1f,
+        animationSpec = tween(durationMillis = if (animations) 110 else 0),
+        label = "secondary-press",
+    )
+    val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
+    val fill: Brush = if (tokens.glass) {
+        Brush.verticalGradient(
+            listOf(
+                colors.glass(1.6f),
+                colors.glass(0.7f),
+            ),
+        )
+    } else {
+        SolidColor(colors.surface)
+    }
+    Box(
         modifier = modifier
             .heightIn(min = 52.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            },
-        enabled = enabled,
-        shape = CircleShape,
-        interactionSource = interactionSource,
-        border = BorderStroke(1.dp, colors.glassBorder),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = colors.glass(0.75f),
-            contentColor = colors.textPrimary,
-            disabledContentColor = colors.textTertiary,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = PhotidySpacing.xxl,
-            vertical = PhotidySpacing.md,
-        ),
+                alpha = if (enabled) 1f else 0.42f
+            }
+            .buttonHardShadow(enabled)
+            .then(
+                if (tokens.glass) {
+                    Modifier.shadow(
+                        elevation = 5.dp,
+                        shape = shape,
+                        ambientColor = colors.shadow.copy(alpha = 0.20f),
+                        spotColor = colors.shadow.copy(alpha = 0.22f),
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .clip(shape)
+            .background(fill, shape)
+            .border(
+                width = tokens.borderWidth,
+                color = if (tokens.glass) Color.White.copy(alpha = 0.45f) else colors.glassBorder,
+                shape = shape,
+            )
+            .drawWithContent {
+                drawContent()
+                if (tokens.glass) {
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.45f),
+                        start = Offset(size.height * 0.2f, 1.5f),
+                        end = Offset(size.width - size.height * 0.2f, 1.5f),
+                        strokeWidth = 1.5f,
+                    )
+                }
+            }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = PhotidySpacing.xxl, vertical = PhotidySpacing.md),
+        contentAlignment = Alignment.Center,
     ) {
-        if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(PhotidySizes.iconSmall))
-            Spacer(Modifier.width(PhotidySpacing.sm))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    leadingIcon,
+                    contentDescription = null,
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(PhotidySizes.iconSmall),
+                )
+                Spacer(Modifier.width(PhotidySpacing.sm))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textPrimary,
+            )
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -69,10 +70,13 @@ import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SwipeDirection
 import app.photidy.core.model.VisualStyle
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.sin
 
 @Composable
 fun PhotoCardStack(
@@ -83,6 +87,7 @@ fun PhotoCardStack(
     onSwipe: (SwipeDirection) -> Unit,
     modifier: Modifier = Modifier,
     onDragDirectionChanged: (SwipeDirection?) -> Unit = {},
+    onThresholdReached: () -> Unit = {},
 ) {
     val colors = PhotidyTheme.colors
     val locale: Locale = LocalConfiguration.current.locales[0]
@@ -130,6 +135,7 @@ fun PhotoCardStack(
                 onOpenDetail = onOpenDetail,
                 onSwipe = onSwipe,
                 onDragDirectionChanged = onDragDirectionChanged,
+                onThresholdReached = onThresholdReached,
                 modifier = Modifier
                     .matchParentSize()
                     .shadow(16.dp, corner, clip = false),
@@ -153,6 +159,7 @@ private fun SwipeablePhotoCard(
     onOpenDetail: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onDragDirectionChanged: (SwipeDirection?) -> Unit,
+    onThresholdReached: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = PhotidyTheme.colors
@@ -168,8 +175,11 @@ private fun SwipeablePhotoCard(
     val animatedOffset = remember(item.photo.id) {
         Animatable(Offset.Zero, Offset.VectorConverter)
     }
+    val exitProgress = remember(item.photo.id) { Animatable(0f) }
     var dragging by remember(item.photo.id) { mutableStateOf(false) }
     var dragDirection by remember(item.photo.id) { mutableStateOf<SwipeDirection?>(null) }
+    var exitAction by remember(item.photo.id) { mutableStateOf(GestureAction.NONE) }
+    var thresholdFired by remember(item.photo.id) { mutableStateOf(false) }
     var animationJob by remember(item.photo.id) { mutableStateOf<Job?>(null) }
     var committed by remember(item.photo.id) { mutableStateOf(false) }
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -218,6 +228,9 @@ private fun SwipeablePhotoCard(
                             dragOffset.value = Offset.Zero
                             dragging = true
                             dragDirection = null
+                            exitAction = GestureAction.NONE
+                            thresholdFired = false
+                            scope.launch { exitProgress.snapTo(0f) }
                         }
                     },
                     onDrag = drag@{ change, delta ->
@@ -228,6 +241,15 @@ private fun SwipeablePhotoCard(
                         if (newDirection != dragDirection) {
                             dragDirection = newDirection
                             onDragDirectionChanged(newDirection)
+                            thresholdFired = false
+                        }
+                        if (!thresholdFired && newDirection != null) {
+                            val progress = directionalDistance(dragOffset.value, newDirection) /
+                                thresholdFor(newDirection, widthPx, heightPx)
+                            if (progress >= 1f) {
+                                thresholdFired = true
+                                onThresholdReached()
+                            }
                         }
                         change.consume()
                     },
@@ -269,21 +291,43 @@ private fun SwipeablePhotoCard(
                                     onSwipe(commitDirection)
                                 } else {
                                     committed = true
-                                    val exit = exitOffset(
-                                        commitDirection,
-                                        widthPx,
-                                        heightPx,
-                                        startOffset,
+                                    exitAction = releaseAction
+                                    val exit = exitOffsetFor(
+                                        direction = commitDirection,
+                                        action = releaseAction,
+                                        width = widthPx,
+                                        height = heightPx,
+                                        current = startOffset,
                                     )
+                                    exitProgress.snapTo(0f)
                                     if (animations) {
-                                        animatedOffset.animateTo(
-                                            targetValue = exit,
-                                            animationSpec = tween(
-                                                durationMillis = 260,
-                                                easing = motion.easingStandard,
-                                            ),
+                                        val exitMillis = when (releaseAction) {
+                                            GestureAction.ADD_TO_DELETE_LIST -> 360
+                                            GestureAction.FAVORITE -> 360
+                                            GestureAction.ADD_TO_ALBUM -> 320
+                                            else -> 280
+                                        }
+                                        val spec = tween<Offset>(
+                                            durationMillis = exitMillis,
+                                            easing = motion.easingStandard,
                                         )
+                                        coroutineScope {
+                                            launch {
+                                                exitProgress.animateTo(
+                                                    targetValue = 1f,
+                                                    animationSpec = tween(
+                                                        durationMillis = exitMillis,
+                                                        easing = motion.easingStandard,
+                                                    ),
+                                                )
+                                            }
+                                            animatedOffset.animateTo(
+                                                targetValue = exit,
+                                                animationSpec = spec,
+                                            )
+                                        }
                                     } else {
+                                        exitProgress.snapTo(1f)
                                         animatedOffset.snapTo(exit)
                                     }
                                     onSwipe(commitDirection)
@@ -311,6 +355,7 @@ private fun SwipeablePhotoCard(
                                 animatedOffset.snapTo(Offset.Zero)
                             }
                             dragDirection = null
+                            thresholdFired = false
                             onDragDirectionChanged(null)
                         }
                     },
@@ -354,9 +399,51 @@ private fun SwipeablePhotoCard(
                     translationX = offset.x
                     translationY = offset.y
                     val progress = currentProgress()
-                    rotationZ = (offset.x / widthPx.coerceAtLeast(1f)) * 8f
-                    scaleX = 1f - progress * 0.015f
-                    scaleY = 1f - progress * 0.015f
+                    val exit = exitProgress.value
+                    var rotation = (offset.x / widthPx.coerceAtLeast(1f)) * 8f
+                    var scale = 1f - progress * 0.015f
+                    var layerAlpha = 1f
+                    when (action) {
+                        GestureAction.ADD_TO_DELETE_LIST -> scale *= 1f - 0.05f * progress
+                        GestureAction.KEEP -> scale *= 1f + 0.02f * progress
+                        GestureAction.FAVORITE -> {
+                            scale *= 1f + 0.04f * progress
+                            translationY -= progress * 8f
+                        }
+                        GestureAction.ADD_TO_ALBUM -> scale *= 1f - 0.05f * progress
+                        else -> Unit
+                    }
+                    if (exit > 0f && exitAction != GestureAction.NONE) {
+                        val side = if (offset.x >= 0f) 1f else -1f
+                        when (exitAction) {
+                            GestureAction.ADD_TO_DELETE_LIST -> {
+                                // Crumple into a paper ball: shrink, darken and fold in place.
+                                scale *= 1f - 0.86f * exit
+                                rotation += side * 6f * exit
+                                layerAlpha = 1f - 0.18f * exit
+                            }
+                            GestureAction.KEEP -> {
+                                // Stamp passes: a firm press then a brisk slide out.
+                                scale *= 1f - 0.06f * exit
+                            }
+                            GestureAction.FAVORITE -> {
+                                // Float upward with a soft glow.
+                                scale *= 1f + 0.05f * exit
+                                layerAlpha = 1f - 0.12f * exit
+                            }
+                            GestureAction.ADD_TO_ALBUM -> {
+                                // Fold the photo toward the album corner.
+                                scale *= 1f - 0.45f * exit
+                                rotation += 6f * exit
+                                layerAlpha = 1f - 0.65f * exit
+                            }
+                            else -> Unit
+                        }
+                    }
+                    scaleX = scale
+                    scaleY = scale
+                    rotationZ = rotation.coerceIn(-8f, 8f)
+                    alpha = layerAlpha
                 },
         ) {
             PhotoCardFace(
@@ -367,6 +454,14 @@ private fun SwipeablePhotoCard(
                     .matchParentSize()
                     .clip(corner)
                     .background(colors.surface),
+            )
+            PhotoEffectOverlay(
+                action = action,
+                dragProgress = currentProgress,
+                exitProgress = { exitProgress.value },
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(corner),
             )
             if (action != GestureAction.NONE) {
                 Box(
@@ -395,9 +490,9 @@ private fun SwipeablePhotoCard(
                 modifier = Modifier
                     .matchParentSize()
                     .clip(corner)
-                    .graphicsLayer { alpha = 0.55f * currentProgress() }
+                    .graphicsLayer { alpha = 0.7f * currentProgress() }
                     .border(
-                        width = 2.dp,
+                        width = 3.dp,
                         color = actionColor(action, colors),
                         shape = corner,
                     ),
@@ -507,6 +602,10 @@ private fun PhotoCardFace(
     }
 }
 
+/**
+ * Big, high-contrast direction badge with a glass body: a bright ring, a saturated icon disc
+ * with an outer glow and white icon glyph. It stays readable over both light and dark photos.
+ */
 @Composable
 private fun ActionFeedback(
     action: GestureAction,
@@ -514,27 +613,61 @@ private fun ActionFeedback(
 ) {
     val colors = PhotidyTheme.colors
     val color = actionColor(action, colors)
+    val pillShape = RoundedCornerShape(32.dp)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
-            .background(colors.scrim.copy(alpha = 0.55f))
+            .shadow(
+                elevation = 14.dp,
+                shape = pillShape,
+                clip = false,
+                ambientColor = color.copy(alpha = 0.65f),
+                spotColor = color.copy(alpha = 0.65f),
+            )
+            .clip(pillShape)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.20f),
+                        colors.scrim.copy(alpha = 0.72f),
+                        colors.scrim.copy(alpha = 0.62f),
+                    ),
+                ),
+                shape = pillShape,
+            )
+            .border(2.dp, color.copy(alpha = 0.88f), pillShape)
             .padding(horizontal = PhotidySpacing.lg, vertical = PhotidySpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
     ) {
         Box(
             modifier = Modifier
-                .size(76.dp)
+                .size(96.dp)
+                .shadow(
+                    elevation = 16.dp,
+                    shape = CircleShape,
+                    clip = false,
+                    ambientColor = color.copy(alpha = 0.75f),
+                    spotColor = color.copy(alpha = 0.75f),
+                )
                 .clip(CircleShape)
-                .background(color.copy(alpha = 0.24f))
-                .border(2.dp, color.copy(alpha = 0.9f), CircleShape),
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.34f),
+                            color.copy(alpha = 0.46f),
+                            color.copy(alpha = 0.22f),
+                        ),
+                    ),
+                    shape = CircleShape,
+                )
+                .border(3.dp, color, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = actionIcon(action),
                 contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(42.dp),
+                tint = Color.White,
+                modifier = Modifier.size(56.dp),
             )
         }
         Text(
@@ -546,6 +679,120 @@ private fun ActionFeedback(
         )
     }
 }
+
+/** Per-direction photo effect drawn over the card while dragging and while it exits. */
+@Composable
+private fun PhotoEffectOverlay(
+    action: GestureAction,
+    dragProgress: () -> Float,
+    exitProgress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val color = actionColor(action, PhotidyTheme.colors)
+    Canvas(modifier = modifier) {
+        val exit = exitProgress().coerceIn(0f, 1f)
+        val drag = dragProgress().coerceIn(0f, 1f)
+        val progress = if (exit > 0f) exit else drag
+        if (progress <= 0.01f || action == GestureAction.NONE) return@Canvas
+        when (action) {
+            GestureAction.ADD_TO_DELETE_LIST -> {
+                // Paper creases and crumple shading.
+                drawRect(color = Color(0xFF15110C).copy(alpha = 0.30f * progress))
+                repeat(14) { index ->
+                    val fx = frac(sin(index * 12.9898f) * 43758.5453f)
+                    val fy = frac(sin(index * 78.233f) * 12543.123f)
+                    val x0 = size.width * fx
+                    val y0 = size.height * fy
+                    val x1 = x0 + (size.width * 0.5f) * (0.5f - fx)
+                    val y1 = y0 + (size.height * 0.5f) * (0.5f - fy)
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.24f * progress),
+                        start = Offset(x0, y0),
+                        end = Offset(x1, y1),
+                        strokeWidth = 3f,
+                    )
+                    drawLine(
+                        color = Color.Black.copy(alpha = 0.34f * progress),
+                        start = Offset(x0 + 4f, y0 + 4f),
+                        end = Offset(x1 + 4f, y1 + 4f),
+                        strokeWidth = 2.5f,
+                    )
+                }
+            }
+
+            GestureAction.KEEP -> {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            color.copy(alpha = 0.30f * progress),
+                            Color.Transparent,
+                        ),
+                        center = Offset(size.width * 0.5f, size.height * 0.45f),
+                        radius = max(size.width, size.height) * 0.7f,
+                    ),
+                )
+            }
+
+            GestureAction.FAVORITE -> {
+                val center = Offset(size.width * 0.5f, size.height * 0.45f)
+                val radius = max(size.width, size.height) * 0.72f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFFFFD36B).copy(alpha = 0.36f * progress),
+                            color.copy(alpha = 0.24f * progress),
+                            Color.Transparent,
+                        ),
+                        center = center,
+                        radius = radius,
+                    ),
+                    radius = radius,
+                    center = center,
+                )
+                repeat(12) { index ->
+                    val fx = 0.08f + 0.84f * frac(sin(index * 34.17f) * 9182.37f)
+                    val rise = ((index * 0.09f) + progress * 0.75f) % 1f
+                    val sparkle = (1f - rise) * progress
+                    drawCircle(
+                        color = Color(0xFFFFF3C9).copy(alpha = 0.9f * sparkle),
+                        radius = 2.5f + (index % 3) * 2f,
+                        center = Offset(
+                            x = size.width * fx,
+                            y = size.height * (0.96f - rise * 0.85f),
+                        ),
+                    )
+                }
+            }
+
+            GestureAction.ADD_TO_ALBUM -> {
+                val shade = Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(size.width, 0f)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                val sheen = Path().apply {
+                    moveTo(size.width, size.height)
+                    lineTo(size.width, 0f)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(shade, Color.Black.copy(alpha = 0.26f * progress))
+                drawPath(sheen, Color.White.copy(alpha = 0.14f * progress))
+                drawLine(
+                    color = Color.White.copy(alpha = 0.55f * progress),
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 3f,
+                )
+            }
+
+            else -> Unit
+        }
+    }
+}
+
+private fun frac(value: Float): Float = value - floor(value)
 
 private fun feedbackAlignment(direction: SwipeDirection?): Alignment = when (direction) {
     // The card moves away from the finger, so the badge sits on the side that stays visible.
@@ -578,10 +825,10 @@ internal fun actionColor(
     action: GestureAction,
     colors: app.photidy.core.designsystem.theme.PhotidyColors,
 ): Color = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> colors.danger
-    GestureAction.KEEP -> colors.success
-    GestureAction.FAVORITE -> colors.accent
-    GestureAction.ADD_TO_ALBUM -> colors.accent
+    GestureAction.ADD_TO_DELETE_LIST -> Color(0xFFFF3B30)
+    GestureAction.KEEP -> Color(0xFF2FBF71)
+    GestureAction.FAVORITE -> Color(0xFFFF4D8D)
+    GestureAction.ADD_TO_ALBUM -> Color(0xFF0A84FF)
     GestureAction.SKIP -> colors.textSecondary
     GestureAction.NONE -> colors.textTertiary
 }
@@ -626,4 +873,23 @@ private fun exitOffset(
     SwipeDirection.RIGHT -> Offset(width * 1.4f, current.y)
     SwipeDirection.UP -> Offset(current.x, -height * 1.3f)
     SwipeDirection.DOWN -> Offset(current.x, height * 1.3f)
+}
+
+private fun exitOffsetFor(
+    direction: SwipeDirection,
+    action: GestureAction,
+    width: Float,
+    height: Float,
+    current: Offset,
+): Offset = when (action) {
+    GestureAction.ADD_TO_DELETE_LIST -> Offset(
+        x = current.x * 0.35f,
+        y = current.y * 0.35f + height * 0.06f,
+    )
+    GestureAction.FAVORITE -> {
+        val base = exitOffset(direction, width, height, current)
+        Offset(base.x, base.y - height * 0.45f)
+    }
+    GestureAction.ADD_TO_ALBUM -> Offset(-width * 0.42f, height * 0.50f)
+    else -> exitOffset(direction, width, height, current)
 }

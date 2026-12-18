@@ -1,5 +1,6 @@
 package app.photidy.core.designsystem.components
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -101,6 +102,9 @@ fun PhotidyScreen(
 private fun GlassBackdrop(modifier: Modifier = Modifier) {
     val colors = PhotidyTheme.colors
     val intensity = PhotidyTheme.effectIntensity
+    val animated = PhotidyTheme.animationsEnabled
+    val driftA = glassDrift(animated, 30_000, 0f)
+    val driftB = glassDrift(animated, 44_000, 0.5f)
     Canvas(modifier = modifier) {
         drawRect(
             brush = Brush.verticalGradient(
@@ -109,8 +113,13 @@ private fun GlassBackdrop(modifier: Modifier = Modifier) {
         )
         val radius = size.width * 0.9f
         val alpha = 0.18f + 0.30f * intensity
+        val waveA = kotlin.math.sin(driftA * 2f * Math.PI.toFloat())
+        val waveB = kotlin.math.cos(driftB * 2f * Math.PI.toFloat())
 
-        val warm = Offset(size.width * 0.16f, size.height * 0.10f)
+        val warm = Offset(
+            x = size.width * (0.16f + 0.06f * waveA),
+            y = size.height * (0.10f + 0.05f * waveB),
+        )
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(colors.accentSoft.copy(alpha = alpha), Color.Transparent),
@@ -121,7 +130,10 @@ private fun GlassBackdrop(modifier: Modifier = Modifier) {
             center = warm,
         )
 
-        val cool = Offset(size.width * 0.88f, size.height * 0.82f)
+        val cool = Offset(
+            x = size.width * (0.88f - 0.05f * waveB),
+            y = size.height * (0.82f - 0.06f * waveA),
+        )
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(colors.cloudSecondary.copy(alpha = alpha * 0.85f), Color.Transparent),
@@ -131,7 +143,43 @@ private fun GlassBackdrop(modifier: Modifier = Modifier) {
             radius = radius,
             center = cool,
         )
+
+        val sheen = Offset(
+            x = size.width * (0.52f + 0.10f * waveB),
+            y = size.height * (0.42f + 0.08f * waveA),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    colors.cloudPrimary.copy(alpha = alpha * 0.55f),
+                    Color.Transparent,
+                ),
+                center = sheen,
+                radius = radius * 0.7f,
+            ),
+            radius = radius * 0.7f,
+            center = sheen,
+        )
     }
+}
+
+@Composable
+private fun glassDrift(enabled: Boolean, durationMillis: Int, initial: Float): Float {
+    if (!enabled) return initial + 0.12f
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "glass-$durationMillis")
+    val value by transition.animateFloat(
+        initialValue = initial,
+        targetValue = initial + 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = durationMillis,
+                easing = androidx.compose.animation.core.LinearEasing,
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "glass-phase-$durationMillis",
+    )
+    return value
 }
 
 /**

@@ -43,10 +43,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,6 +55,7 @@ import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.GestureAction
 import app.photidy.core.model.GestureBindings
 import app.photidy.core.model.SwipeDirection
+import app.photidy.core.platform.PhotidyHaptics
 import kotlin.math.abs
 
 /**
@@ -70,7 +70,7 @@ internal fun GestureDemoCard(
 ) {
     val colors = PhotidyTheme.colors
     val motion = PhotidyTheme.motion
-    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     val density = LocalDensity.current
     var dragging by remember { mutableStateOf(false) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
@@ -124,7 +124,7 @@ internal fun GestureDemoCard(
                         direction = demoDirection(dragOffset)
                         if (hapticsEnabled && !hapticFired && dragOffset.getDistance() > threshold) {
                             hapticFired = true
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            PhotidyHaptics.threshold(context)
                         }
                     },
                 )

@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,10 +54,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -91,6 +92,7 @@ import app.photidy.core.model.PhotoScene
 import app.photidy.core.model.PhotoState
 import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SwipeDirection
+import app.photidy.core.platform.PhotidyHaptics
 import java.util.Locale
 
 @Composable
@@ -103,7 +105,7 @@ fun OrganizerRoute(
 ) {
     val viewModel: OrganizerViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     val resources = LocalResources.current
     val undoneMessage = stringResource(LocR.string.organizer_undo_done)
     val moveFailedMessage = stringResource(LocR.string.organizer_move_failed)
@@ -145,14 +147,23 @@ fun OrganizerRoute(
     fun perform(action: GestureAction) {
         if (action == GestureAction.NONE) return
         if (state.hapticsEnabled) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (action == GestureAction.ADD_TO_DELETE_LIST) {
+                PhotidyHaptics.delete(context)
+            } else {
+                PhotidyHaptics.confirm(context)
+            }
         }
         viewModel.onAction(action)
     }
 
     fun performDirection(direction: SwipeDirection) {
         if (state.hapticsEnabled) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            val action = state.gestureBindings.actionFor(direction)
+            if (action == GestureAction.ADD_TO_DELETE_LIST) {
+                PhotidyHaptics.delete(context)
+            } else {
+                PhotidyHaptics.confirm(context)
+            }
         }
         viewModel.onDirection(direction)
     }
@@ -408,6 +419,7 @@ private fun OrganizerCardArea(
 ) {
     val colors = Theme.colors
     val animations = Theme.animationsEnabled
+    val context = LocalContext.current
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -427,6 +439,9 @@ private fun OrganizerCardArea(
                 onOpenDetail = { onOpenPhoto(item.photo.id) },
                 onSwipe = onDirection,
                 onDragDirectionChanged = onDragDirectionChanged,
+                onThresholdReached = {
+                    if (state.hapticsEnabled) PhotidyHaptics.threshold(context)
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
@@ -668,34 +683,48 @@ private fun OrganizerActionBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
+                    val vivid = actionColor(action, colors)
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(56.dp)
+                            .then(
+                                if (enabled && activeDirection == direction) {
+                                    Modifier.shadow(
+                                        elevation = 8.dp,
+                                        shape = CircleShape,
+                                        ambientColor = vivid.copy(alpha = 0.55f),
+                                        spotColor = vivid.copy(alpha = 0.55f),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(CircleShape)
                             .background(
                                 if (enabled) {
-                                    colors.accentSoft.copy(alpha = 0.7f)
+                                    vivid.copy(alpha = if (activeDirection == direction) 0.32f else 0.16f)
                                 } else {
                                     colors.backgroundSecondary
                                 },
+                            )
+                            .border(
+                                width = if (activeDirection == direction) 2.dp else 1.5.dp,
+                                color = if (enabled) vivid.copy(alpha = 0.85f) else colors.glassBorder,
+                                shape = CircleShape,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = actionIcon(action),
                             contentDescription = stringResource(actionLabelRes(action)),
-                            tint = if (enabled) {
-                                actionColor(action, colors)
-                            } else {
-                                colors.textTertiary
-                            },
-                            modifier = Modifier.size(24.dp),
+                            tint = if (enabled) vivid else colors.textTertiary,
+                            modifier = Modifier.size(30.dp),
                         )
                     }
                     Text(
                         text = stringResource(actionLabelRes(action)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (enabled) colors.textSecondary else colors.textTertiary,
+                        color = if (enabled) colors.textPrimary else colors.textTertiary,
                         maxLines = 1,
                     )
                 }

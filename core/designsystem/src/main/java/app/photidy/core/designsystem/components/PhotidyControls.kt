@@ -1,7 +1,11 @@
 package app.photidy.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,13 +14,16 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -26,11 +33,15 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +55,11 @@ data class PhotidySegment<T>(
     val label: String,
 )
 
+/**
+ * Segmented control with a shared indicator that slides like a droplet. In the glass styles
+ * the indicator stretches slightly while travelling and settles with a soft spring, and it
+ * carries a bright top sheen so it reads as liquid rather than a flat selection box.
+ */
 @Composable
 fun <T> PhotidySegmentedControl(
     options: List<PhotidySegment<T>>,
@@ -51,45 +67,120 @@ fun <T> PhotidySegmentedControl(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (options.isEmpty()) return
     val colors = PhotidyTheme.colors
+    val tokens = PhotidyTheme.style
     val animations = PhotidyTheme.animationsEnabled
-    Row(
+    val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .clip(CircleShape)
-            .background(colors.backgroundSecondary.copy(alpha = 0.65f), CircleShape)
-            .border(1.dp, colors.glassBorder, CircleShape)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        options.forEach { option ->
-            val isSelected = option.value == selected
-            val background by animateColorAsState(
-                targetValue = if (isSelected) colors.accentSoft else androidx.compose.ui.graphics.Color.Transparent,
-                animationSpec = tween(durationMillis = if (animations) 200 else 0),
-                label = "segment-background",
+            .background(
+                color = if (tokens.glass) colors.glass(1f) else colors.backgroundSecondary.copy(alpha = 0.65f),
+                shape = CircleShape,
             )
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 38.dp)
-                    .clip(CircleShape)
-                    .background(background, CircleShape)
-                    .selectable(
-                        selected = isSelected,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(option.value) },
-                    )
-                    .padding(horizontal = PhotidySpacing.sm),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = option.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isSelected) colors.textPrimary else colors.textSecondary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
+            .border(tokens.borderWidth, colors.glassBorder, CircleShape)
+            .padding(4.dp),
+    ) {
+        val itemWidth = maxWidth / options.size
+        val targetOffset = itemWidth * selectedIndex
+        val offsetX by animateDpAsState(
+            targetValue = targetOffset,
+            animationSpec = if (animations && tokens.glass) {
+                spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+            } else {
+                tween(durationMillis = if (animations) 180 else 0)
+            },
+            label = "segment-offset",
+        )
+        val stretch = remember { Animatable(1f) }
+        LaunchedEffect(selectedIndex) {
+            if (!animations || !tokens.glass) {
+                stretch.snapTo(1f)
+                return@LaunchedEffect
+            }
+            stretch.snapTo(1f)
+            stretch.animateTo(1.18f, tween(durationMillis = 90))
+            stretch.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium))
+        }
+
+        Box(
+            modifier = Modifier
+                .offset(x = offsetX)
+                .width(itemWidth)
+                .height(38.dp)
+                .graphicsLayer {
+                    scaleX = stretch.value
+                    scaleY = 1f - (stretch.value - 1f) * 0.35f
+                }
+                .then(
+                    if (tokens.glass) {
+                        Modifier.shadow(
+                            elevation = 4.dp,
+                            shape = CircleShape,
+                            ambientColor = colors.accent.copy(alpha = 0.35f),
+                            spotColor = colors.accent.copy(alpha = 0.28f),
+                        )
+                    } else {
+                        Modifier
+                    },
                 )
+                .clip(CircleShape)
+                .background(
+                    brush = if (tokens.glass) {
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (colors.isDark) 0.16f else 0.55f),
+                                colors.accentSoft.copy(alpha = 0.92f),
+                                colors.accentSoft.copy(alpha = 0.72f),
+                            ),
+                        )
+                    } else {
+                        Brush.verticalGradient(listOf(colors.accentSoft, colors.accentSoft))
+                    },
+                    shape = CircleShape,
+                )
+                .border(
+                    width = if (tokens.glass) 1.dp else 0.dp,
+                    color = Color.White.copy(alpha = if (colors.isDark) 0.18f else 0.65f),
+                    shape = CircleShape,
+                ),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(38.dp),
+        ) {
+            options.forEach { option ->
+                val isSelected = option.value == selected
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) colors.textPrimary else colors.textSecondary,
+                    animationSpec = tween(durationMillis = if (animations) 160 else 0),
+                    label = "segment-text",
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 38.dp)
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(option.value) },
+                        )
+                        .padding(horizontal = PhotidySpacing.sm),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = option.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = textColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
