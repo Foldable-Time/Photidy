@@ -2,13 +2,21 @@
   <img src="docs/assets/logo.svg" width="104" alt="Photidy logo">
 </p>
 
-<h1 align="center">Photidy · 相册轻理</h1>
+<h1 align="center">Photidy</h1>
 
 <p align="center"><b>Powerful underneath. Effortless on the surface.</b><br>
-一个安静、精致、隐私优先的 Android 本地照片整理应用。</p>
+A quiet, privacy-first photo organizer for Android.</p>
 
 <p align="center">
-  <b>简体中文</b> · <a href="README.en.md">English</a>
+  <b>English</b> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.it.md">Italiano</a>
 </p>
 
 <p align="center">
@@ -22,136 +30,136 @@
 </p>
 
 <p align="center">
-  <a href="#-下载">📥 下载</a> ·
-  <a href="#-能做什么">✨ 功能</a> ·
-  <a href="#-隐私与权限">🔒 隐私</a> ·
-  <a href="#-常见问题">❓ 常见问题</a> ·
-  <a href="#-开发者">🧑‍💻 开发者</a>
+  <a href="#-download">📥 Download</a> ·
+  <a href="#-what-it-does">✨ Features</a> ·
+  <a href="#-privacy-and-permissions">🔒 Privacy</a> ·
+  <a href="#-faq">❓ FAQ</a> ·
+  <a href="#-for-developers">🧑‍💻 Developers</a>
 </p>
 
 ---
 
-Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一次舒服的滑动，把重复、截图、连拍这些琐碎判断藏进后台，把删除与移动交还给 Android 系统确认。没有账号、没有广告、没有订阅，照片始终留在你的设备上。
+Photidy never nags you to empty your camera roll ☕️ It turns “keep or let go?” into a comfortable swipe, hides the boring parts — duplicates, screenshots, burst shots — in the background, and leaves deletion and album moves to Android's own confirmation dialogs. No account, no ads, no subscription. Your photos stay on your device.
 
 <p align="center">
-  <img src="docs/assets/screenshots/organizer.png" width="200" alt="滑动整理">
-  <img src="docs/assets/screenshots/timeline.png" width="200" alt="时间线">
-  <img src="docs/assets/screenshots/insights.png" width="200" alt="回顾与洞察">
-  <img src="docs/assets/screenshots/detail.png" width="200" alt="照片详情">
+  <img src="docs/assets/screenshots/organizer.png" width="200" alt="Swipe to tidy">
+  <img src="docs/assets/screenshots/timeline.png" width="200" alt="Timeline">
+  <img src="docs/assets/screenshots/insights.png" width="200" alt="Insights">
+  <img src="docs/assets/screenshots/detail.png" width="200" alt="Photo detail">
 </p>
 
-<p align="center"><sub>👆 滑动整理 · 🗓️ 时间线 · 📊 回顾与洞察 · 🖼️ 照片详情</sub></p>
+<p align="center"><sub>👆 Swipe to tidy · 🗓️ Timeline · 📊 Insights · 🖼️ Photo detail</sub></p>
 
-## 📥 下载
+## 📥 Download
 
-前往 **[Releases](https://github.com/Foldable-Time/Photidy/releases/latest)** 下载最新的 `Photidy-x.y.z.apk`。
+Grab the latest `Photidy-x.y.z.apk` from **[Releases](https://github.com/Foldable-Time/Photidy/releases/latest)**.
 
-| 项目 | 说明 |
+| Item | Details |
 | --- | --- |
-| 📱 系统版本 | Android 10（API 29）及以上 |
-| 📦 安装包 | 单个通用 APK，覆盖 arm64-v8a / armeabi-v7a / x86 / x86_64 |
-| 🚀 首次启动 | 可授予照片权限使用本机相册，也可先体验内置演示照片库 |
-| 💚 费用 | 永久免费，无账号、无广告、无内购 |
+| 📱 Android | Android 10 (API 29) and above |
+| 📦 Package | One universal APK for arm64-v8a / armeabi-v7a / x86 / x86_64 |
+| 🚀 First launch | Grant photo access, or try the built-in demo library first |
+| 💚 Price | Free forever. No account, ads or in-app purchases |
 
-安装步骤：
+Installing:
 
-1. 在手机上下载 APK；
-2. 打开文件时若提示“未知来源”，允许当前浏览器或文件管理器安装应用；
-3. 启动后按引导授予照片权限。拒绝也能使用内置演示库，随时可在设置里切换来源。
+1. Download the APK on your phone.
+2. If Android asks, allow your browser or file manager to install apps from unknown sources.
+3. Launch Photidy and follow the photo-permission prompt. You can decline and keep using the demo library; the source can be switched later in Settings.
 
-> 正式发布使用项目签名密钥；如果某次构建未配置签名，产物文件名会带 `-debug-signed`，仅供测试安装。
+> Official builds are signed with the project key. If a build has no signing secrets configured, its file name ends with `-debug-signed` and is meant for testing only.
 
-## ✨ 能做什么
+## ✨ What it does
 
-### 👆 整理
+### 👆 Tidy
 
-- ⬅️ **四向滑动**：左滑待删除、右滑保留、上滑收藏、下滑选相册，四个方向的动作与触发阈值都可以在设置里改。
-- 🍃 **默认只看没整理过的照片**：第二次打开同一个相册不会从头再来，可在筛选页切回全部照片。
-- 🗂️ **批量多选**：不想逐张滑时，进入网格一次保留或标记多张。
-- 🕘 **最近筛选**：自动记住最近 3 次开始整理时的条件，一键复用。
-- 🧭 **随时退出重选**：整理页顶部可返回筛选页，重新挑相册或换排序方式（含随机顺序）。
-- ↩️ **撤销**：滑错了可以立即撤回；待删除清单里的照片在删除前都能拿回来。
+- ⬅️ **Four-way swipes**: left for the delete list, right to keep, up to favourite, down to pick an album. Actions and thresholds are configurable.
+- 🍃 **Only unorganized photos by default**: opening the same album again does not start from scratch; switch back to all photos in Filters.
+- 🗂️ **Batch selection**: skip the swiping and keep or flag many photos at once in a grid.
+- 🕘 **Recent filters**: the last three starting filters are remembered and can be reused with one tap.
+- 🧭 **Leave and re-pick anytime**: go back to Filters from the organizer to change albums or sort order, including random order.
+- ↩️ **Undo**: take back a swipe immediately; anything in the delete list can be restored before deletion.
 
-### 🖼️ 浏览与查找
+### 🖼️ Browse and search
 
-- 🗓️ **时间线**：按拍摄月份分组，顶部月份芯片直接跳到任意月份，未标注日期的照片单独归组。
-- 🔍 **搜索**：按文件名、相册名、日期（如 `2026-11`、`2026年11月`）或画面内容搜索；开启本地 AI 识别后，输入「猫」「海边」「汽车」等词就能找到对应照片，支持 9 种语言同义词。
-- ❤️ **收藏视图**：集中查看收藏照片，也可以只整理收藏。
-- 🔎 **照片详情**：点击大图进入全屏，双指缩放、双击放大、拖动平移。
-- 🔁 **相册来源可切换**：本机照片库与内置演示库随时切换，冷启动会恢复上次的选择。
-- 💫 **滑动手感**：四个方向有放大高对比的玻璃图标与独立照片动效（删除揉成纸团、保留印戳滑出、收藏上浮光晕、相册折叠飞入），触觉反馈更明显，可在设置中关闭。
+- 🗓️ **Timeline**: grouped by capture month, with month chips that jump straight to any month. Undated photos get their own group.
+- 🔍 **Search**: search by file name, album name, date (such as `2026-11`) or picture content. With the optional local AI on, words like “cat”, “beach” or “car” find matching photos, with synonyms in 9 languages.
+- ❤️ **Favourites**: browse what you loved, or tidy only favourites.
+- 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
+- 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
+- 💫 **Swipe feel**: each direction gets a larger, high-contrast glass badge and its own photo effect (delete crumples into a paper ball, keep stamps and slides out, favourite floats up with glow, album folds away). Haptics are noticeably stronger and can be turned off in Settings.
 
-### 🧠 智能整理
+### 🧠 Smart tidying
 
-- 🏷️ **本地元数据筛选**：截图、连拍、长视频、大文件、可能重复，默认只读文件名、大小、分辨率与拍摄时间，不联网（仅近似重复会在本机解码极小缩略图计算哈希）。
-- 👯 **重复照片对比**：按大小与分辨率找出完全相同的副本，也会在本机计算 64 位感知哈希，识别缩放或重新压缩后的相似照片；默认优先保留收藏、其次较新的照片，其余一键加入待删除，并支持原地撤销。
-- 🤖 **可选本地 AI 识别**：轻量 / 均衡 / 精准三档模型（约 4 / 6 / 8 MB，默认均衡），识别 36 类常见内容；首次开启会在后台扫完整个照片库，之后只处理新增照片，切换档位会自动用新模型重新识别。全程本机运行，模型可随时删除。
-- 📊 **回顾与洞察**：照片构成环、每月拍摄分布、存储占用、最占空间的相册、待删除与重复照片可回收的空间。
+- 🏷️ **Metadata filters**: screenshots, bursts, long videos, large files and likely duplicates. Everything reads only file name, size, resolution and capture time — no network (only near-duplicate detection decodes a tiny local thumbnail for its hash).
+- 👯 **Duplicate comparison**: groups exact copies by size and resolution, and computes a 64-bit perceptual hash on device to catch resized or recompressed near duplicates. Favourites win, then the newest shot; the rest can be flagged in one tap, with in-place undo.
+- 🤖 **Optional on-device AI**: three model tiers (about 4 / 6 / 8 MB, Balanced by default) label photos with 36 friendly categories. The first run scans the whole library in the background; later runs only handle new photos, and switching tiers re-labels everything with the new model. Inference stays on the device, and the model can be deleted at any time.
+- 📊 **Insights**: composition ring, monthly distribution, storage usage, largest albums, and space reclaimable from the delete list and duplicates.
 
-### 🎨 外观与语言
+### 🎨 Look and language
 
-- 🌗 **五套视觉风格**：Swiss Minimal（瑞士/包豪斯）、Liquid Glass（苹果风，真实背景模糊、折射反射光带与液滴滑动指示器）、Fluid Cloud（OPPO 流体云，云团缓慢流动）、Editorial（杂志纸感）、Neo-Brutalist（新粗野），每套都有独立浅色/深色主题，切换即时生效。
-- 🌙 **深色模式**：跟随系统、浅色、深色三档。
-- 🫧 **克制的动效**：按压缩放、卡片入场、柱状图生长；配合系统“减少动态效果”自动收敛。
-- 🌍 **9 种语言**：简体中文、繁體中文、English、Deutsch、日本語、한국어、Español、Français、Italiano。语言可单独设置，不跟随系统也没问题。
+- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (Apple-style glass with real backdrop blur, refraction highlights and sliding droplet indicators), Fluid Cloud (slowly drifting clouds), Editorial and Neo-Brutalist. Each has its own light and dark theme and switches instantly.
+- 🌙 **Dark mode**: follow system, light or dark.
+- 🫧 **Restrained motion**: press feedback, card entrances and growing bars that respect the system “reduce motion” setting.
+- 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.
 
-## 🔒 隐私与权限
+## 🔒 Privacy and permissions
 
-> **不需要注册，不上传照片，不接入广告、分析或崩溃上报 SDK。** 唯一使用网络的地方是下载那个可选的本地 AI 模型。
+> **No sign-up, no uploads, no ads, no analytics or crash-reporting SDKs.** The only network request downloads the optional local AI model.
 
-| 权限 | 用途 |
+| Permission | Why |
 | --- | --- |
-| `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Android 13+ 读取本机照片与视频 |
-| `READ_MEDIA_VISUAL_USER_SELECTED` | Android 14+ 支持“仅选择部分照片”的授权方式 |
-| `READ_EXTERNAL_STORAGE` | Android 10–12 读取照片 |
-| `INTERNET` | 仅用于下载可选 AI 模型，不上传任何数据 |
-| `VIBRATE` | 仅用于可选的滑动触觉反馈，可在设置中关闭 |
+| `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Read photos and videos on Android 13+ |
+| `READ_MEDIA_VISUAL_USER_SELECTED` | Support “select photos only” on Android 14+ |
+| `READ_EXTERNAL_STORAGE` | Read photos on Android 10–12 |
+| `INTERNET` | Download the optional AI model only |
+| `VIBRATE` | Optional swipe haptics only; can be turned off in Settings |
 
-权限被拒绝或只授权了部分照片时，应用会明确说明当前状态，而不是显示成空相册或报出错误的照片数量。
+If permission is denied or only some photos are shared, the app says so explicitly instead of showing an empty library or a wrong count.
 
-删除与相册移动都不会由应用直接改文件：先在你确认的界面里标记，再通过 Android 系统对话框逐次确认，只有系统返回成功才会更新界面并重新扫描。系统回收站里的照片仍可在 Android 允许的时间内恢复，待删除页会提示还能恢复多少张、还剩几天。
+Photidy never edits files directly. Deletions and album moves are queued in the UI, then confirmed through Android's system dialog one at a time; the app updates its state and rescans only after the system reports success. Photos in the system trash can still be restored within Android's window, and the delete-list screen shows how many are restorable and for how many days.
 
-智能筛选默认只使用元数据；近似重复识别会在本机后台解码一张很小（9×8）的缩略图计算感知哈希，结果只保存在本地、绝不上传。本地 AI 推理全程在设备上完成；模型文件保存在应用私有目录，删除应用即一并清除。
+Smart filters use metadata only; near-duplicate detection decodes a tiny (9×8) local thumbnail to compute the perceptual hash, and the result never leaves the device. Local AI inference happens entirely on the device, and the model lives in the app's private storage — uninstalling the app removes it.
 
-## ❓ 常见问题
+## ❓ FAQ
 
-**会把我的照片传到服务器吗？** 🌐
-不会。应用没有上传代码路径，唯一的网络请求是下载可选的 AI 模型文件。
+**Are my photos uploaded anywhere?** 🌐
+No. There is no upload code path. The only network request fetches the optional AI model file.
 
-**删除的照片还能恢复吗？** 🗑️
-删除会进入 Android 系统回收站，能否恢复取决于系统版本与剩余时间。Photidy 会在待删除页提示剩余天数；也可以直接在系统相册的回收站里恢复。
+**Can a deleted photo be restored?** 🗑️
+Deletion goes through the Android system trash. Whether it can be restored depends on the OS version and the remaining time; Photidy shows the days left in the delete list, and the system gallery's trash works too.
 
-**为什么一定要照片权限？** 🔐
-读取相册内容必须有授权。你可以只授权部分照片，应用会按实际可见范围工作并说明状态。
+**Why does Photidy need photo permission?** 🔐
+Reading a library requires it. You may grant access to only some photos; the app works within what it can see and explains the state.
 
-**Android 10 能用吗？** 📱
-可以。整理、浏览、搜索、收藏、洞察都可用；真实删除与相册移动的系统确认接口需要 Android 11 及以上，旧系统上只记录整理计划，不改动文件。
+**Does it work on Android 10?** 📱
+Yes. Tidying, browsing, search, favourites and insights all work. System-confirmed deletion and album moves require Android 11+; on older versions the app records the plan without touching files.
 
-**AI 识别可以不用吗？** 🤖
-可以，默认关闭。不开启时不下载模型、不申请额外能力，其他智能筛选只依赖元数据。
+**Can I skip the AI feature?** 🤖
+Yes, it is off by default. Nothing is downloaded until you enable it, and every other smart filter relies on metadata only.
 
-**为什么安装时提示“未知来源”？** ⚠️
-APK 直接从 GitHub Releases 安装，不经过应用商店，Android 会要求你手动允许一次。
+**Why “unknown source” when installing?** ⚠️
+The APK comes straight from GitHub Releases, not an app store, so Android asks for a one-time confirmation.
 
-## 🧑‍💻 开发者
+## 🧑‍💻 For developers
 
-想自己编译、了解模块结构、视觉令牌或发布流程？所有技术细节都在 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**：
+Build instructions, module boundaries, design tokens and the release pipeline are documented in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** (Chinese):
 
-- 🛠️ 环境要求、构建与测试命令
-- 🧱 模块边界与依赖方向
-- 🎨 设计系统与动效约束
-- 🔐 签名配置、`dev → main` 发布流程与 GitHub Actions
+- 🛠️ Requirements, build and test commands
+- 🧱 Module layout and dependency direction
+- 🎨 Design system and motion rules
+- 🔐 Signing, `dev → main` release flow and GitHub Actions
 
-## 🤝 参与贡献
+## 🤝 Contributing
 
-欢迎 Issue 与 Pull Request 🎉 开始之前请先阅读 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 与 [.trae/rules/project_rules.md](.trae/rules/project_rules.md)：模块边界、隐私约束与测试要求都是硬性的。
+Issues and pull requests are welcome 🎉 Please read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [.trae/rules/project_rules.md](.trae/rules/project_rules.md) first — module boundaries, privacy rules and tests are mandatory.
 
-- 🌿 功能与修复合并到 `dev` 分支，不直接推 `main`
-- 🧪 会话状态机、筛选、统计、去重与时间线的改动需要补充单元测试
-- 🚫 不引入分析 SDK，不上传照片，不新增非必要权限
+- 🌿 Land features and fixes on `dev`, never push straight to `main`
+- 🧪 Session engine, filters, stats, duplicates and timeline changes need unit tests
+- 🚫 No analytics SDK, no photo uploads, no unnecessary permissions
 
-## 📄 许可与组织
+## 📄 License & organization
 
 [MIT](LICENSE) © 2026 Foldable Time
 
-Photidy 由开源组织 [Foldable Time](https://github.com/Foldable-Time) 维护。我们相信好工具应该安静、免费、尊重隐私：不追踪、不订阅、不把你的照片带离设备。欢迎到组织主页看看我们的其他项目，或通过 Issue / PR 一起改进 Photidy。
+Photidy is maintained by [Foldable Time](https://github.com/Foldable-Time), an open-source organization that believes good tools should be quiet, free and privacy-respecting: no tracking, no subscriptions, and your photos never leave your device. Visit our organization page for more projects, or help improve Photidy through issues and pull requests.

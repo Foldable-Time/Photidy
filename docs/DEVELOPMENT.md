@@ -146,7 +146,7 @@ photidy.keystore.keyPassword=******
 
 ## 文档
 
-- `README.md`：面向使用者的中文说明（功能、下载、隐私）
-- `README.en.md`：面向使用者的英文说明
+- `README.md`：面向使用者的英文说明（默认，功能、下载、隐私）
+- `README.zh-CN.md` / `README.zh-TW.md` / `README.de.md` / `README.ja.md` / `README.ko.md` / `README.es.md` / `README.fr.md` / `README.it.md`：对应语言的 README
 - `docs/DEVELOPMENT.md`：本文件，技术细节与发布流程
 - `CHANGELOG.md`：每个版本的变更
