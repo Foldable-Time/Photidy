@@ -1,4 +1,4 @@
-﻿package app.photidy.core.designsystem.theme
+package app.photidy.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +26,9 @@ import app.photidy.core.platform.DeviceEnvironment
 
 val LocalPhotidyColors = staticCompositionLocalOf { PhotidyLightColors }
 val LocalVisualStyle = staticCompositionLocalOf { VisualStyle.MINIMAL }
+val LocalStyleTokens = staticCompositionLocalOf {
+    photidyStyleTokens(VisualStyle.MINIMAL, dark = false)
+}
 val LocalEffectIntensity = staticCompositionLocalOf { 0.6f }
 val LocalPhotidyMotion = staticCompositionLocalOf { photidyMotion(AnimationStyle.NATURAL) }
 val LocalAnimationsEnabled = staticCompositionLocalOf { true }
@@ -47,7 +50,10 @@ fun PhotidyTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val colors = if (dark) PhotidyDarkColors else PhotidyLightColors
+    val tokens = remember(settings.visualStyle, dark) {
+        photidyStyleTokens(settings.visualStyle, dark)
+    }
+    val colors = tokens.colors
     val reducedEffects = remember(context) { DeviceEnvironment.shouldReduceEffects(context) }
     val reduceMotion = remember(context) { DeviceEnvironment.isReduceMotionEnabled(context) }
     val animationsEnabled = settings.animationsEnabled && !reduceMotion
@@ -96,16 +102,17 @@ fun PhotidyTheme(
     }
 
     val shapes = Shapes(
-        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(PhotidyRadius.xs),
-        small = androidx.compose.foundation.shape.RoundedCornerShape(PhotidyRadius.sm),
-        medium = androidx.compose.foundation.shape.RoundedCornerShape(PhotidyRadius.md),
-        large = androidx.compose.foundation.shape.RoundedCornerShape(PhotidyRadius.lg),
-        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(PhotidyRadius.xl),
+        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(tokens.smallCorner),
+        small = androidx.compose.foundation.shape.RoundedCornerShape(tokens.smallCorner),
+        medium = androidx.compose.foundation.shape.RoundedCornerShape(tokens.cardCorner),
+        large = androidx.compose.foundation.shape.RoundedCornerShape(tokens.cardCorner),
+        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(tokens.cardCorner + 8.dp),
     )
 
     CompositionLocalProvider(
         LocalPhotidyColors provides colors,
         LocalVisualStyle provides settings.visualStyle,
+        LocalStyleTokens provides tokens,
         LocalEffectIntensity provides intensity,
         LocalPhotidyMotion provides motion,
         LocalAnimationsEnabled provides animationsEnabled,
@@ -113,7 +120,7 @@ fun PhotidyTheme(
     ) {
         MaterialTheme(
             colorScheme = materialScheme,
-            typography = PhotidyTypography,
+            typography = photidyTypography(tokens),
             shapes = shapes,
             content = content,
         )
@@ -131,6 +138,11 @@ object PhotidyTheme {
         @ReadOnlyComposable
         get() = LocalVisualStyle.current
 
+    val style: PhotidyStyleTokens
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalStyleTokens.current
+
     val effectIntensity: Float
         @Composable
         @ReadOnlyComposable
@@ -147,105 +159,110 @@ object PhotidyTheme {
         get() = LocalAnimationsEnabled.current
 }
 
-private val PhotidyTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 48.sp,
-        lineHeight = 54.sp,
-        letterSpacing = (-0.8).sp,
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 38.sp,
-        lineHeight = 44.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    displaySmall = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.3).sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.2).sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 21.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.5.sp,
-        lineHeight = 18.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.2.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.6.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.8.sp,
-    ),
-)
+private fun photidyTypography(tokens: PhotidyStyleTokens): Typography {
+    val display = tokens.displayFont
+    val displayWeight = tokens.displayWeight
+    val body = tokens.bodyFont
+    return Typography(
+        displayLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 48.sp,
+            lineHeight = 54.sp,
+            letterSpacing = (-0.8).sp,
+        ),
+        displayMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 38.sp,
+            lineHeight = 44.sp,
+            letterSpacing = (-0.5).sp,
+        ),
+        displaySmall = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 32.sp,
+            lineHeight = 38.sp,
+            letterSpacing = (-0.3).sp,
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 30.sp,
+            lineHeight = 36.sp,
+            letterSpacing = (-0.2).sp,
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 26.sp,
+            lineHeight = 32.sp,
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = display,
+            fontWeight = displayWeight,
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+        ),
+        titleLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 20.sp,
+            lineHeight = 26.sp,
+        ),
+        titleMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
+            lineHeight = 22.sp,
+        ),
+        titleSmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = 21.sp,
+        ),
+        bodySmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.5.sp,
+            lineHeight = 18.sp,
+        ),
+        labelLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+            letterSpacing = 0.2.sp,
+        ),
+        labelMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.6.sp,
+        ),
+        labelSmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+            letterSpacing = 0.8.sp,
+        ),
+    )
+}
 
 @Immutable
 enum class PhotidyWidthClass {

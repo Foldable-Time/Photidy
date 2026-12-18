@@ -41,9 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -54,7 +57,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.photidy.core.designsystem.background.EditorialPaperBackground
 import app.photidy.core.designsystem.background.FluidCloudBackground
+import app.photidy.core.designsystem.background.NeoBrutalistBackground
+import app.photidy.core.designsystem.background.SwissGridBackground
+import app.photidy.core.designsystem.theme.PhotidyBackground
 import app.photidy.core.designsystem.theme.PhotidyRadius
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
@@ -74,10 +81,12 @@ fun PhotidyScreen(
             .background(colors.background),
     ) {
         if (showCloud) {
-            when (PhotidyTheme.visualStyle) {
-                VisualStyle.FLUID_CLOUD -> FluidCloudBackground(Modifier.fillMaxSize())
-                VisualStyle.LIQUID_GLASS -> GlassBackdrop(Modifier.fillMaxSize())
-                VisualStyle.MINIMAL -> Unit
+            when (PhotidyTheme.style.background) {
+                PhotidyBackground.FLUID_CLOUD -> FluidCloudBackground(Modifier.fillMaxSize())
+                PhotidyBackground.GLASS_POOLS -> GlassBackdrop(Modifier.fillMaxSize())
+                PhotidyBackground.SWISS_GRID -> SwissGridBackground(Modifier.fillMaxSize())
+                PhotidyBackground.EDITORIAL_PAPER -> EditorialPaperBackground(Modifier.fillMaxSize())
+                PhotidyBackground.NEO_BRUTALIST -> NeoBrutalistBackground(Modifier.fillMaxSize())
             }
         }
         content()
@@ -126,43 +135,46 @@ private fun GlassBackdrop(modifier: Modifier = Modifier) {
 }
 
 /**
- * The core surface primitive: solid in Minimal, softly translucent in Liquid Glass,
- * lightly tinted in Fluid Cloud. Effect intensity scales tint and elevation.
+ * The core surface primitive. Each style supplies its own fill, border weight, corner radius
+ * and shadow treatment through [PhotidyTheme.style]; effect intensity scales glass tint and
+ * elevation for the translucent styles.
  */
 @Composable
 fun PhotidySurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(PhotidyRadius.lg),
+    shape: Shape? = null,
     contentPadding: PaddingValues = PaddingValues(PhotidySpacing.lg),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = PhotidyTheme.colors
-    val style = PhotidyTheme.visualStyle
+    val tokens = PhotidyTheme.style
     val intensity = PhotidyTheme.effectIntensity
     val animations = PhotidyTheme.animationsEnabled
+    val cornerShape = shape ?: RoundedCornerShape(tokens.cardCorner)
 
-    val fill: Brush = when (style) {
-        VisualStyle.MINIMAL -> SolidColor(colors.surface)
-        VisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+    val fill: Brush = when {
+        tokens.glass && tokens.style == VisualStyle.LIQUID_GLASS -> Brush.linearGradient(
             colors = listOf(
                 colors.glass(1.35f + 0.45f * intensity),
                 colors.glass(0.55f + 0.30f * intensity),
             ),
         )
 
-        VisualStyle.FLUID_CLOUD -> Brush.linearGradient(
+        tokens.glass -> Brush.linearGradient(
             colors = listOf(
                 colors.glass(1.05f + 0.30f * intensity),
                 colors.accentSoft.copy(alpha = 0.14f + 0.16f * intensity),
             ),
         )
+
+        else -> SolidColor(colors.surface)
     }
 
-    val elevation = when (style) {
-        VisualStyle.MINIMAL -> 0.dp
-        VisualStyle.LIQUID_GLASS -> 4.dp + 4.dp * intensity
-        VisualStyle.FLUID_CLOUD -> 2.dp + 5.dp * intensity
+    val elevation = when {
+        tokens.hardShadow -> 0.dp
+        tokens.glass -> tokens.surfaceElevation * (0.6f + 0.8f * intensity)
+        else -> tokens.surfaceElevation
     }
     val borderColor = colors.glassBorder
 
@@ -170,7 +182,11 @@ fun PhotidySurface(
         val interactionSource = remember { MutableInteractionSource() }
         val pressed by interactionSource.collectIsPressedAsState()
         val pressScale by animateFloatAsState(
-            targetValue = if (pressed && animations) 0.99f else 1f,
+            targetValue = if (pressed && animations) {
+                if (tokens.glass) 0.975f else 0.99f
+            } else {
+                1f
+            },
             animationSpec = tween(durationMillis = if (animations) 140 else 0),
             label = "surface-press",
         )
@@ -188,21 +204,44 @@ fun PhotidySurface(
         Modifier
     }
 
+    val hardShadowModifier = if (tokens.hardShadow) {
+        Modifier.drawBehind {
+            val offset = 5.dp.toPx()
+            val shadowColor = if (colors.isDark) {
+                colors.textPrimary.copy(alpha = 0.55f)
+            } else {
+                colors.shadow
+            }
+            drawRoundRect(
+                color = shadowColor,
+                topLeft = Offset(offset, offset),
+                size = Size(
+                    width = (size.width - offset).coerceAtLeast(0f),
+                    height = (size.height - offset).coerceAtLeast(0f),
+                ),
+                cornerRadius = CornerRadius(tokens.cardCorner.toPx()),
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = modifier
+            .then(hardShadowModifier)
             .shadow(
                 elevation = elevation,
-                shape = shape,
+                shape = cornerShape,
                 clip = false,
                 ambientColor = colors.shadow.copy(alpha = 0.22f),
                 spotColor = colors.shadow.copy(alpha = 0.28f),
             )
-            .clip(shape)
+            .clip(cornerShape)
             .background(fill)
-            .border(1.dp, borderColor, shape)
+            .border(tokens.borderWidth, borderColor, cornerShape)
             .drawWithContent {
                 drawContent()
-                if (style != VisualStyle.MINIMAL) {
+                if (tokens.glass) {
                     drawLine(
                         color = Color.White.copy(alpha = 0.10f + 0.16f * intensity),
                         start = Offset(0f, 0.6f),

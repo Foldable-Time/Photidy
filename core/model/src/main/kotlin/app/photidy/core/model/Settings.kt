@@ -11,9 +11,20 @@ enum class ThemeMode {
 
 @Serializable
 enum class VisualStyle {
+    /** Swiss/Bauhaus minimal: grid, bold type, sharp corners. */
     MINIMAL,
+
+    /** Apple-inspired translucent glass with soft depth. */
     LIQUID_GLASS,
+
+    /** OPPO fluid cloud: slow pastel drifting light. */
     FLUID_CLOUD,
+
+    /** Printed magazine: warm paper, serif headlines, quiet rules. */
+    EDITORIAL,
+
+    /** Neo-brutalist: thick ink borders, hard offset shadows, loud colour. */
+    NEO_BRUTALIST,
 }
 
 @Serializable

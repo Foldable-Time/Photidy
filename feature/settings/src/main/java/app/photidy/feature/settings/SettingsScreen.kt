@@ -79,6 +79,7 @@ import app.photidy.core.designsystem.components.PhotidySwitch
 import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.components.PhotidyTopBar
 import app.photidy.core.designsystem.theme.PhotidySpacing
+import app.photidy.core.designsystem.theme.photidyStyleTokens
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
@@ -671,11 +672,15 @@ private fun StyleOptionRow(
         VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal)
         VisualStyle.LIQUID_GLASS -> stringResource(LocR.string.settings_style_glass)
         VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud)
+        VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial)
+        VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist)
     }
     val description = when (style) {
         VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal_desc)
         VisualStyle.LIQUID_GLASS -> stringResource(LocR.string.settings_style_glass_desc)
         VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud_desc)
+        VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial_desc)
+        VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist_desc)
     }
 
     Row(
@@ -722,7 +727,15 @@ private fun StylePreview(
     modifier: Modifier = Modifier,
 ) {
     val colors = Theme.colors
-    val shape = RoundedCornerShape(11.dp)
+    val preview = photidyStyleTokens(style, Theme.colors.isDark).colors
+    val shape = RoundedCornerShape(
+        when (style) {
+            VisualStyle.MINIMAL, VisualStyle.NEO_BRUTALIST -> 2.dp
+            VisualStyle.EDITORIAL -> 5.dp
+            VisualStyle.LIQUID_GLASS -> 12.dp
+            VisualStyle.FLUID_CLOUD -> 10.dp
+        },
+    )
     Canvas(
         modifier = modifier
             .clip(shape)
@@ -734,41 +747,104 @@ private fun StylePreview(
     ) {
         when (style) {
             VisualStyle.MINIMAL -> {
-                drawRect(color = colors.surface)
+                drawRect(color = preview.background)
+                val step = size.width / 6f
+                var x = step
+                while (x < size.width) {
+                    drawLine(preview.glassBorder, Offset(x, 0f), Offset(x, size.height), 1f)
+                    x += step
+                }
                 drawRect(
-                    color = colors.backgroundSecondary,
-                    topLeft = Offset(size.width * 0.2f, size.height * 0.62f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.6f, size.height * 0.09f),
+                    color = preview.accent,
+                    topLeft = Offset.Zero,
+                    size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()),
+                )
+                drawRect(
+                    color = preview.textPrimary,
+                    topLeft = Offset(size.width * 0.16f, size.height * 0.42f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.45f, size.height * 0.12f),
                 )
             }
 
             VisualStyle.LIQUID_GLASS -> {
                 drawRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(colors.glassSurface, colors.accentSoft.copy(alpha = 0.6f)),
+                        colors = listOf(preview.cloudPrimary, preview.cloudSecondary),
                     ),
                 )
                 drawCircle(
-                    color = colors.accent.copy(alpha = 0.3f),
-                    radius = size.minDimension * 0.28f,
-                    center = Offset(size.width * 0.68f, size.height * 0.34f),
+                    color = preview
+                        .glassSurface
+                        .copy(alpha = 0.9f),
+                    radius = size.minDimension * 0.34f,
+                    center = Offset(size.width * 0.62f, size.height * 0.52f),
+                )
+                drawCircle(
+                    color = preview.accent.copy(alpha = 0.35f),
+                    radius = size.minDimension * 0.16f,
+                    center = Offset(size.width * 0.72f, size.height * 0.34f),
                 )
             }
 
             VisualStyle.FLUID_CLOUD -> {
                 drawRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(colors.cloudPrimary, colors.cloudSecondary),
+                        colors = listOf(preview.cloudPrimary, preview.cloudSecondary),
                     ),
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(colors.cloudTertiary, Color.Transparent),
+                        colors = listOf(preview.cloudTertiary, Color.Transparent),
                         center = Offset(size.width * 0.3f, size.height * 0.6f),
                         radius = size.minDimension * 0.8f,
                     ),
                     radius = size.minDimension * 0.8f,
                     center = Offset(size.width * 0.3f, size.height * 0.6f),
+                )
+                drawCircle(
+                    color = preview.accent.copy(alpha = 0.25f),
+                    radius = size.minDimension * 0.22f,
+                    center = Offset(size.width * 0.76f, size.height * 0.36f),
+                )
+            }
+
+            VisualStyle.EDITORIAL -> {
+                drawRect(color = preview.background)
+                val rule = preview.glassBorder
+                var y = size.height * 0.22f
+                while (y < size.height) {
+                    drawLine(rule, Offset(0f, y), Offset(size.width, y), 1f)
+                    y += size.height * 0.22f
+                }
+                drawRect(
+                    color = preview.textPrimary,
+                    topLeft = Offset(size.width * 0.16f, size.height * 0.30f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.55f, size.height * 0.11f),
+                )
+                drawRect(
+                    color = preview.accent,
+                    topLeft = Offset(size.width * 0.16f, size.height * 0.60f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.30f, size.height * 0.07f),
+                )
+            }
+
+            VisualStyle.NEO_BRUTALIST -> {
+                drawRect(color = preview.background)
+                drawRect(
+                    color = preview.shadow,
+                    topLeft = Offset(size.width * 0.24f, size.height * 0.24f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.62f, size.height * 0.58f),
+                )
+                drawRect(
+                    color = preview.accent,
+                    topLeft = Offset(size.width * 0.16f, size.height * 0.16f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.62f, size.height * 0.58f),
+                )
+                drawRect(
+                    color = preview.glassBorder,
+                    topLeft = Offset(size.width * 0.16f, size.height * 0.16f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.62f, size.height * 0.58f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()),
                 )
             }
         }
