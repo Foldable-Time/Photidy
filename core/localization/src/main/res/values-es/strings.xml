@@ -315,6 +315,9 @@
     <string name="settings_version">Versión %1$s</string>
     <string name="settings_privacy_title">Privacidad</string>
     <string name="settings_privacy_body">Photidy funciona por completo en tu dispositivo. Sin cuenta, sin nube y sin rastreo. Las fotos solo se leen después de que concedas acceso, y eliminar o mover una siempre te pide confirmación en el diálogo de Android. Nada se sube nunca; el modelo de IA opcional se descarga una vez y se ejecuta localmente.</string>
+    <string name="settings_org_title">Organización</string>
+    <string name="settings_org_body">Photidy está mantenido por Foldable Time, una organización de código abierto.</string>
+    <string name="settings_org_link">github.com/Foldable-Time</string>
     <string name="settings_developer_title">Desarrollador</string>
     <string name="settings_developer_body">Hecho con cariño por un desarrollador independiente.</string>
     <string name="settings_support_title">Apoya al desarrollador</string>

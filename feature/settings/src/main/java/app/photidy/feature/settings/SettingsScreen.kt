@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -1033,6 +1034,22 @@ private fun AboutCard(appVersion: String) {
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(PhotidySpacing.sm))
+        val uriHandler = LocalUriHandler.current
+        Text(
+            text = stringResource(LocR.string.settings_org_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textPrimary,
+        )
+        Text(
+            text = stringResource(LocR.string.settings_org_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+        PhotidyTextButton(
+            text = stringResource(LocR.string.settings_org_link),
+            onClick = { uriHandler.openUri("https://github.com/Foldable-Time") },
+        )
+        Spacer(Modifier.height(PhotidySpacing.xs))
         Text(
             text = stringResource(LocR.string.settings_developer_title),
             style = MaterialTheme.typography.titleSmall,

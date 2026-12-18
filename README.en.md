@@ -12,9 +12,9 @@ A quiet, privacy-first photo organizer for Android.</p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jiehua1995/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jiehua1995/Photidy?label=release&color=6b8f7a"></a>
-  <a href="https://github.com/jiehua1995/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/jiehua1995/Photidy?color=6b8f7a"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/jiehua1995/Photidy?color=6b8f7a"></a>
+  <a href="https://github.com/Foldable-Time/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Foldable-Time/Photidy?label=release&color=6b8f7a"></a>
+  <a href="https://github.com/Foldable-Time/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Foldable-Time/Photidy?color=6b8f7a"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Foldable-Time/Photidy?color=6b8f7a"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-6b8f7a">
   <img alt="Kotlin + Compose" src="https://img.shields.io/badge/Kotlin-Compose-6b8f7a">
   <img alt="On-device" src="https://img.shields.io/badge/privacy-on--device-6b8f7a">
@@ -44,7 +44,7 @@ Photidy never nags you to empty your camera roll ☕️ It turns “keep or let 
 
 ## 📥 Download
 
-Grab the latest `Photidy-x.y.z.apk` from **[Releases](https://github.com/jiehua1995/Photidy/releases/latest)**.
+Grab the latest `Photidy-x.y.z.apk` from **[Releases](https://github.com/Foldable-Time/Photidy/releases/latest)**.
 
 | Item | Details |
 | --- | --- |
@@ -148,6 +148,8 @@ Issues and pull requests are welcome 🎉 Please read [docs/DEVELOPMENT.md](docs
 - 🧪 Session engine, filters, stats, duplicates and timeline changes need unit tests
 - 🚫 No analytics SDK, no photo uploads, no unnecessary permissions
 
-## 📄 License
+## 📄 License & organization
 
-[MIT](LICENSE) © Photidy
+[MIT](LICENSE) © 2026 Foldable Time
+
+Photidy is maintained by [Foldable Time](https://github.com/Foldable-Time), an open-source organization that believes good tools should be quiet, free and privacy-respecting: no tracking, no subscriptions, and your photos never leave your device. Visit our organization page for more projects, or help improve Photidy through issues and pull requests.

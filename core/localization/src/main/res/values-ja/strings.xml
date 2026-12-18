@@ -315,6 +315,9 @@
     <string name="settings_version">バージョン %1$s</string>
     <string name="settings_privacy_title">プライバシー</string>
     <string name="settings_privacy_body">Photidy はすべてお使いの端末内で動作します。アカウントもクラウドも追跡もありません。写真はアクセスを許可した後にのみ読み取り、削除や移動の際は必ず Android 標準のダイアログで確認を求めます。いかなる内容もアップロードされません。任意の AI モデルは一度だけダウンロードされ、端末内で動作します。</string>
+    <string name="settings_org_title">組織</string>
+    <string name="settings_org_body">Photidy はオープンソース組織 Foldable Time によって維持されています。</string>
+    <string name="settings_org_link">github.com/Foldable-Time</string>
     <string name="settings_developer_title">開発者</string>
     <string name="settings_developer_body">個人開発者が心を込めて作りました。</string>
     <string name="settings_support_title">開発者を応援する</string>

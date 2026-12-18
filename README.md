@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jiehua1995/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jiehua1995/Photidy?label=release&color=6b8f7a"></a>
-  <a href="https://github.com/jiehua1995/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/jiehua1995/Photidy?color=6b8f7a"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/jiehua1995/Photidy?color=6b8f7a"></a>
+  <a href="https://github.com/Foldable-Time/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Foldable-Time/Photidy?label=release&color=6b8f7a"></a>
+  <a href="https://github.com/Foldable-Time/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Foldable-Time/Photidy?color=6b8f7a"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Foldable-Time/Photidy?color=6b8f7a"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-6b8f7a">
   <img alt="Kotlin + Compose" src="https://img.shields.io/badge/Kotlin-Compose-6b8f7a">
   <img alt="On-device" src="https://img.shields.io/badge/privacy-on--device-6b8f7a">
@@ -44,7 +44,7 @@ Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一�
 
 ## 📥 下载
 
-前往 **[Releases](https://github.com/jiehua1995/Photidy/releases/latest)** 下载最新的 `Photidy-x.y.z.apk`。
+前往 **[Releases](https://github.com/Foldable-Time/Photidy/releases/latest)** 下载最新的 `Photidy-x.y.z.apk`。
 
 | 项目 | 说明 |
 | --- | --- |
@@ -148,6 +148,8 @@ APK 直接从 GitHub Releases 安装，不经过应用商店，Android 会要求
 - 🧪 会话状态机、筛选、统计、去重与时间线的改动需要补充单元测试
 - 🚫 不引入分析 SDK，不上传照片，不新增非必要权限
 
-## 📄 许可
+## 📄 许可与组织
 
-[MIT](LICENSE) © Photidy
+[MIT](LICENSE) © 2026 Foldable Time
+
+Photidy 由开源组织 [Foldable Time](https://github.com/Foldable-Time) 维护。我们相信好工具应该安静、免费、尊重隐私：不追踪、不订阅、不把你的照片带离设备。欢迎到组织主页看看我们的其他项目，或通过 Issue / PR 一起改进 Photidy。
