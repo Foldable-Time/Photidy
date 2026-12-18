@@ -51,7 +51,7 @@ class PhotoDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         val decision = uiState.value.item?.state?.decision
         if (decision == PhotoDecision.DELETE_CANDIDATE) {
             viewModelScope.launch {
-                photoRepository.removeFromDeleteList(setOf(photoId))
+                photoRepository.markSelectedAsKept(setOf(photoId))
             }
         }
     }

@@ -212,13 +212,17 @@
     <string name="review_empty_action">Empezar a ordenar</string>
     <string name="review_clear_title">¿Vaciar la lista de eliminación?</string>
     <string name="review_safety_note">No se elimina nada hasta que Android te pida confirmación.</string>
-    <string name="review_delete_confirm_title">¿Eliminar del dispositivo?</string>
+    <string name="review_delete_confirm_title">¿Mover a la papelera?</string>
     <string name="review_delete_confirm_message">Solo se pueden eliminar las fotos guardadas en este dispositivo. Android te pide confirmación y los elementos van a la papelera del sistema cuando está disponible.</string>
-    <string name="review_delete_action">Eliminar</string>
+    <string name="review_delete_action">Mover a la papelera</string>
     <string name="review_delete_unsupported">La eliminación con confirmación del sistema requiere Android 11 o posterior.</string>
     <string name="review_delete_failed">No se eliminó nada.</string>
     <string name="review_open_photo">Abrir foto</string>
     <string name="review_selected">%1$d seleccionadas</string>
+    <string name="review_selected_summary">%1$d seleccionadas · %2$s</string>
+    <string name="review_action_restore">Restaurar</string>
+    <string name="review_action_keep">Conservar</string>
+    <string name="review_action_trash">Mover a la papelera</string>
 
     <!-- Favorites -->
     <string name="favorites_title">Favoritos</string>

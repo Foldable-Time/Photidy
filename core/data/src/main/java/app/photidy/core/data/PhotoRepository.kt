@@ -301,7 +301,8 @@ class PhotoRepository(
         }
     }
 
-    suspend fun removeFromDeleteList(photoIds: Set<String>) {
+    /** Keeps the photos: removes them from the delete list and marks them reviewed as kept. */
+    suspend fun markSelectedAsKept(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
         store.update { snapshot ->
             var states = snapshot.states
@@ -315,17 +316,23 @@ class PhotoRepository(
         }
     }
 
-    suspend fun clearDeleteList() {
+    /** Restores photos to the untouched state so they can be reviewed again later. */
+    suspend fun restorePhotos(photoIds: Set<String>) {
+        if (photoIds.isEmpty()) return
         store.update { snapshot ->
-            val deleteIds = snapshot.states
-                .filterValues { it.decision == PhotoDecision.DELETE_CANDIDATE }
-                .keys
             var states = snapshot.states
-            deleteIds.forEach { id ->
-                val current = snapshot.states.getValue(id)
-                states = states + (id to current.copy(decision = PhotoDecision.KEPT))
+            photoIds.forEach { id ->
+                val current = snapshot.states[id] ?: return@forEach
+                if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
+                    val next = current.copy(decision = PhotoDecision.UNREVIEWED)
+                    states = if (next == PhotoState.Initial) {
+                        states - id
+                    } else {
+                        states + (id to next)
+                    }
+                }
             }
-            snapshot.copy(states = states)
+            if (states == snapshot.states) snapshot else snapshot.copy(states = states)
         }
     }
 

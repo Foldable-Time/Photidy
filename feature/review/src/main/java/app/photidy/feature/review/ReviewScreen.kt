@@ -6,6 +6,8 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -124,9 +127,9 @@ fun ReviewRoute(
         onEnterSelection = viewModel::enterSelection,
         onSelectAll = viewModel::selectAll,
         onClearSelection = viewModel::clearSelection,
-        onRemoveSelected = viewModel::removeSelected,
+        onRestoreSelected = viewModel::restoreSelected,
+        onKeepSelected = viewModel::keepSelected,
         onDeleteSelected = viewModel::deleteSelected,
-        onClearAll = viewModel::clearAll,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
@@ -143,9 +146,9 @@ fun ReviewScreen(
     onEnterSelection: (String) -> Unit,
     onSelectAll: () -> Unit,
     onClearSelection: () -> Unit,
-    onRemoveSelected: () -> Unit,
+    onRestoreSelected: () -> Unit,
+    onKeepSelected: () -> Unit,
     onDeleteSelected: () -> Unit,
-    onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -153,7 +156,6 @@ fun ReviewScreen(
     val expanded = widthClass != PhotidyWidthClass.COMPACT
     val locale: Locale = LocalConfiguration.current.locales[0]
     val allSelected = state.items.isNotEmpty() && state.selectedIds.size == state.items.size
-    var showClearDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     PhotidyScreen(modifier = modifier) {
@@ -165,18 +167,39 @@ fun ReviewScreen(
             ) {
                 PhotidyTopBar(
                     title = stringResource(LocR.string.review_title),
+                    subtitle = if (state.selectionMode && state.selectedIds.isNotEmpty()) {
+                        stringResource(
+                            LocR.string.review_selected_summary,
+                            state.selectedIds.size,
+                            PhotidyFormatters.formatBytes(state.selectedBytes, locale),
+                        )
+                    } else {
+                        null
+                    },
                     onBack = onBack,
                     actions = {
                         if (state.items.isNotEmpty()) {
-                            PhotidyTextButton(
-                                text = if (state.selectionMode) {
-                                    stringResource(LocR.string.review_cancel_selection)
-                                } else {
-                                    stringResource(LocR.string.review_select)
-                                },
-                                onClick = onToggleSelectionMode,
-                                tint = Theme.colors.accent,
-                            )
+                            if (state.selectionMode) {
+                                PhotidyTextButton(
+                                    text = if (allSelected) {
+                                        stringResource(LocR.string.review_deselect_all)
+                                    } else {
+                                        stringResource(LocR.string.review_select_all)
+                                    },
+                                    onClick = if (allSelected) onClearSelection else onSelectAll,
+                                    tint = Theme.colors.accent,
+                                )
+                                PhotidyTextButton(
+                                    text = stringResource(LocR.string.review_cancel_selection),
+                                    onClick = onToggleSelectionMode,
+                                )
+                            } else {
+                                PhotidyTextButton(
+                                    text = stringResource(LocR.string.review_select),
+                                    onClick = onToggleSelectionMode,
+                                    tint = Theme.colors.accent,
+                                )
+                            }
                         }
                     },
                 )
@@ -228,28 +251,21 @@ fun ReviewScreen(
                                 .fillMaxWidth(),
                             contentPadding = PaddingValues(PhotidySpacing.lg),
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = pluralStringResource(
-                                            LocR.plurals.review_summary_plural,
-                                            state.items.size,
-                                            state.items.size,
-                                            PhotidyFormatters.formatBytes(state.totalBytes, locale),
-                                        ),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = Theme.colors.textPrimary,
-                                    )
-                                    Text(
-                                        text = stringResource(LocR.string.review_safety_note),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Theme.colors.textTertiary,
-                                    )
-                                }
-                                PhotidyTextButton(
-                                    text = stringResource(LocR.string.review_clear_all),
-                                    onClick = { showClearDialog = true },
-                                    tint = Theme.colors.danger,
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = pluralStringResource(
+                                        LocR.plurals.review_summary_plural,
+                                        state.items.size,
+                                        state.items.size,
+                                        PhotidyFormatters.formatBytes(state.totalBytes, locale),
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Theme.colors.textPrimary,
+                                )
+                                Text(
+                                    text = stringResource(LocR.string.review_safety_note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Theme.colors.textTertiary,
                                 )
                             }
                         }
@@ -293,43 +309,20 @@ fun ReviewScreen(
                         }
                     }
 
-                    if (state.selectionMode) {
-                        PhotidyDivider()
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = PhotidySpacing.lg, vertical = PhotidySpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            PhotidyTextButton(
-                                text = if (allSelected) {
-                                    stringResource(LocR.string.review_deselect_all)
-                                } else {
-                                    stringResource(LocR.string.review_select_all)
-                                },
-                                onClick = if (allSelected) onClearSelection else onSelectAll,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            PhotidyTextButton(
-                                text = stringResource(
-                                    LocR.string.review_remove_selected,
-                                    state.selectedIds.size,
-                                ),
-                                onClick = onRemoveSelected,
-                                enabled = state.selectedIds.isNotEmpty(),
-                            )
-                            Spacer(Modifier.width(PhotidySpacing.xs))
-                            PhotidyTextButton(
-                                text = stringResource(
-                                    LocR.string.review_delete_selected,
-                                    state.selectedIds.size,
-                                ),
-                                onClick = { showDeleteDialog = true },
-                                enabled = state.deletableCount > 0,
-                                tint = Theme.colors.danger,
-                            )
-                        }
-                    }
+                    ReviewActionBar(
+                        hasSelection = state.selectedIds.isNotEmpty(),
+                        canTrash = state.deletableCount > 0,
+                        onRestore = onRestoreSelected,
+                        onKeep = onKeepSelected,
+                        onTrash = { showDeleteDialog = true },
+                        modifier = Modifier
+                            .widthIn(max = 520.dp)
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = PhotidySpacing.lg,
+                                vertical = PhotidySpacing.sm,
+                            ),
+                    )
                 }
             }
 
@@ -340,25 +333,6 @@ fun ReviewScreen(
                     .padding(PhotidySpacing.lg),
             )
         }
-    }
-
-    if (showClearDialog) {
-        PhotidyConfirmDialog(
-            title = stringResource(LocR.string.review_clear_title),
-            message = pluralStringResource(
-                LocR.plurals.clear_delete_message,
-                state.items.size,
-                state.items.size,
-            ),
-            confirmLabel = stringResource(LocR.string.common_clear),
-            dismissLabel = stringResource(LocR.string.common_cancel),
-            onConfirm = {
-                showClearDialog = false
-                onClearAll()
-            },
-            onDismiss = { showClearDialog = false },
-            destructive = true,
-        )
     }
 
     if (showDeleteDialog) {
@@ -373,6 +347,101 @@ fun ReviewScreen(
             },
             onDismiss = { showDeleteDialog = false },
             destructive = true,
+        )
+    }
+}
+
+@Composable
+private fun ReviewActionBar(
+    hasSelection: Boolean,
+    canTrash: Boolean,
+    onRestore: () -> Unit,
+    onKeep: () -> Unit,
+    onTrash: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(32.dp)
+    PhotidySurface(
+        modifier = modifier,
+        shape = shape,
+        contentPadding = PaddingValues(horizontal = PhotidySpacing.sm, vertical = PhotidySpacing.sm),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
+        ) {
+            ReviewActionButton(
+                icon = Icons.Filled.Refresh,
+                label = stringResource(LocR.string.review_action_restore),
+                tint = Color(0xFF0A84FF),
+                enabled = hasSelection,
+                onClick = onRestore,
+                modifier = Modifier.weight(1f),
+            )
+            ReviewActionButton(
+                icon = Icons.Filled.Check,
+                label = stringResource(LocR.string.review_action_keep),
+                tint = Color(0xFF2FBF71),
+                enabled = hasSelection,
+                onClick = onKeep,
+                modifier = Modifier.weight(1f),
+            )
+            ReviewActionButton(
+                icon = Icons.Filled.Delete,
+                label = stringResource(LocR.string.review_action_trash),
+                tint = Color(0xFFFF3B30),
+                enabled = canTrash,
+                onClick = onTrash,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    tint: Color,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = Theme.colors
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(vertical = PhotidySpacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(
+                    if (enabled) tint.copy(alpha = 0.18f) else colors.backgroundSecondary,
+                )
+                .border(
+                    width = 1.5.dp,
+                    color = if (enabled) tint.copy(alpha = 0.78f) else colors.glassBorder,
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (enabled) tint else colors.textTertiary,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (enabled) colors.textPrimary else colors.textTertiary,
+            maxLines = 1,
         )
     }
 }
@@ -564,9 +633,9 @@ private fun ReviewScreenPreview() {
             onEnterSelection = {},
             onSelectAll = {},
             onClearSelection = {},
-            onRemoveSelected = {},
+            onRestoreSelected = {},
+            onKeepSelected = {},
             onDeleteSelected = {},
-            onClearAll = {},
         )
     }
 }

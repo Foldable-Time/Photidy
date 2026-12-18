@@ -21,6 +21,7 @@ data class ReviewUiState(
     val items: List<PhotoWithState> = emptyList(),
     val selectionMode: Boolean = false,
     val selectedIds: Set<String> = emptySet(),
+    val selectedBytes: Long = 0L,
     val totalBytes: Long = 0L,
     /** Real files among the current selection; only these can be deleted from the device. */
     val deletableCount: Int = 0,
@@ -68,6 +69,9 @@ class ReviewViewModel : ViewModel() {
             items = items,
             selectionMode = currentSelection.active,
             selectedIds = selected,
+            selectedBytes = items
+                .filter { it.photo.id in selected }
+                .sumOf { it.photo.sizeBytes },
             totalBytes = items.sumOf { it.photo.sizeBytes },
             deletableCount = items.count { it.photo.id in selected && it.photo.contentUri != null },
             trashCount = trash.count,
@@ -109,11 +113,22 @@ class ReviewViewModel : ViewModel() {
         selection.value = Selection(active = true)
     }
 
-    fun removeSelected() {
+    /** Removes the selected photos from the delete list and marks them kept. */
+    fun keepSelected() {
         val ids = selection.value.ids
         if (ids.isEmpty()) return
         viewModelScope.launch {
-            photoRepository.removeFromDeleteList(ids)
+            photoRepository.markSelectedAsKept(ids)
+            selection.value = Selection()
+        }
+    }
+
+    /** Restores selected photos to untouched so they can be sorted again later. */
+    fun restoreSelected() {
+        val ids = selection.value.ids
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            photoRepository.restorePhotos(ids)
             selection.value = Selection()
         }
     }
@@ -147,13 +162,6 @@ class ReviewViewModel : ViewModel() {
             photoRepository.completeDeletion(ids)
             selection.value = Selection()
             eventChannel.send(ReviewEvent.Deleted(ids.size))
-        }
-    }
-
-    fun clearAll() {
-        viewModelScope.launch {
-            photoRepository.clearDeleteList()
-            selection.value = Selection()
         }
     }
 }

@@ -212,13 +212,17 @@
     <string name="review_empty_action">정리 시작하기</string>
     <string name="review_clear_title">삭제 목록을 비울까요?</string>
     <string name="review_safety_note">Android가 확인을 요청하기 전까지는 아무것도 삭제되지 않습니다.</string>
-    <string name="review_delete_confirm_title">기기에서 삭제할까요?</string>
+    <string name="review_delete_confirm_title">휴지통으로 이동할까요?</string>
     <string name="review_delete_confirm_message">이 기기에 저장된 사진만 삭제할 수 있습니다. Android가 확인을 요청하므로 그 화면에서 승인해 주세요. 삭제한 사진은 시스템 휴지통이 있으면 그곳으로 이동합니다.</string>
-    <string name="review_delete_action">삭제</string>
+    <string name="review_delete_action">휴지통으로 이동</string>
     <string name="review_delete_unsupported">시스템 확인을 거치는 삭제는 Android 11 이상에서 지원됩니다.</string>
     <string name="review_delete_failed">삭제된 사진이 없습니다.</string>
     <string name="review_open_photo">사진 열기</string>
     <string name="review_selected">%1$d장 선택됨</string>
+    <string name="review_selected_summary">%1$d장 선택됨 · %2$s</string>
+    <string name="review_action_restore">되돌리기</string>
+    <string name="review_action_keep">남기기</string>
+    <string name="review_action_trash">휴지통으로 이동</string>
 
     <!-- Favorites -->
     <string name="favorites_title">즐겨찾기</string>

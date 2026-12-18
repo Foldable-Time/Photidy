@@ -212,13 +212,17 @@
     <string name="review_empty_action">Aufräumen beginnen</string>
     <string name="review_clear_title">Löschliste leeren?</string>
     <string name="review_safety_note">Nichts wird gelöscht, bevor Android dich um Bestätigung bittet.</string>
-    <string name="review_delete_confirm_title">Vom Gerät löschen?</string>
+    <string name="review_delete_confirm_title">In den Papierkorb verschieben?</string>
     <string name="review_delete_confirm_message">Nur Fotos, die auf diesem Gerät gespeichert sind, können gelöscht werden. Android bittet dich um Bestätigung; Elemente landen im System-Papierkorb, wenn er verfügbar ist.</string>
-    <string name="review_delete_action">Löschen</string>
+    <string name="review_delete_action">In den Papierkorb</string>
     <string name="review_delete_unsupported">Vom System bestätigtes Löschen erfordert Android 11 oder neuer.</string>
     <string name="review_delete_failed">Es wurde nichts gelöscht.</string>
     <string name="review_open_photo">Foto öffnen</string>
     <string name="review_selected">%1$d ausgewählt</string>
+    <string name="review_selected_summary">%1$d ausgewählt · %2$s</string>
+    <string name="review_action_restore">Wiederherstellen</string>
+    <string name="review_action_keep">Behalten</string>
+    <string name="review_action_trash">In den Papierkorb</string>
 
     <!-- Favorites -->
     <string name="favorites_title">Favoriten</string>

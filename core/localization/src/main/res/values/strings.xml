@@ -212,13 +212,17 @@
     <string name="review_empty_action">Start tidying</string>
     <string name="review_clear_title">Clear the deletion list?</string>
     <string name="review_safety_note">Nothing is deleted until Android asks you to confirm.</string>
-    <string name="review_delete_confirm_title">Delete from device?</string>
+    <string name="review_delete_confirm_title">Move to trash?</string>
     <string name="review_delete_confirm_message">Only photos stored on this device can be deleted. Android asks you to confirm, and items go to the system trash when it is available.</string>
-    <string name="review_delete_action">Delete</string>
+    <string name="review_delete_action">Move to trash</string>
     <string name="review_delete_unsupported">System-confirmed deletion needs Android 11 or later.</string>
     <string name="review_delete_failed">Nothing was deleted.</string>
     <string name="review_open_photo">Open photo</string>
     <string name="review_selected">%1$d selected</string>
+    <string name="review_selected_summary">Selected %1$d · %2$s</string>
+    <string name="review_action_restore">Restore</string>
+    <string name="review_action_keep">Keep</string>
+    <string name="review_action_trash">Move to trash</string>
 
     <!-- Favorites -->
     <string name="favorites_title">Favorites</string>

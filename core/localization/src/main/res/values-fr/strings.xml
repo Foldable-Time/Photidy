@@ -212,13 +212,17 @@
     <string name="review_empty_action">Commencer à ranger</string>
     <string name="review_clear_title">Vider la liste de suppression ?</string>
     <string name="review_safety_note">Rien n\'est supprimé avant qu\'Android vous demande de confirmer.</string>
-    <string name="review_delete_confirm_title">Supprimer de l\'appareil ?</string>
+    <string name="review_delete_confirm_title">Mettre à la corbeille ?</string>
     <string name="review_delete_confirm_message">Seules les photos stockées sur cet appareil peuvent être supprimées. Android vous demande de confirmer, et les éléments vont dans la corbeille du système lorsqu\'elle est disponible.</string>
-    <string name="review_delete_action">Supprimer</string>
+    <string name="review_delete_action">Mettre à la corbeille</string>
     <string name="review_delete_unsupported">La suppression confirmée par le système nécessite Android 11 ou une version ultérieure.</string>
     <string name="review_delete_failed">Rien n\'a été supprimé.</string>
     <string name="review_open_photo">Ouvrir la photo</string>
     <string name="review_selected">%1$d sélectionnées</string>
+    <string name="review_selected_summary">%1$d sélectionnées · %2$s</string>
+    <string name="review_action_restore">Restaurer</string>
+    <string name="review_action_keep">Garder</string>
+    <string name="review_action_trash">Mettre à la corbeille</string>
 
     <!-- Favorites -->
     <string name="favorites_title">Favoris</string>

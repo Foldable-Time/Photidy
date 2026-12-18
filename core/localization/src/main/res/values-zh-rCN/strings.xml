@@ -212,13 +212,17 @@
     <string name="review_empty_action">开始整理</string>
     <string name="review_clear_title">清空待删除清单？</string>
     <string name="review_safety_note">在系统确认之前，不会删除任何文件。</string>
-    <string name="review_delete_confirm_title">从设备删除？</string>
+    <string name="review_delete_confirm_title">移到回收站？</string>
     <string name="review_delete_confirm_message">只有存储在本机的照片可以被删除。系统会再次向你确认，删除的照片会进入系统回收站（若可用）。</string>
-    <string name="review_delete_action">删除</string>
+    <string name="review_delete_action">移到回收站</string>
     <string name="review_delete_unsupported">系统确认删除需要 Android 11 或更高版本。</string>
     <string name="review_delete_failed">未删除任何照片。</string>
     <string name="review_open_photo">查看照片</string>
     <string name="review_selected">已选 %1$d 张</string>
+    <string name="review_selected_summary">已选 %1$d 张 · %2$s</string>
+    <string name="review_action_restore">还原</string>
+    <string name="review_action_keep">保留</string>
+    <string name="review_action_trash">移到回收站</string>
 
     <!-- 收藏 -->
     <string name="favorites_title">收藏</string>
