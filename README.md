@@ -90,7 +90,7 @@ Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一�
 
 ### 🎨 外观与语言
 
-- 🌗 **五套视觉风格**：Swiss Minimal（瑞士/包豪斯）、Liquid Glass（苹果风，带液滴滑动指示器与玻璃高光）、Fluid Cloud（OPPO 流体云）、Editorial（杂志纸感）、Neo-Brutalist（新粗野），每套都有独立浅色/深色主题，切换即时生效。
+- 🌗 **五套视觉风格**：Swiss Minimal（瑞士/包豪斯）、Liquid Glass（苹果风，真实背景模糊、折射反射光带与液滴滑动指示器）、Fluid Cloud（OPPO 流体云，云团缓慢流动）、Editorial（杂志纸感）、Neo-Brutalist（新粗野），每套都有独立浅色/深色主题，切换即时生效。
 - 🌙 **深色模式**：跟随系统、浅色、深色三档。
 - 🫧 **克制的动效**：按压缩放、卡片入场、柱状图生长；配合系统“减少动态效果”自动收敛。
 - 🌍 **9 种语言**：简体中文、繁體中文、English、Deutsch、日本語、한국어、Español、Français、Italiano。语言可单独设置，不跟随系统也没问题。

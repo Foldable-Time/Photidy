@@ -420,6 +420,7 @@ private fun OrganizerCardArea(
     val colors = Theme.colors
     val animations = Theme.animationsEnabled
     val context = LocalContext.current
+    var pendingCardAction by remember(current.photo.id) { mutableStateOf<GestureAction?>(null) }
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -442,6 +443,8 @@ private fun OrganizerCardArea(
                 onThresholdReached = {
                     if (state.hapticsEnabled) PhotidyHaptics.threshold(context)
                 },
+                externalAction = pendingCardAction,
+                onExternalActionStarted = { pendingCardAction = null },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
@@ -467,7 +470,15 @@ private fun OrganizerCardArea(
         OrganizerActionBar(
             bindings = state.gestureBindings,
             activeDirection = activeDirection,
-            onAction = onAction,
+            onAction = { action ->
+                if (action == GestureAction.NONE) {
+                    // no-op
+                } else if (action.requiresAlbum) {
+                    onAction(action)
+                } else {
+                    pendingCardAction = action
+                }
+            },
             modifier = Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()

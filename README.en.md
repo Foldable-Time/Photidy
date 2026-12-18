@@ -90,7 +90,7 @@ Installing:
 
 ### 🎨 Look and language
 
-- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (Apple-style glass with sliding droplet indicators and highlights), Fluid Cloud, Editorial and Neo-Brutalist. Each has its own light and dark theme and switches instantly.
+- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (Apple-style glass with real backdrop blur, refraction highlights and sliding droplet indicators), Fluid Cloud (slowly drifting clouds), Editorial and Neo-Brutalist. Each has its own light and dark theme and switches instantly.
 - 🌙 **Dark mode**: follow system, light or dark.
 - 🫧 **Restrained motion**: press feedback, card entrances and growing bars that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.

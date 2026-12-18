@@ -72,9 +72,11 @@ fun NeoBrutalistBackground(modifier: Modifier = Modifier) {
         val ink = colors.glassBorder
         val strokeWidth = 3.dp.toPx()
 
-        val blobRadius = size.minDimension * 0.38f
-        val blobCenter = Offset(size.width * 1.02f, size.height * 0.10f)
-        drawCircle(colors.accent.copy(alpha = 0.55f), radius = blobRadius, center = blobCenter)
+        // A soft top accent disc and a small halftone patch; the lower half stays clean so
+        // cards and lists are not covered by a large decorative block.
+        val blobRadius = size.minDimension * 0.30f
+        val blobCenter = Offset(size.width * 1.04f, size.height * 0.10f)
+        drawCircle(colors.accent.copy(alpha = 0.45f), radius = blobRadius, center = blobCenter)
         drawCircle(
             color = ink,
             radius = blobRadius,
@@ -82,35 +84,19 @@ fun NeoBrutalistBackground(modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth),
         )
 
-        val blockWidth = size.width * 0.52f
-        val blockHeight = size.height * 0.20f
-        val blockTopLeft = Offset(-blockWidth * 0.25f, size.height * 0.72f)
-        drawRect(
-            color = colors.cloudPrimary.copy(alpha = 0.70f),
-            topLeft = blockTopLeft,
-            size = Size(blockWidth, blockHeight),
-        )
-        drawRect(
-            color = ink,
-            topLeft = blockTopLeft,
-            size = Size(blockWidth, blockHeight),
-            style = Stroke(width = strokeWidth),
-        )
-
-        // A small halftone patch balances the heavy shapes.
         val dotColor = colors.textPrimary.copy(alpha = 0.10f)
         val spacing = 18.dp.toPx()
         val radius = 2.2.dp.toPx()
         var row = 0
-        while (row < 5) {
+        while (row < 4) {
             var column = 0
-            while (column < 5) {
+            while (column < 4) {
                 drawCircle(
                     color = dotColor,
                     radius = radius,
                     center = Offset(
-                        x = size.width * 0.10f + column * spacing,
-                        y = size.height * 0.14f + row * spacing,
+                        x = size.width * 0.08f + column * spacing,
+                        y = size.height * 0.10f + row * spacing,
                     ),
                 )
                 column++

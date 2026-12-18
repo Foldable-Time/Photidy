@@ -1,0 +1,135 @@
+package app.photidy.core.designsystem.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.sign
+
+/**
+ * One liquid selection blob shared by segmented controls and the bottom bar. The indicator
+ * glides with a spring, stretches while travelling and leaves a trailing blob joined by a
+ * neck, which reads as a droplet of liquid rather than a sliding rectangle. The top sheen and
+ * rim highlight add the glass reflection.
+ */
+@Composable
+fun LiquidDropletIndicator(
+    itemCount: Int,
+    selectedIndex: Int,
+    modifier: Modifier = Modifier,
+    liquid: Boolean = true,
+    animated: Boolean = true,
+    highlightColor: Color = Color.White.copy(alpha = 0.6f),
+    baseColor: Color = Color(0xFFDDE7DE),
+    rimColor: Color = Color.White.copy(alpha = 0.55f),
+    glowColor: Color = Color.Black.copy(alpha = 0.14f),
+    horizontalInsetFraction: Float = 0.05f,
+) {
+    if (itemCount <= 0) return
+    val position = remember(itemCount) { Animatable(selectedIndex.toFloat()) }
+    LaunchedEffect(selectedIndex, itemCount) {
+        if (!animated) {
+            position.snapTo(selectedIndex.toFloat())
+            return@LaunchedEffect
+        }
+        position.animateTo(
+            targetValue = selectedIndex.toFloat(),
+            animationSpec = if (liquid) {
+                spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow)
+            } else {
+                tween(durationMillis = 200)
+            },
+        )
+    }
+
+    Canvas(modifier = modifier) {
+        val itemWidth = size.width / itemCount
+        val pos = position.value
+        val delta = selectedIndex - pos
+        val distance = abs(delta).coerceIn(0f, 1f)
+        val direction = sign(delta)
+        val height = size.height * 0.90f
+        val centerY = size.height / 2f
+        val centerX = itemWidth * (pos + 0.50f)
+        val baseHalf = itemWidth * (0.5f - horizontalInsetFraction)
+        val halfWidth = baseHalf * (1f + 0.16f * distance * if (liquid) 1f else 0f)
+        val corner = CornerRadius(height / 2f)
+
+        val brush = Brush.verticalGradient(
+            colors = listOf(
+                highlightColor,
+                baseColor.copy(alpha = 0.96f),
+                baseColor.copy(alpha = 0.84f),
+            ),
+            startY = centerY - height / 2f,
+            endY = centerY + height / 2f,
+        )
+
+        // Soft projected glow beneath the droplet.
+        drawRoundRect(
+            color = glowColor,
+            topLeft = Offset(centerX - halfWidth, centerY - height / 2f + 3.dp.toPx()),
+            size = Size(halfWidth * 2f, height),
+            cornerRadius = corner,
+        )
+
+        // Liquid tail: a smaller trailing blob joined by a neck while the droplet travels.
+        if (liquid && distance > 0.03f) {
+            val trailFactor = 0.26f + 0.42f * distance
+            val trailX = centerX - direction * itemWidth * trailFactor
+            val trailRadius = height * (0.28f + 0.14f * distance)
+            val neckLeft = minOf(centerX, trailX)
+            val neckRight = maxOf(centerX, trailX)
+            drawRoundRect(
+                brush = brush,
+                topLeft = Offset(neckLeft, centerY - trailRadius),
+                size = Size(neckRight - neckLeft, trailRadius * 2f),
+                cornerRadius = CornerRadius(trailRadius),
+            )
+            drawCircle(
+                brush = brush,
+                radius = trailRadius,
+                center = Offset(trailX, centerY),
+            )
+        }
+
+        // Main droplet body, squashing slightly while it stretches.
+        val bodyHeight = height * (1f - 0.08f * distance)
+        drawRoundRect(
+            brush = brush,
+            topLeft = Offset(centerX - halfWidth, centerY - bodyHeight / 2f),
+            size = Size(halfWidth * 2f, bodyHeight),
+            cornerRadius = CornerRadius(bodyHeight / 2f),
+        )
+
+        // Specular top highlight and bright rim.
+        drawOval(
+            color = Color.White.copy(alpha = 0.42f),
+            topLeft = Offset(centerX - halfWidth * 0.62f, centerY - bodyHeight * 0.38f),
+            size = Size(halfWidth * 1.24f, bodyHeight * 0.22f),
+        )
+        drawRoundRect(
+            color = rimColor,
+            topLeft = Offset(centerX - halfWidth + 1.dp.toPx(), centerY - bodyHeight / 2f + 1.dp.toPx()),
+            size = Size(
+                (halfWidth * 2f - 2.dp.toPx()).coerceAtLeast(0f),
+                (bodyHeight - 2.dp.toPx()).coerceAtLeast(0f),
+            ),
+            cornerRadius = CornerRadius(bodyHeight / 2f),
+            style = Stroke(width = 1.2.dp.toPx()),
+        )
+    }
+}

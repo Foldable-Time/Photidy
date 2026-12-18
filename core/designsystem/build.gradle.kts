@@ -12,4 +12,5 @@ dependencies {
     implementation(project(":core:platform"))
 
     implementation(libs.coil.compose)
+    api(libs.haze)
 }

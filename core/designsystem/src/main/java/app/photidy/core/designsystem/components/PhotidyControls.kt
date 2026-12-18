@@ -1,11 +1,7 @@
 package app.photidy.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,18 +10,16 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -33,7 +27,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -46,9 +39,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.photidy.core.designsystem.theme.LocalHazeState
 import app.photidy.core.designsystem.theme.PhotidyRadius
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
+import app.photidy.core.designsystem.theme.photidyGlass
+import app.photidy.core.model.VisualStyle
 
 data class PhotidySegment<T>(
     val value: T,
@@ -56,9 +52,9 @@ data class PhotidySegment<T>(
 )
 
 /**
- * Segmented control with a shared indicator that slides like a droplet. In the glass styles
- * the indicator stretches slightly while travelling and settles with a soft spring, and it
- * carries a bright top sheen so it reads as liquid rather than a flat selection box.
+ * Segmented control on a real blurred glass track. The selection is a liquid droplet that
+ * stretches, leaves a trailing blob and springs into place; during travel the track visibly
+ * refracts and blurs the moving backdrop behind it.
  */
 @Composable
 fun <T> PhotidySegmentedControl(
@@ -71,84 +67,60 @@ fun <T> PhotidySegmentedControl(
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
     val animations = PhotidyTheme.animationsEnabled
+    val intensity = PhotidyTheme.effectIntensity
     val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
+    val hazeState = LocalHazeState.current
+    val useGlass = tokens.glass && hazeState != null
+    val glassShape = (CircleShape as? RoundedCornerShape) ?: RoundedCornerShape(50)
 
-    BoxWithConstraints(
+    val containerModifier = if (useGlass) {
+        Modifier.photidyGlass(
+            shape = glassShape,
+            style = tokens.style,
+            isDark = colors.isDark,
+            intensity = intensity,
+            tint = if (tokens.style == VisualStyle.LIQUID_GLASS) {
+                Color.White.copy(
+                    alpha = if (colors.isDark) 0.06f + 0.06f * intensity else 0.12f + 0.10f * intensity,
+                )
+            } else {
+                colors.glass(
+                    if (colors.isDark) 1.8f + 1.4f * intensity else 0.26f + 0.17f * intensity,
+                )
+            },
+            fallbackColor = colors.surface.copy(
+                alpha = if (tokens.style == VisualStyle.LIQUID_GLASS) 0.60f else 0.82f,
+            ),
+        )
+    } else {
+        Modifier
+            .clip(CircleShape)
+            .background(colors.backgroundSecondary.copy(alpha = 0.65f), CircleShape)
+            .border(tokens.borderWidth, colors.glassBorder, CircleShape)
+    }
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CircleShape)
-            .background(
-                color = if (tokens.glass) colors.glass(1f) else colors.backgroundSecondary.copy(alpha = 0.65f),
-                shape = CircleShape,
-            )
-            .border(tokens.borderWidth, colors.glassBorder, CircleShape)
+            .then(containerModifier)
             .padding(4.dp),
     ) {
-        val itemWidth = maxWidth / options.size
-        val targetOffset = itemWidth * selectedIndex
-        val offsetX by animateDpAsState(
-            targetValue = targetOffset,
-            animationSpec = if (animations && tokens.glass) {
-                spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+        LiquidDropletIndicator(
+            itemCount = options.size,
+            selectedIndex = selectedIndex,
+            modifier = Modifier.matchParentSize(),
+            liquid = tokens.glass,
+            animated = animations,
+            highlightColor = Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.72f),
+            baseColor = colors.accentSoft,
+            rimColor = Color.White.copy(alpha = if (colors.isDark) 0.18f else 0.70f),
+            glowColor = if (tokens.glass) {
+                colors.accent.copy(alpha = 0.22f + 0.16f * intensity)
             } else {
-                tween(durationMillis = if (animations) 180 else 0)
+                Color.Black.copy(alpha = 0.10f)
             },
-            label = "segment-offset",
+            horizontalInsetFraction = 0.045f,
         )
-        val stretch = remember { Animatable(1f) }
-        LaunchedEffect(selectedIndex) {
-            if (!animations || !tokens.glass) {
-                stretch.snapTo(1f)
-                return@LaunchedEffect
-            }
-            stretch.snapTo(1f)
-            stretch.animateTo(1.18f, tween(durationMillis = 90))
-            stretch.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium))
-        }
-
-        Box(
-            modifier = Modifier
-                .offset(x = offsetX)
-                .width(itemWidth)
-                .height(38.dp)
-                .graphicsLayer {
-                    scaleX = stretch.value
-                    scaleY = 1f - (stretch.value - 1f) * 0.35f
-                }
-                .then(
-                    if (tokens.glass) {
-                        Modifier.shadow(
-                            elevation = 4.dp,
-                            shape = CircleShape,
-                            ambientColor = colors.accent.copy(alpha = 0.35f),
-                            spotColor = colors.accent.copy(alpha = 0.28f),
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
-                .clip(CircleShape)
-                .background(
-                    brush = if (tokens.glass) {
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = if (colors.isDark) 0.16f else 0.55f),
-                                colors.accentSoft.copy(alpha = 0.92f),
-                                colors.accentSoft.copy(alpha = 0.72f),
-                            ),
-                        )
-                    } else {
-                        Brush.verticalGradient(listOf(colors.accentSoft, colors.accentSoft))
-                    },
-                    shape = CircleShape,
-                )
-                .border(
-                    width = if (tokens.glass) 1.dp else 0.dp,
-                    color = Color.White.copy(alpha = if (colors.isDark) 0.18f else 0.65f),
-                    shape = CircleShape,
-                ),
-        )
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()

@@ -1,26 +1,16 @@
 package app.photidy.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,14 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,9 +37,8 @@ data class PhotidyTabItem(
 )
 
 /**
- * Floating glass tab bar with a single droplet indicator that glides between destinations.
- * Glass styles stretch and spring the droplet and add a bright sheen; flat styles get a
- * simple, crisp highlight.
+ * Floating glass tab bar. The bar itself is a Haze glass surface (real blurred backdrop) and
+ * the selected tab is a liquid droplet that trails, stretches and springs into place.
  */
 @Composable
 fun PhotidyBottomBar(
@@ -66,81 +51,32 @@ fun PhotidyBottomBar(
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
     val animations = PhotidyTheme.animationsEnabled
+    val intensity = PhotidyTheme.effectIntensity
     val barShape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
+    val selectedIndex = items.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
 
     PhotidySurface(
         modifier = modifier.fillMaxWidth(),
         shape = barShape,
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val itemWidth = maxWidth / items.size
-            val selectedIndex = items.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
-            val inset = 2.dp
-            val targetOffset = itemWidth * selectedIndex + inset
-            val offsetX by animateDpAsState(
-                targetValue = targetOffset,
-                animationSpec = if (animations && tokens.glass) {
-                    spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            LiquidDropletIndicator(
+                itemCount = items.size,
+                selectedIndex = selectedIndex,
+                modifier = Modifier.matchParentSize(),
+                liquid = tokens.glass,
+                animated = animations,
+                highlightColor = Color.White.copy(alpha = if (colors.isDark) 0.20f else 0.70f),
+                baseColor = colors.accentSoft,
+                rimColor = Color.White.copy(alpha = if (colors.isDark) 0.18f else 0.68f),
+                glowColor = if (tokens.glass) {
+                    colors.accent.copy(alpha = 0.22f + 0.16f * intensity)
                 } else {
-                    tween(durationMillis = if (animations) 200 else 0)
+                    Color.Black.copy(alpha = 0.10f)
                 },
-                label = "tab-offset",
+                horizontalInsetFraction = 0.04f,
             )
-            val stretch = remember { Animatable(1f) }
-            LaunchedEffect(selectedIndex) {
-                if (!animations || !tokens.glass) {
-                    stretch.snapTo(1f)
-                    return@LaunchedEffect
-                }
-                stretch.snapTo(1f)
-                stretch.animateTo(1.14f, tween(durationMillis = 90))
-                stretch.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium))
-            }
-
-            Box(
-                modifier = Modifier
-                    .offset(x = offsetX)
-                    .width((itemWidth - inset * 2).coerceAtLeast(0.dp))
-                    .height(54.dp)
-                    .graphicsLayer {
-                        scaleX = stretch.value
-                        scaleY = 1f - (stretch.value - 1f) * 0.28f
-                    }
-                    .then(
-                        if (tokens.glass) {
-                            Modifier.shadow(
-                                elevation = 4.dp,
-                                shape = CircleShape,
-                                ambientColor = colors.accent.copy(alpha = 0.30f),
-                                spotColor = colors.accent.copy(alpha = 0.24f),
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .clip(CircleShape)
-                    .background(
-                        brush = if (tokens.glass) {
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = if (colors.isDark) 0.15f else 0.55f),
-                                    colors.accentSoft.copy(alpha = 0.92f),
-                                    colors.accentSoft.copy(alpha = 0.72f),
-                                ),
-                            )
-                        } else {
-                            Brush.verticalGradient(listOf(colors.accentSoft, colors.accentSoft))
-                        },
-                        shape = CircleShape,
-                    )
-                    .border(
-                        width = if (tokens.glass) 1.dp else 0.dp,
-                        color = Color.White.copy(alpha = if (colors.isDark) 0.16f else 0.62f),
-                        shape = CircleShape,
-                    ),
-            )
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(0.dp),

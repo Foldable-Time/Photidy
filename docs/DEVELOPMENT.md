@@ -76,7 +76,7 @@ feature/
 - **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。
 - **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在后台为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
 - **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；`PhotidyTheme` 按风格选择调色板、字体、Material 形状与令牌，`PhotidyScreen` 按 `PhotidyBackground` 绘制对应背景。
-- **Liquid Glass**：不引入外部模糊库，使用分层渐变、顶部高光、发光阴影与背景光池实现轻量玻璃感；分段控件与底部导航的液滴指示器共用弹簧位移 + 拉伸回弹逻辑，关闭动画时立即到位。
+- **Liquid Glass**：接入 Haze 1.6.10 做真实背景模糊，全窗口共享一个 `HazeState`，根节点绘制 `PhotidyBackdrop().hazeSource(hazeState)`，卡片、按钮、分段控件与底栏通过 `Modifier.photidyGlass` 折射同一份动画背景；背景由高饱和漂移光池与光斑组成，玻璃表面再叠加静态斜向光泽、缓慢移动的反射带与镜片外沿高光/内阴影，并有发光环境阴影。分段控件与底部导航的液滴指示器（`LiquidDropletIndicator`）共用弹簧位移 + 拉伸 + 尾随液滴 + 回弹逻辑，关闭动画时立即到位。
 - **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
 - **动效**：按压缩放、卡片动效与底栏选中位移都遵循 `PhotidyTheme.animationsEnabled`，关闭动画时立即到位。
@@ -88,9 +88,9 @@ feature/
 
 原先规则要求智能识别只读元数据、不解码像素。缩放/重压缩后的副本文件大小、分辨率都不同，仅靠元数据无法识别。决策：`core:model` 仍只做纯函数哈希判重；`core:data` 的 `PerceptualHasher` 仅在本机后台通过 `loadThumbnail` 解码 64×64 缩略图并缩放为 9×8 亮度网格计算 dHash，不读取原图、不联网、不上传，结果只存入本地 `PhotoState`。已同步更新 `.trae/rules/project_rules.md`。
 
-### ADR-013：Liquid Glass 使用原生 Compose 而非外部模糊库
+### ADR-013：Liquid Glass 接入 Haze 1.6.10 实现真实背景模糊
 
-评估了 `chrisbanes/haze` 等方案，最终不引入新依赖：通过按风格分层的渐变填充、顶部高光、发光阴影、缓慢漂移的背景光池以及弹簧驱动的液滴指示器实现玻璃质感。Android 10–11 也能稳定运行，避免后台模糊带来的性能与兼容风险。
+纯渐变方案没有真实背景模糊、折射与反射，用户反馈“既不玻璃也不液态”。改为接入 `dev.chrisbanes.haze:haze`：2.x（含 `haze-glass`）要求 `minCompileSdk=37` 与 AGP 9.1，与当前 compileSdk 36 / AGP 8.13.2 不兼容，因此固定使用 1.6.10（`minCompileSdk=1`），仅使用核心模块的 `hazeSource` / `hazeEffect`，在 `core:designsystem` 中以 `api` 暴露给 `app`。Android 12+ 走 RenderEffect 实时模糊（覆盖 minSdk 29 以上的主流设备）；不支持时 Haze 回退到 `fallbackTint`，玻璃表面仍有渐变、高光与反射可用。玻璃的“液态”由 `LiquidDropletIndicator` 的弹簧拉伸/尾随液滴和按压回弹负责。
 
 ## 测试要求
 
@@ -110,8 +110,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=12
-photidy.versionName=1.2.0
+photidy.versionCode=13
+photidy.versionName=1.2.1
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

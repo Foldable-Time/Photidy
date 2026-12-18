@@ -8,10 +8,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
@@ -39,11 +44,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.photidy.core.data.PhotidyGraph
+import app.photidy.core.designsystem.components.PhotidyBackdrop
 import app.photidy.core.designsystem.components.PhotidyBottomBar
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidyTabItem
+import app.photidy.core.designsystem.theme.LocalHazeState
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import app.photidy.core.localization.LocaleController
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.AppSettings
@@ -159,36 +168,48 @@ private fun PhotidyNavHost() {
         ),
     )
 
-    Scaffold(
-        containerColor = PhotidyTheme.colors.background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (tabs.any { it.route == currentRoute }) {
-                PhotidyBottomBar(
-                    items = tabs,
-                    currentRoute = currentRoute,
-                    onSelect = { route -> navController.navigateTab(route) },
-                    modifier = Modifier
-                        .navigationBarsPadding()
-                        .padding(
-                            start = PhotidySpacing.lg,
-                            end = PhotidySpacing.lg,
-                            top = PhotidySpacing.xs,
-                            bottom = PhotidySpacing.sm,
-                        ),
-                )
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Routes.HOME,
-            modifier = Modifier.padding(innerPadding),
-            enterTransition = { enter },
-            exitTransition = { exit },
-            popEnterTransition = { enter },
-            popExitTransition = { exit },
+    val hazeState = rememberHazeState()
+    CompositionLocalProvider(LocalHazeState provides hazeState) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PhotidyTheme.colors.background),
         ) {
+            PhotidyBackdrop(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeSource(hazeState),
+            )
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    if (tabs.any { it.route == currentRoute }) {
+                        PhotidyBottomBar(
+                            items = tabs,
+                            currentRoute = currentRoute,
+                            onSelect = { route -> navController.navigateTab(route) },
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .padding(
+                                    start = PhotidySpacing.lg,
+                                    end = PhotidySpacing.lg,
+                                    top = PhotidySpacing.xs,
+                                    bottom = PhotidySpacing.sm,
+                                ),
+                        )
+                    }
+                },
+            ) { innerPadding ->
+                NavHost(
+                    navController = navController,
+                    startDestination = Routes.HOME,
+                    modifier = Modifier.padding(innerPadding),
+                    enterTransition = { enter },
+                    exitTransition = { exit },
+                    popEnterTransition = { enter },
+                    popExitTransition = { exit },
+                ) {
             composable(Routes.HOME) {
                 HomeRoute(
                     onStartOrganizer = { navController.navigate(Routes.FILTERS) },
@@ -284,6 +305,8 @@ private fun PhotidyNavHost() {
         ) {
             PhotoDetailRoute(onBack = { navController.popBackStack() })
         }
+        }
+            }
         }
     }
 }

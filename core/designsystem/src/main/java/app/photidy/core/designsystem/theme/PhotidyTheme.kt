@@ -1,5 +1,11 @@
 package app.photidy.core.designsystem.theme
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -9,6 +15,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -62,6 +69,21 @@ fun PhotidyTheme(
     val requested = if (reducedEffects) settings.effectIntensity * 0.35f else settings.effectIntensity
     val intensity = requested.coerceIn(0.32f, 1f)
     val motion = remember(settings.animationStyle) { photidyMotion(settings.animationStyle) }
+    // The light source glides across every glass surface like a reflection on real glass.
+    val glassLight: androidx.compose.runtime.State<Float> = if (animationsEnabled) {
+        val glassLightTransition = rememberInfiniteTransition(label = "glass-light")
+        glassLightTransition.animateFloat(
+            initialValue = -0.85f,
+            targetValue = 0.85f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 9_000, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "glass-light-x",
+        )
+    } else {
+        remember { mutableStateOf(0f) }
+    }
 
     val materialScheme = if (dark) {
         darkColorScheme(
@@ -113,6 +135,7 @@ fun PhotidyTheme(
         LocalPhotidyColors provides colors,
         LocalVisualStyle provides settings.visualStyle,
         LocalStyleTokens provides tokens,
+        LocalGlassLight provides glassLight,
         LocalEffectIntensity provides intensity,
         LocalPhotidyMotion provides motion,
         LocalAnimationsEnabled provides animationsEnabled,
