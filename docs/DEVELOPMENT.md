@@ -42,7 +42,9 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 | 架构 | 多模块、Navigation Compose、Coroutines / StateFlow、ViewModel |
 | 本地存储 | DataStore（设置与当前整理快照）、MediaStore（只读媒体） |
 | 图片 | Coil（网格按目标尺寸解码缩略图） |
-| 本地 AI | TensorFlow Lite + 三档量化模型（MobileNet V1 / EfficientNet-Lite0 / Lite2，约 4–8 MB），可选下载、默认关闭 |
+| 本地 AI | TensorFlow Lite + 三档量化模型（MobileNet V1 / EfficientNet-Lite0 / Lite2，约 4–8 MB），可选下载、默认关闭；36 类标签 + 9 语言搜索同义词 |
+| 近似重复 | 64 位 dHash（9×8 亮度网格），本机后台从缩略图计算，汉明距离 ≤ 8 |
+| 视觉风格 | 五套独立令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist），每套独立明暗配色、字体、圆角、描边、阴影与背景 |
 | 构建 | Gradle Kotlin DSL、版本目录、`build-logic` 约定插件 |
 
 业务规则尽量放在 `core:model` 的纯函数里（去重分组、月份分组、统计、会话队列），因此大部分逻辑都能在没有设备的 JVM 上直接测试。所有整理状态只有 `core:data` 一个写入口，页面之间互不依赖，导航由 `app` 串联。
@@ -70,10 +72,25 @@ feature/
 - **唯一写入口**：所有整理状态写入 `PhotoRepository`，界面只读 Flow。
 - **纯函数优先**：筛选、去重分组、时间线分组、统计、会话状态机都在 `core:model`，可直接 JVM 单测。
 - **系统确认式文件操作**：删除 / 移动只通过 `MediaEditor` 发起 `MediaStore.createDeleteRequest` / `createWriteRequest`，应用不直接改动文件。
-- **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射是纯函数。可选 AI 默认关闭。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表。切换档位会丢弃旧档位标签并用新模型重新识别。
+- **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射（`AiTagging`）与 9 语言搜索同义词（`AiTagKeywords`）是纯函数。可选 AI 默认关闭，默认档位为均衡。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表并映射为 36 个友好类别。切换档位或升级 `AiTagging.VERSION` 会丢弃旧标签并用新模型/新映射重新识别。
+- **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。
+- **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在后台为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
+- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；`PhotidyTheme` 按风格选择调色板、字体、Material 形状与令牌，`PhotidyScreen` 按 `PhotidyBackground` 绘制对应背景。
+- **Liquid Glass**：不引入外部模糊库，使用分层渐变、顶部高光、发光阴影与背景光池实现轻量玻璃感；分段控件与底部导航的液滴指示器共用弹簧位移 + 拉伸回弹逻辑，关闭动画时立即到位。
+- **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
 - **动效**：按压缩放、卡片动效与底栏选中位移都遵循 `PhotidyTheme.animationsEnabled`，关闭动画时立即到位。
 - **视觉令牌**：颜色、间距、圆角、阴影、动效参数统一来自 `core:designsystem`，不在页面硬编码。
+
+## 架构决策记录（ADR）
+
+### ADR-012：允许为本机近似重复解码小尺寸缩略图
+
+原先规则要求智能识别只读元数据、不解码像素。缩放/重压缩后的副本文件大小、分辨率都不同，仅靠元数据无法识别。决策：`core:model` 仍只做纯函数哈希判重；`core:data` 的 `PerceptualHasher` 仅在本机后台通过 `loadThumbnail` 解码 64×64 缩略图并缩放为 9×8 亮度网格计算 dHash，不读取原图、不联网、不上传，结果只存入本地 `PhotoState`。已同步更新 `.trae/rules/project_rules.md`。
+
+### ADR-013：Liquid Glass 使用原生 Compose 而非外部模糊库
+
+评估了 `chrisbanes/haze` 等方案，最终不引入新依赖：通过按风格分层的渐变填充、顶部高光、发光阴影、缓慢漂移的背景光池以及弹簧驱动的液滴指示器实现玻璃质感。Android 10–11 也能稳定运行，避免后台模糊带来的性能与兼容风险。
 
 ## 测试要求
 
@@ -93,8 +110,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=11
-photidy.versionName=1.1.0
+photidy.versionCode=12
+photidy.versionName=1.2.0
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

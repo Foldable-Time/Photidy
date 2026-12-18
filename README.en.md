@@ -75,21 +75,22 @@ Installing:
 ### 🖼️ Browse and search
 
 - 🗓️ **Timeline**: grouped by capture month, with month chips that jump straight to any month. Undated photos get their own group.
-- 🔍 **Search**: search by file name, album name or date such as `2026-11`, case- and separator-insensitive.
+- 🔍 **Search**: search by file name, album name, date (such as `2026-11`) or picture content. With the optional local AI on, words like “cat”, “beach” or “car” find matching photos, with synonyms in 9 languages.
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
 - 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
+- 💫 **Swipe feel**: each direction gets a larger, high-contrast glass badge and its own photo effect (delete crumples into a paper ball, keep stamps and slides out, favourite floats up with glow, album folds away). Haptics are noticeably stronger and can be turned off in Settings.
 
 ### 🧠 Smart tidying
 
-- 🏷️ **Metadata filters**: screenshots, bursts, long videos, large files and likely duplicates. Everything reads only file name, size, resolution and capture time — no pixel decoding, no network.
-- 👯 **Duplicate comparison**: groups by size and resolution, shown side by side. Favourites win, then the newest shot; the rest can be flagged in one tap, with in-place undo.
-- 🤖 **Optional on-device AI**: three model tiers (about 4 / 6 / 8 MB) trade a little speed for better recognition. The first run scans the whole library in the background; later runs only handle new photos, and switching tiers re-labels everything with the new model. Inference stays on the device, and the model can be deleted at any time.
+- 🏷️ **Metadata filters**: screenshots, bursts, long videos, large files and likely duplicates. Everything reads only file name, size, resolution and capture time — no network (only near-duplicate detection decodes a tiny local thumbnail for its hash).
+- 👯 **Duplicate comparison**: groups exact copies by size and resolution, and computes a 64-bit perceptual hash on device to catch resized or recompressed near duplicates. Favourites win, then the newest shot; the rest can be flagged in one tap, with in-place undo.
+- 🤖 **Optional on-device AI**: three model tiers (about 4 / 6 / 8 MB, Balanced by default) label photos with 36 friendly categories. The first run scans the whole library in the background; later runs only handle new photos, and switching tiers re-labels everything with the new model. Inference stays on the device, and the model can be deleted at any time.
 - 📊 **Insights**: composition ring, monthly distribution, storage usage, largest albums, and space reclaimable from the delete list and duplicates.
 
 ### 🎨 Look and language
 
-- 🌗 **Three visual styles**: Minimal, Liquid Glass and Fluid Cloud, applied instantly.
+- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (Apple-style glass with sliding droplet indicators and highlights), Fluid Cloud, Editorial and Neo-Brutalist. Each has its own light and dark theme and switches instantly.
 - 🌙 **Dark mode**: follow system, light or dark.
 - 🫧 **Restrained motion**: press feedback, card entrances and growing bars that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.
@@ -104,12 +105,13 @@ Installing:
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Support “select photos only” on Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Read photos on Android 10–12 |
 | `INTERNET` | Download the optional AI model only |
+| `VIBRATE` | Optional swipe haptics only; can be turned off in Settings |
 
 If permission is denied or only some photos are shared, the app says so explicitly instead of showing an empty library or a wrong count.
 
 Photidy never edits files directly. Deletions and album moves are queued in the UI, then confirmed through Android's system dialog one at a time; the app updates its state and rescans only after the system reports success. Photos in the system trash can still be restored within Android's window, and the delete-list screen shows how many are restorable and for how many days.
 
-Smart filters use metadata only. Local AI inference happens entirely on the device, and the model lives in the app's private storage — uninstalling the app removes it.
+Smart filters use metadata only; near-duplicate detection decodes a tiny (9×8) local thumbnail to compute the perceptual hash, and the result never leaves the device. Local AI inference happens entirely on the device, and the model lives in the app's private storage — uninstalling the app removes it.
 
 ## ❓ FAQ
 
