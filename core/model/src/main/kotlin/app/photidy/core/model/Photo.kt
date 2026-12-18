@@ -70,6 +70,10 @@ data class PhotoState(
     val aiAnalyzed: Boolean = false,
     /** Tier that produced [aiTags]; null before any model ran. */
     val aiModelTier: AiModelTier? = null,
+    /** Version of [app.photidy.core.model.AiTagging] that produced [aiTags]. */
+    val aiTagVersion: Int = 0,
+    /** 64-bit dHash computed from a small local thumbnail; null until hashed. */
+    val perceptualHash: Long? = null,
 ) {
     val isReviewed: Boolean
         get() = decision != PhotoDecision.UNREVIEWED

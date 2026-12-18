@@ -34,6 +34,9 @@ object PhotidyGraph {
     lateinit var aiAnalysis: AiAnalysisCoordinator
         private set
 
+    lateinit var hashAnalysis: HashCoordinator
+        private set
+
     fun init(context: Context) {
         if (initialized) return
         synchronized(this) {
@@ -53,6 +56,11 @@ object PhotidyGraph {
                 settingsRepository = settingsRepository,
                 aiModelManager = aiModelManager,
                 aiTagger = aiTagger,
+                scope = scope,
+            )
+            hashAnalysis = HashCoordinator(
+                photoRepository = photoRepository,
+                hasher = PerceptualHasher(appContext),
                 scope = scope,
             )
             initialized = true

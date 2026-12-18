@@ -156,6 +156,37 @@
     <string name="filters_ai_document">文件</string>
     <string name="filters_ai_nature">自然</string>
     <string name="filters_ai_landmark">建築</string>
+    <string name="filters_ai_drink">飲品</string>
+    <string name="filters_ai_dessert">甜點</string>
+    <string name="filters_ai_fruit">水果</string>
+    <string name="filters_ai_vegetable">蔬菜</string>
+    <string name="filters_ai_animal">動物</string>
+    <string name="filters_ai_bird">鳥類</string>
+    <string name="filters_ai_insect">昆蟲</string>
+    <string name="filters_ai_sea_life">海洋生物</string>
+    <string name="filters_ai_reptile">爬蟲類</string>
+    <string name="filters_ai_flower">花卉</string>
+    <string name="filters_ai_plant">植物</string>
+    <string name="filters_ai_water">水景</string>
+    <string name="filters_ai_mountain">山景</string>
+    <string name="filters_ai_bridge">橋樑</string>
+    <string name="filters_ai_car">汽車</string>
+    <string name="filters_ai_bus">公車</string>
+    <string name="filters_ai_truck">卡車</string>
+    <string name="filters_ai_train">火車</string>
+    <string name="filters_ai_boat">船隻</string>
+    <string name="filters_ai_airplane">飛機</string>
+    <string name="filters_ai_bike">自行車</string>
+    <string name="filters_ai_people">人物</string>
+    <string name="filters_ai_clothing">服飾</string>
+    <string name="filters_ai_accessory">配飾</string>
+    <string name="filters_ai_electronics">電子產品</string>
+    <string name="filters_ai_camera">相機</string>
+    <string name="filters_ai_music">音樂</string>
+    <string name="filters_ai_sport">運動</string>
+    <string name="filters_ai_toy">玩具</string>
+    <string name="filters_ai_furniture">家具</string>
+    <string name="filters_ai_kitchen">廚房</string>
     <string name="filters_ai_disabled_hint">在設定中開啟 AI 辨識後即可使用。</string>
     <string name="filters_ai_missing_hint">模型尚未下載，請到設定中下載。</string>
     <string name="filters_ai_failed_hint">模型下載失敗，請到設定中重試。</string>
@@ -196,7 +227,7 @@
 
     <!-- 搜尋 -->
     <string name="search_hint_title">搜尋你的照片庫</string>
-    <string name="search_hint_message">試試檔案名稱、相簿，或像 2026-11 這樣的日期。</string>
+    <string name="search_hint_message">試試檔案名稱、相簿、日期（如 2026-11），或畫面內容（如 貓、海灘）。</string>
     <string name="search_empty_title">沒有找到照片</string>
     <string name="search_empty_message">換個更短的關鍵字或日期試試。</string>
     <string name="search_placeholder">搜尋照片</string>
@@ -211,6 +242,8 @@
 
     <!-- 重複照片 -->
     <string name="duplicates_title">重複照片</string>
+    <string name="duplicates_kind_exact">完全相同的照片</string>
+    <string name="duplicates_kind_similar">相似的照片</string>
     <string name="duplicates_subtitle">%1$s · 可回收約 %2$s</string>
     <string name="duplicates_keep">保留</string>
     <string name="duplicates_flag">待刪除</string>

@@ -156,6 +156,37 @@
     <string name="filters_ai_document">Dokumente</string>
     <string name="filters_ai_nature">Natur</string>
     <string name="filters_ai_landmark">Architektur</string>
+    <string name="filters_ai_drink">Getränke</string>
+    <string name="filters_ai_dessert">Desserts</string>
+    <string name="filters_ai_fruit">Obst</string>
+    <string name="filters_ai_vegetable">Gemüse</string>
+    <string name="filters_ai_animal">Tiere</string>
+    <string name="filters_ai_bird">Vögel</string>
+    <string name="filters_ai_insect">Insekten</string>
+    <string name="filters_ai_sea_life">Meeresleben</string>
+    <string name="filters_ai_reptile">Reptilien</string>
+    <string name="filters_ai_flower">Blumen</string>
+    <string name="filters_ai_plant">Pflanzen</string>
+    <string name="filters_ai_water">Wasser</string>
+    <string name="filters_ai_mountain">Berge</string>
+    <string name="filters_ai_bridge">Brücken</string>
+    <string name="filters_ai_car">Autos</string>
+    <string name="filters_ai_bus">Busse</string>
+    <string name="filters_ai_truck">Lastwagen</string>
+    <string name="filters_ai_train">Züge</string>
+    <string name="filters_ai_boat">Boote</string>
+    <string name="filters_ai_airplane">Flugzeuge</string>
+    <string name="filters_ai_bike">Fahrräder</string>
+    <string name="filters_ai_people">Menschen</string>
+    <string name="filters_ai_clothing">Kleidung</string>
+    <string name="filters_ai_accessory">Accessoires</string>
+    <string name="filters_ai_electronics">Elektronik</string>
+    <string name="filters_ai_camera">Kameras</string>
+    <string name="filters_ai_music">Musik</string>
+    <string name="filters_ai_sport">Sport</string>
+    <string name="filters_ai_toy">Spielzeug</string>
+    <string name="filters_ai_furniture">Möbel</string>
+    <string name="filters_ai_kitchen">Küche</string>
     <string name="filters_ai_disabled_hint">Aktiviere die KI-Erkennung in den Einstellungen, um diese zu nutzen.</string>
     <string name="filters_ai_missing_hint">Das Modell ist noch nicht heruntergeladen. Lade es in den Einstellungen.</string>
     <string name="filters_ai_failed_hint">Der Modell-Download ist fehlgeschlagen. Versuche es in den Einstellungen erneut.</string>
@@ -196,7 +227,7 @@
 
     <!-- Search -->
     <string name="search_hint_title">Mediathek durchsuchen</string>
-    <string name="search_hint_message">Versuche einen Dateinamen, ein Album oder ein Datum wie 2026-11.</string>
+    <string name="search_hint_message">Versuche einen Dateinamen, ein Album, ein Datum wie 2026-11 oder ein Motiv wie Katze oder Strand.</string>
     <string name="search_empty_title">Keine passenden Fotos</string>
     <string name="search_empty_message">Versuche ein kürzeres Wort oder einen anderen Monat.</string>
     <string name="search_placeholder">Fotos suchen</string>
@@ -211,6 +242,8 @@
 
     <!-- Duplicates -->
     <string name="duplicates_title">Duplikate</string>
+    <string name="duplicates_kind_exact">Exakte Kopien</string>
+    <string name="duplicates_kind_similar">Ähnliche Aufnahmen</string>
     <string name="duplicates_subtitle">%1$s · ca. %2$s freigebbar</string>
     <string name="duplicates_keep">Behalten</string>
     <string name="duplicates_flag">Zum Löschen</string>

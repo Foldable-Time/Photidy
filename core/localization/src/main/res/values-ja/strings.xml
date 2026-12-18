@@ -156,6 +156,37 @@
     <string name="filters_ai_document">書類</string>
     <string name="filters_ai_nature">自然</string>
     <string name="filters_ai_landmark">建築</string>
+    <string name="filters_ai_drink">飲み物</string>
+    <string name="filters_ai_dessert">デザート</string>
+    <string name="filters_ai_fruit">果物</string>
+    <string name="filters_ai_vegetable">野菜</string>
+    <string name="filters_ai_animal">動物</string>
+    <string name="filters_ai_bird">鳥</string>
+    <string name="filters_ai_insect">昆虫</string>
+    <string name="filters_ai_sea_life">海の生き物</string>
+    <string name="filters_ai_reptile">爬虫類</string>
+    <string name="filters_ai_flower">花</string>
+    <string name="filters_ai_plant">植物</string>
+    <string name="filters_ai_water">水辺</string>
+    <string name="filters_ai_mountain">山</string>
+    <string name="filters_ai_bridge">橋</string>
+    <string name="filters_ai_car">車</string>
+    <string name="filters_ai_bus">バス</string>
+    <string name="filters_ai_truck">トラック</string>
+    <string name="filters_ai_train">電車</string>
+    <string name="filters_ai_boat">船</string>
+    <string name="filters_ai_airplane">飛行機</string>
+    <string name="filters_ai_bike">自転車</string>
+    <string name="filters_ai_people">人物</string>
+    <string name="filters_ai_clothing">衣類</string>
+    <string name="filters_ai_accessory">アクセサリー</string>
+    <string name="filters_ai_electronics">電子機器</string>
+    <string name="filters_ai_camera">カメラ</string>
+    <string name="filters_ai_music">音楽</string>
+    <string name="filters_ai_sport">スポーツ</string>
+    <string name="filters_ai_toy">おもちゃ</string>
+    <string name="filters_ai_furniture">家具</string>
+    <string name="filters_ai_kitchen">キッチン</string>
     <string name="filters_ai_disabled_hint">設定で AI 認識をオンにすると使えます。</string>
     <string name="filters_ai_missing_hint">モデルがまだダウンロードされていません。設定から取得してください。</string>
     <string name="filters_ai_failed_hint">モデルのダウンロードに失敗しました。設定から再試行してください。</string>
@@ -196,7 +227,7 @@
 
     <!-- Search -->
     <string name="search_hint_title">ライブラリを検索</string>
-    <string name="search_hint_message">ファイル名、アルバム名、または 2026-11 のような日付で検索できます。</string>
+    <string name="search_hint_message">ファイル名、アルバム名、2026-11 のような日付、または「猫」「海」などの写っているものから検索できます。</string>
     <string name="search_empty_title">一致する写真がありません</string>
     <string name="search_empty_message">短いキーワードや別の月でお試しください。</string>
     <string name="search_placeholder">写真を検索</string>
@@ -211,6 +242,8 @@
 
     <!-- Duplicates -->
     <string name="duplicates_title">重複写真</string>
+    <string name="duplicates_kind_exact">完全に同じ写真</string>
+    <string name="duplicates_kind_similar">似た写真</string>
     <string name="duplicates_subtitle">%1$s · 約 %2$s を回収できます</string>
     <string name="duplicates_keep">残す</string>
     <string name="duplicates_flag">削除候補</string>

@@ -93,4 +93,48 @@ class PhotoSearchTest {
 
         assertEquals(listOf("a", "b", "c"), ids)
     }
+
+    private val taggedLibrary = listOf(
+        item("pet", name = "IMG_3001.jpg").copy(
+            state = PhotoState(aiTags = listOf(AiTag.PET), aiAnalyzed = true),
+        ),
+        item("beach", name = "IMG_3002.jpg", capturedAt = capturedOn(2025, 8, 1)).copy(
+            state = PhotoState(aiTags = listOf(AiTag.NATURE, AiTag.WATER), aiAnalyzed = true),
+        ),
+        item("food", name = "IMG_3003.jpg").copy(
+            state = PhotoState(aiTags = listOf(AiTag.FOOD), aiAnalyzed = true),
+        ),
+    )
+
+    @Test
+    fun `images are found by ai tags in several languages`() {
+        assertTrue(PhotoSearch.search(taggedLibrary, "猫").any { it.photo.id == "pet" })
+        assertTrue(PhotoSearch.search(taggedLibrary, "cat").any { it.photo.id == "pet" })
+        assertTrue(PhotoSearch.search(taggedLibrary, "Katze").any { it.photo.id == "pet" })
+        assertTrue(PhotoSearch.search(taggedLibrary, "海边").any { it.photo.id == "beach" })
+        assertTrue(PhotoSearch.search(taggedLibrary, "beach").any { it.photo.id == "beach" })
+    }
+
+    @Test
+    fun `hits carry the matched ai tags as a reason`() {
+        val hit = PhotoSearch.searchHits(taggedLibrary, "猫").single()
+
+        assertEquals("pet", hit.item.photo.id)
+        assertEquals(listOf(AiTag.PET), hit.matchedTags)
+        assertTrue(!hit.matchedMetadata)
+    }
+
+    @Test
+    fun `metadata and ai tags can be combined in one query`() {
+        val hits = PhotoSearch.searchHits(taggedLibrary, "猫 2026")
+
+        assertEquals(listOf("pet"), hits.map { it.item.photo.id })
+        assertEquals(listOf(AiTag.PET), hits.single().matchedTags)
+        assertTrue(hits.single().matchedMetadata)
+    }
+
+    @Test
+    fun `untagged photos do not match ai queries`() {
+        assertTrue(PhotoSearch.search(library, "猫").isEmpty())
+    }
 }

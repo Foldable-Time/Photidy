@@ -43,6 +43,7 @@ import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.localization.AlbumNames
+import app.photidy.core.localization.AiTagNames
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.AiTag
 import app.photidy.core.model.Album
@@ -250,7 +251,7 @@ private fun recentLabel(filter: PhotoFilter, albums: List<Album>): String {
     if (filter.smart != SmartFilter.NONE) {
         parts += stringResource(smartLabelRes(filter.smart))
     }
-    filter.aiTag?.let { parts += stringResource(aiTagLabelRes(it)) }
+    filter.aiTag?.let { parts += stringResource(AiTagNames.labelRes(it)) }
     when (filter.media) {
         MediaFilter.PHOTOS -> parts += stringResource(LocR.string.filters_media_photos)
         MediaFilter.VIDEOS -> parts += stringResource(LocR.string.filters_media_videos)
@@ -351,7 +352,7 @@ private fun AiSection(
             )
             AiTag.entries.forEach { tag ->
                 PhotidyChip(
-                    label = stringResource(aiTagLabelRes(tag)),
+                    label = stringResource(AiTagNames.labelRes(tag)),
                     selected = state.filter.aiTag == tag,
                     onClick = { onAiSelected(tag) },
                     enabled = ready,
@@ -407,14 +408,6 @@ private fun dateRangeLabelRes(range: DateRangeFilter): Int = when (range) {
     DateRangeFilter.LAST_30_DAYS -> LocR.string.filters_date_30
     DateRangeFilter.LAST_90_DAYS -> LocR.string.filters_date_90
     DateRangeFilter.THIS_YEAR -> LocR.string.filters_date_year
-}
-
-private fun aiTagLabelRes(tag: AiTag): Int = when (tag) {
-    AiTag.FOOD -> LocR.string.filters_ai_food
-    AiTag.PET -> LocR.string.filters_ai_pet
-    AiTag.DOCUMENT -> LocR.string.filters_ai_document
-    AiTag.NATURE -> LocR.string.filters_ai_nature
-    AiTag.LANDMARK -> LocR.string.filters_ai_landmark
 }
 
 @Composable

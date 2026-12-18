@@ -52,6 +52,7 @@ import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.localization.PhotidyFormatters
 import app.photidy.core.localization.R as LocR
+import app.photidy.core.model.DuplicateReason
 import app.photidy.core.model.PhotoItem
 import app.photidy.core.model.PhotoScene
 import java.util.Locale
@@ -216,6 +217,18 @@ private fun DuplicateGroupCard(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(PhotidySpacing.md),
     ) {
+        Text(
+            text = stringResource(
+                if (group.reason == DuplicateReason.EXACT) {
+                    LocR.string.duplicates_kind_exact
+                } else {
+                    LocR.string.duplicates_kind_similar
+                },
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = Theme.colors.textTertiary,
+            modifier = Modifier.padding(bottom = PhotidySpacing.xs),
+        )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm)) {
             items(group.photos, key = { it.id }) { photo ->
                 DuplicateTile(

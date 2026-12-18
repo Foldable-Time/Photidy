@@ -5,6 +5,7 @@ import android.net.Uri
 import app.photidy.core.model.Album
 import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AiTag
+import app.photidy.core.model.AiTagging
 import app.photidy.core.model.GestureAction
 import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.LibrarySnapshot
@@ -347,7 +348,23 @@ class PhotoRepository(
                     aiTags = tags,
                     aiAnalyzed = true,
                     aiModelTier = tier,
+                    aiTagVersion = AiTagging.VERSION,
                 ))
+            }
+            snapshot.copy(states = states)
+        }
+    }
+
+    /** Stores perceptual hashes computed from local thumbnails. */
+    suspend fun savePerceptualHashes(hashes: Map<String, Long>) {
+        if (hashes.isEmpty()) return
+        store.update { snapshot ->
+            var states = snapshot.states
+            hashes.forEach { (id, hash) ->
+                val current = states[id] ?: PhotoState.Initial
+                if (current.perceptualHash != hash) {
+                    states = states + (id to current.copy(perceptualHash = hash))
+                }
             }
             snapshot.copy(states = states)
         }
@@ -364,6 +381,7 @@ class PhotoRepository(
                     aiTags = emptyList(),
                     aiAnalyzed = false,
                     aiModelTier = null,
+                    aiTagVersion = 0,
                 )
                 states = if (next == PhotoState.Initial) {
                     states - id

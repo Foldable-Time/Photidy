@@ -62,9 +62,11 @@ import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
+import app.photidy.core.localization.AiTagNames
 import app.photidy.core.localization.PhotidyFormatters
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.PhotoWithState
+import app.photidy.core.model.SearchHit
 
 @Composable
 fun SearchRoute(
@@ -191,10 +193,10 @@ fun SearchScreen(
                         horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
                         verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
                     ) {
-                        items(state.results, key = { it.photo.id }) { item ->
+                        items(state.results, key = { it.item.photo.id }) { hit ->
                             SearchTile(
-                                item = item,
-                                onClick = { onOpenPhoto(item.photo.id) },
+                                hit = hit,
+                                onClick = { onOpenPhoto(hit.item.photo.id) },
                             )
                         }
                     }
@@ -280,9 +282,10 @@ private fun SearchField(
 
 @Composable
 private fun SearchTile(
-    item: PhotoWithState,
+    hit: SearchHit,
     onClick: () -> Unit,
 ) {
+    val item: PhotoWithState = hit.item
     val colors = Theme.colors
     val corner = RoundedCornerShape(16.dp)
     Box(
@@ -302,6 +305,27 @@ private fun SearchTile(
                     ),
                 ),
         )
+        if (hit.matchedTags.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .padding(PhotidySpacing.xs)
+                    .align(Alignment.BottomStart),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                hit.matchedTags.take(2).forEach { tag ->
+                    Text(
+                        text = stringResource(AiTagNames.labelRes(tag)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(colors.scrim.copy(alpha = 0.55f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
         val videoDuration = item.photo.durationSeconds
         if (item.photo.isVideo && videoDuration != null) {
             Row(

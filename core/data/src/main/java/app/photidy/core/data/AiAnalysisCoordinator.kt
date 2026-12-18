@@ -2,6 +2,7 @@ package app.photidy.core.data
 
 import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AiTag
+import app.photidy.core.model.AiTagging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -66,9 +67,12 @@ class AiAnalysisCoordinator(
                     return@collect
                 }
 
-                // Tags from another model tier are stale; drop them before re-labelling.
+                // Tags from another model tier or an older label mapping are stale.
                 val stale = photos
-                    .filter { it.state.aiAnalyzed && it.state.aiModelTier != tier }
+                    .filter {
+                        it.state.aiAnalyzed &&
+                            (it.state.aiModelTier != tier || it.state.aiTagVersion != AiTagging.VERSION)
+                    }
                     .mapTo(HashSet()) { it.photo.id }
                 if (stale.isNotEmpty()) {
                     _progress.value = AiScanProgress()
@@ -79,7 +83,9 @@ class AiAnalysisCoordinator(
                 val pending = photos.filter {
                     it.photo.contentUri != null &&
                         !it.photo.isVideo &&
-                        (!it.state.aiAnalyzed || it.state.aiModelTier != tier)
+                        (!it.state.aiAnalyzed ||
+                            it.state.aiModelTier != tier ||
+                            it.state.aiTagVersion != AiTagging.VERSION)
                 }
                 if (pending.isEmpty()) {
                     _progress.value = AiScanProgress()

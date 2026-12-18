@@ -4,32 +4,43 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.PhotoSearch
-import app.photidy.core.model.PhotoWithState
+import app.photidy.core.model.SearchHit
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 
 data class SearchUiState(
     val isLoading: Boolean = true,
     val query: String = "",
-    val results: List<PhotoWithState> = emptyList(),
+    val results: List<SearchHit> = emptyList(),
 )
 
+@OptIn(FlowPreview::class)
 class SearchViewModel : ViewModel() {
 
     private val photoRepository = PhotidyGraph.photoRepository
     private val query = MutableStateFlow("")
 
-    val uiState: StateFlow<SearchUiState> = combine(
+    /**
+     * Search waits a short moment after the last keystroke so ten thousand photos are not
+     * rescanned for every character, while the text field itself stays instant.
+     */
+    private val results = combine(
         photoRepository.photos,
-        query,
+        query.debounce(DEBOUNCE_MS),
     ) { photos, currentQuery ->
+        if (currentQuery.isBlank()) emptyList() else PhotoSearch.searchHits(photos, currentQuery)
+    }
+
+    val uiState: StateFlow<SearchUiState> = combine(query, results) { currentQuery, hits ->
         SearchUiState(
             isLoading = false,
             query = currentQuery,
-            results = PhotoSearch.search(photos, currentQuery),
+            results = if (currentQuery.isBlank()) emptyList() else hits,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -43,5 +54,9 @@ class SearchViewModel : ViewModel() {
 
     fun clearQuery() {
         query.value = ""
+    }
+
+    private companion object {
+        const val DEBOUNCE_MS = 150L
     }
 }

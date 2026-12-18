@@ -156,6 +156,37 @@
     <string name="filters_ai_document">문서</string>
     <string name="filters_ai_nature">자연</string>
     <string name="filters_ai_landmark">건축</string>
+    <string name="filters_ai_drink">음료</string>
+    <string name="filters_ai_dessert">디저트</string>
+    <string name="filters_ai_fruit">과일</string>
+    <string name="filters_ai_vegetable">채소</string>
+    <string name="filters_ai_animal">동물</string>
+    <string name="filters_ai_bird">새</string>
+    <string name="filters_ai_insect">곤충</string>
+    <string name="filters_ai_sea_life">해양생물</string>
+    <string name="filters_ai_reptile">파충류</string>
+    <string name="filters_ai_flower">꽃</string>
+    <string name="filters_ai_plant">식물</string>
+    <string name="filters_ai_water">물가</string>
+    <string name="filters_ai_mountain">산</string>
+    <string name="filters_ai_bridge">다리</string>
+    <string name="filters_ai_car">자동차</string>
+    <string name="filters_ai_bus">버스</string>
+    <string name="filters_ai_truck">트럭</string>
+    <string name="filters_ai_train">기차</string>
+    <string name="filters_ai_boat">배</string>
+    <string name="filters_ai_airplane">비행기</string>
+    <string name="filters_ai_bike">자전거</string>
+    <string name="filters_ai_people">인물</string>
+    <string name="filters_ai_clothing">의류</string>
+    <string name="filters_ai_accessory">액세서리</string>
+    <string name="filters_ai_electronics">전자제품</string>
+    <string name="filters_ai_camera">카메라</string>
+    <string name="filters_ai_music">음악</string>
+    <string name="filters_ai_sport">스포츠</string>
+    <string name="filters_ai_toy">장난감</string>
+    <string name="filters_ai_furniture">가구</string>
+    <string name="filters_ai_kitchen">주방</string>
     <string name="filters_ai_disabled_hint">설정에서 AI 인식을 켜면 사용할 수 있습니다.</string>
     <string name="filters_ai_missing_hint">모델이 아직 다운로드되지 않았습니다. 설정에서 받아 주세요.</string>
     <string name="filters_ai_failed_hint">모델 다운로드에 실패했습니다. 설정에서 다시 시도해 주세요.</string>
@@ -196,7 +227,7 @@
 
     <!-- Search -->
     <string name="search_hint_title">보관함 검색</string>
-    <string name="search_hint_message">파일 이름, 앨범, 또는 2026-11 같은 날짜로 검색해 보세요.</string>
+    <string name="search_hint_message">파일 이름, 앨범, 2026-11 같은 날짜, 또는 사진 속 대상(예: 고양이, 바다)으로 검색해 보세요.</string>
     <string name="search_empty_title">일치하는 사진이 없습니다</string>
     <string name="search_empty_message">더 짧은 단어나 다른 달로 검색해 보세요.</string>
     <string name="search_placeholder">사진 검색</string>
@@ -211,6 +242,8 @@
 
     <!-- Duplicates -->
     <string name="duplicates_title">중복 사진</string>
+    <string name="duplicates_kind_exact">완전히 같은 사진</string>
+    <string name="duplicates_kind_similar">비슷한 사진</string>
     <string name="duplicates_subtitle">%1$s · 약 %2$s 정리 가능</string>
     <string name="duplicates_keep">남기기</string>
     <string name="duplicates_flag">삭제 예정</string>

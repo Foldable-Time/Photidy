@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.DuplicateFinder
+import app.photidy.core.model.DuplicateReason
 import app.photidy.core.model.PhotoItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +18,7 @@ data class DuplicateGroupUi(
     val key: String,
     val photos: List<PhotoItem>,
     val keepId: String,
+    val reason: DuplicateReason = DuplicateReason.EXACT,
 ) {
     val others: List<PhotoItem>
         get() = photos.filterNot { it.id == keepId }
@@ -61,6 +63,7 @@ class DuplicatesViewModel : ViewModel() {
                 key = key,
                 photos = group.photos,
                 keepId = chosen ?: group.suggestedKeepId,
+                reason = group.reason,
             )
         }
         DuplicatesUiState(

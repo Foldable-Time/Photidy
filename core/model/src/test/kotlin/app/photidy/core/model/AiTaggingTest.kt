@@ -1,6 +1,7 @@
 package app.photidy.core.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,9 +23,19 @@ class AiTaggingTest {
     fun `common labels map to friendly categories`() {
         assertEquals(listOf(AiTag.FOOD), AiTagging.tagsFor(listOf("pizza")))
         assertEquals(listOf(AiTag.PET), AiTagging.tagsFor(listOf("Maltese dog")))
+        assertEquals(listOf(AiTag.PET), AiTagging.tagsFor(listOf("golden retriever")))
         assertEquals(listOf(AiTag.DOCUMENT), AiTagging.tagsFor(listOf("web site")))
-        assertEquals(listOf(AiTag.NATURE), AiTagging.tagsFor(listOf("seashore")))
+        assertTrue(AiTag.NATURE in AiTagging.tagsFor(listOf("seashore")))
         assertEquals(listOf(AiTag.LANDMARK), AiTagging.tagsFor(listOf("castle")))
+    }
+
+    @Test
+    fun `expanded labels cover vehicles animals and objects`() {
+        assertTrue(AiTag.CAR in AiTagging.tagsFor(listOf("sports car")))
+        assertTrue(AiTag.TRAIN in AiTagging.tagsFor(listOf("bullet train")))
+        assertTrue(AiTag.BIRD in AiTagging.tagsFor(listOf("bald eagle")))
+        assertTrue(AiTag.SEA_LIFE in AiTagging.tagsFor(listOf("goldfish")))
+        assertTrue(AiTag.FRUIT in AiTagging.tagsFor(listOf("Granny Smith")))
     }
 
     @Test
@@ -35,14 +46,35 @@ class AiTaggingTest {
     @Test
     fun `unknown or empty labels produce no tags`() {
         assertTrue(AiTagging.tagsFor(emptyList()).isEmpty())
-        assertTrue(AiTagging.tagsFor(listOf("tench", "school bus")).isEmpty())
+        assertTrue(AiTagging.tagsFor(listOf("abacus", "gasmask")).isEmpty())
     }
 
     @Test
     fun `multiple labels can produce multiple tags`() {
         val tags = AiTagging.tagsFor(listOf("pizza", "seashore"))
 
-        assertEquals(listOf(AiTag.FOOD, AiTag.NATURE), tags)
+        assertEquals(listOf(AiTag.FOOD, AiTag.NATURE, AiTag.WATER), tags)
+    }
+
+    @Test
+    fun `every tag has multilingual search keywords`() {
+        AiTag.entries.forEach { tag ->
+            assertTrue("missing keywords for $tag", AiTagKeywords.keywordsFor(tag).isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `search keywords understand several languages`() {
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "猫"))
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "貓"))
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "cat"))
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "Katze"))
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "gato"))
+        assertTrue(AiTagKeywords.matches(AiTag.PET, "chien"))
+        assertTrue(AiTagKeywords.matches(AiTag.TRAIN, "火车"))
+        assertTrue(AiTagKeywords.matches(AiTag.WATER, "海边"))
+        assertFalse(AiTagKeywords.matches(AiTag.CAR, "猫"))
+        assertFalse(AiTagKeywords.matches(AiTag.DOCUMENT, "dog"))
     }
 
     @Test

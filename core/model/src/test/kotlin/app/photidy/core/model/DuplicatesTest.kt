@@ -102,4 +102,68 @@ class DuplicatesTest {
 
         assertTrue(DuplicateFinder.allGroups(items).isEmpty())
     }
+
+    @Test
+    fun `perceptual hash finds resized near copies`() {
+        val baseHash = 0x0F0F_0F0F_0F0F_0F0FL
+        // Flip three bits: well within the similarity threshold, but a different file.
+        val nearHash = baseHash xor 0b111L
+        val items = listOf(
+            PhotoWithState(
+                photo("original", width = 4032, height = 3024, sizeBytes = 4_000_000),
+                PhotoState(perceptualHash = baseHash),
+            ),
+            PhotoWithState(
+                photo("resized", width = 1600, height = 1200, sizeBytes = 1_200_000),
+                PhotoState(perceptualHash = nearHash),
+            ),
+        )
+
+        val group = DuplicateFinder.pendingGroups(items).single()
+
+        assertEquals(setOf("original", "resized"), group.photos.mapTo(HashSet()) { it.id })
+        assertEquals(DuplicateReason.SIMILAR, group.reason)
+    }
+
+    @Test
+    fun `different perceptual hashes stay separate`() {
+        val items = listOf(
+            PhotoWithState(
+                photo("a", width = 1000, height = 1000, sizeBytes = 100),
+                PhotoState(perceptualHash = 0L),
+            ),
+            PhotoWithState(
+                photo("b", width = 1000, height = 1001, sizeBytes = 101),
+                PhotoState(perceptualHash = -1L),
+            ),
+        )
+
+        assertTrue(DuplicateFinder.pendingGroups(items).isEmpty())
+    }
+
+    @Test
+    fun `exact copies are still labelled exact`() {
+        val items = listOf(
+            PhotoWithState(photo("a"), PhotoState(perceptualHash = 123L)),
+            PhotoWithState(photo("b"), PhotoState(perceptualHash = 123L)),
+        )
+
+        val group = DuplicateFinder.pendingGroups(items).single()
+
+        assertEquals(DuplicateReason.EXACT, group.reason)
+    }
+
+    @Test
+    fun `dHash is stable and sensitive to brightness flips`() {
+        val flat = IntArray(PerceptualHash.GRID_WIDTH * PerceptualHash.GRID_HEIGHT) { it }
+        val reversed = IntArray(flat.size) { flat.size - it }
+
+        val hashA = PerceptualHash.dHash(flat)
+        val hashB = PerceptualHash.dHash(reversed)
+
+        assertEquals(hashA, PerceptualHash.dHash(flat))
+        assertEquals(0, PerceptualHash.hammingDistance(hashA, hashA))
+        assertTrue(PerceptualHash.hammingDistance(hashA, hashB) > PerceptualHash.MAX_HAMMING_DISTANCE)
+        assertTrue(PerceptualHash.isSimilar(hashA, hashA xor 0xFFL))
+    }
 }

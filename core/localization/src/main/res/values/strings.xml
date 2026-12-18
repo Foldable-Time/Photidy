@@ -156,6 +156,37 @@
     <string name="filters_ai_document">Documents</string>
     <string name="filters_ai_nature">Nature</string>
     <string name="filters_ai_landmark">Architecture</string>
+    <string name="filters_ai_drink">Drinks</string>
+    <string name="filters_ai_dessert">Desserts</string>
+    <string name="filters_ai_fruit">Fruit</string>
+    <string name="filters_ai_vegetable">Vegetables</string>
+    <string name="filters_ai_animal">Animals</string>
+    <string name="filters_ai_bird">Birds</string>
+    <string name="filters_ai_insect">Insects</string>
+    <string name="filters_ai_sea_life">Sea life</string>
+    <string name="filters_ai_reptile">Reptiles</string>
+    <string name="filters_ai_flower">Flowers</string>
+    <string name="filters_ai_plant">Plants</string>
+    <string name="filters_ai_water">Water</string>
+    <string name="filters_ai_mountain">Mountains</string>
+    <string name="filters_ai_bridge">Bridges</string>
+    <string name="filters_ai_car">Cars</string>
+    <string name="filters_ai_bus">Buses</string>
+    <string name="filters_ai_truck">Trucks</string>
+    <string name="filters_ai_train">Trains</string>
+    <string name="filters_ai_boat">Boats</string>
+    <string name="filters_ai_airplane">Airplanes</string>
+    <string name="filters_ai_bike">Bikes</string>
+    <string name="filters_ai_people">People</string>
+    <string name="filters_ai_clothing">Clothing</string>
+    <string name="filters_ai_accessory">Accessories</string>
+    <string name="filters_ai_electronics">Electronics</string>
+    <string name="filters_ai_camera">Cameras</string>
+    <string name="filters_ai_music">Music</string>
+    <string name="filters_ai_sport">Sports</string>
+    <string name="filters_ai_toy">Toys</string>
+    <string name="filters_ai_furniture">Furniture</string>
+    <string name="filters_ai_kitchen">Kitchen</string>
     <string name="filters_ai_disabled_hint">Turn on AI recognition in Settings to use these.</string>
     <string name="filters_ai_missing_hint">The model is not downloaded yet. Get it from Settings.</string>
     <string name="filters_ai_failed_hint">The model download failed. Retry it in Settings.</string>
@@ -196,7 +227,7 @@
 
     <!-- Search -->
     <string name="search_hint_title">Search your library</string>
-    <string name="search_hint_message">Try a file name, an album, or a date like 2026-11.</string>
+    <string name="search_hint_message">Try a file name, an album, a date like 2026-11, or something in the picture like cat or beach.</string>
     <string name="search_empty_title">No matching photos</string>
     <string name="search_empty_message">Try a shorter word or a different month.</string>
     <string name="search_placeholder">Search photos</string>
@@ -211,6 +242,8 @@
 
     <!-- Duplicates -->
     <string name="duplicates_title">Duplicates</string>
+    <string name="duplicates_kind_exact">Exact copies</string>
+    <string name="duplicates_kind_similar">Similar shots</string>
     <string name="duplicates_subtitle">%1$s · about %2$s reclaimable</string>
     <string name="duplicates_keep">Keep</string>
     <string name="duplicates_flag">To delete</string>

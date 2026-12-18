@@ -156,6 +156,37 @@
     <string name="filters_ai_document">文档</string>
     <string name="filters_ai_nature">自然</string>
     <string name="filters_ai_landmark">建筑</string>
+    <string name="filters_ai_drink">饮品</string>
+    <string name="filters_ai_dessert">甜点</string>
+    <string name="filters_ai_fruit">水果</string>
+    <string name="filters_ai_vegetable">蔬菜</string>
+    <string name="filters_ai_animal">动物</string>
+    <string name="filters_ai_bird">鸟类</string>
+    <string name="filters_ai_insect">昆虫</string>
+    <string name="filters_ai_sea_life">海洋生物</string>
+    <string name="filters_ai_reptile">爬行动物</string>
+    <string name="filters_ai_flower">花卉</string>
+    <string name="filters_ai_plant">植物</string>
+    <string name="filters_ai_water">水景</string>
+    <string name="filters_ai_mountain">山景</string>
+    <string name="filters_ai_bridge">桥梁</string>
+    <string name="filters_ai_car">汽车</string>
+    <string name="filters_ai_bus">公交</string>
+    <string name="filters_ai_truck">卡车</string>
+    <string name="filters_ai_train">火车</string>
+    <string name="filters_ai_boat">船只</string>
+    <string name="filters_ai_airplane">飞机</string>
+    <string name="filters_ai_bike">自行车</string>
+    <string name="filters_ai_people">人物</string>
+    <string name="filters_ai_clothing">服饰</string>
+    <string name="filters_ai_accessory">配饰</string>
+    <string name="filters_ai_electronics">电子产品</string>
+    <string name="filters_ai_camera">相机</string>
+    <string name="filters_ai_music">音乐</string>
+    <string name="filters_ai_sport">运动</string>
+    <string name="filters_ai_toy">玩具</string>
+    <string name="filters_ai_furniture">家具</string>
+    <string name="filters_ai_kitchen">厨房</string>
     <string name="filters_ai_disabled_hint">在设置中开启 AI 识别后可用。</string>
     <string name="filters_ai_missing_hint">模型尚未下载，请到设置中下载。</string>
     <string name="filters_ai_failed_hint">模型下载失败，请到设置中重试。</string>
@@ -196,7 +227,7 @@
 
     <!-- 搜索 -->
     <string name="search_hint_title">搜索照片库</string>
-    <string name="search_hint_message">试试文件名、相册，或像 2026-11 这样的日期。</string>
+    <string name="search_hint_message">试试文件名、相册、日期（如 2026-11），或画面内容（如 猫、海滩）。</string>
     <string name="search_empty_title">没有找到照片</string>
     <string name="search_empty_message">换个更短的关键词或日期试试。</string>
     <string name="search_placeholder">搜索照片</string>
@@ -211,6 +242,8 @@
 
     <!-- Duplicates -->
     <string name="duplicates_title">重复照片</string>
+    <string name="duplicates_kind_exact">完全相同的照片</string>
+    <string name="duplicates_kind_similar">相似的照片</string>
     <string name="duplicates_subtitle">%1$s · 可回收约 %2$s</string>
     <string name="duplicates_keep">保留</string>
     <string name="duplicates_flag">待删除</string>
