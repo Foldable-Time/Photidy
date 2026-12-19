@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,7 +15,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.photidy.core.designsystem.theme.PhotidyTheme
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.AppSettings
-import app.photidy.core.model.GestureAction
 import app.photidy.core.model.PhotoItem
 import app.photidy.core.model.PhotoScene
 import app.photidy.core.model.PhotoState
@@ -27,7 +25,6 @@ import app.photidy.feature.home.HomeUiState
 import app.photidy.feature.organizer.OrganizerScreen
 import app.photidy.feature.organizer.OrganizerUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,7 +92,6 @@ class PhotidyUiTest {
                     onOpenReview = {},
                     onOpenPhoto = {},
                     onChoosePhotos = {},
-                    onAction = {},
                     onDirection = { swipedDirection = it },
                     onUndo = {},
                     onChooseAlbum = {},
@@ -118,8 +114,8 @@ class PhotidyUiTest {
     }
 
     @Test
-    fun actionBarButtonDispatchesTheBoundAction() {
-        var action: GestureAction? = null
+    fun swipeRightCommitsKeep() {
+        var swipedDirection: SwipeDirection? = null
         composeRule.setContent {
             PhotidyTheme(settings = AppSettings(animationsEnabled = false)) {
                 OrganizerScreen(
@@ -135,8 +131,7 @@ class PhotidyUiTest {
                     onOpenReview = {},
                     onOpenPhoto = {},
                     onChoosePhotos = {},
-                    onAction = { action = it },
-                    onDirection = {},
+                    onDirection = { swipedDirection = it },
                     onUndo = {},
                     onChooseAlbum = {},
                     onDismissAlbumPicker = {},
@@ -145,11 +140,16 @@ class PhotidyUiTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(
-            context.getString(LocR.string.organizer_action_delete),
-        ).performClick()
+        composeRule.onNodeWithTag("photo_card").performTouchInput {
+            swipe(
+                start = Offset(width * 0.2f, height * 0.5f),
+                end = Offset(width * 0.88f, height * 0.5f),
+                durationMillis = 400,
+            )
+        }
+        composeRule.waitUntil(timeoutMillis = 3_000) { swipedDirection != null }
 
-        assertTrue(action == GestureAction.ADD_TO_DELETE_LIST)
+        assertEquals(SwipeDirection.RIGHT, swipedDirection)
     }
 
     private fun previewPhoto(): PhotoWithState = PhotoWithState(

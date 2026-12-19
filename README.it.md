@@ -87,7 +87,7 @@ Installazione:
 - ❤️ **Preferiti**: sfoglia ciò che ami o riordina solo i preferiti.
 - 🔎 **Dettaglio foto**: apri qualsiasi foto a schermo intero con zoom a due dita, doppio tocco ed è possibile spostarla.
 - 🔁 **Librerie intercambiabili**: passa in qualsiasi momento tra libreria del dispositivo e libreria demo; la scelta sopravvive ai riavvii.
-- 💫 **Sensazione dello swipe**: niente più grandi badge di direzione: reagisce la foto stessa (elimina si sfoca e si strappa in coriandoli di carta, tieni riceve un unico timbro con spunta e scivola via, preferito sale con cuori del colore d’accento, album si piega), con una sola breve vibrazione per gesto, disattivabile nelle Impostazioni.
+- 💫 **Sensazione dello swipe**: niente più grandi badge di direzione: reagisce la foto stessa (elimina si sfoca, si accartoccia in una pallina di carta e viene lanciata via, tieni riceve un unico timbro con spunta e scivola via, preferito sale con cuori del colore d’accento, album si piega), con una sola breve vibrazione per gesto, disattivabile nelle Impostazioni.
 
 ### 🧠 Riordino intelligente
 

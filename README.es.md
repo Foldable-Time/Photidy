@@ -87,7 +87,7 @@ Instalación:
 - ❤️ **Favoritos**: revisa lo que te gustó u ordena solo los favoritos.
 - 🔎 **Detalle de la foto**: abre cualquier foto a pantalla completa con zoom de pinza, doble toque y desplazamiento.
 - 🔁 **Bibliotecas intercambiables**: pasa en cualquier momento entre la biblioteca del dispositivo y la de demostración; la elección sobrevive a los reinicios.
-- 💫 **Sensación al deslizar**: sin insignias de dirección grandes: la foto reacciona (borrar se desenfoca y se rompe en trozos de papel, conservar recibe un único sello de marca y se desliza fuera, favorito flota con corazones del color de acento, álbum se pliega), con una sola vibración breve por gesto que se puede apagar en Ajustes.
+- 💫 **Sensación al deslizar**: sin insignias de dirección grandes: la foto reacciona (borrar se desenfoca, se arruga en una bola de papel y se lanza, conservar recibe un único sello de marca y se desliza fuera, favorito flota con corazones del color de acento, álbum se pliega), con una sola vibración breve por gesto que se puede apagar en Ajustes.
 
 ### 🧠 Orden inteligente
 

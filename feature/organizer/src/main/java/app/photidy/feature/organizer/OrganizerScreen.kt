@@ -144,18 +144,6 @@ fun OrganizerRoute(
         }
     }
 
-    fun perform(action: GestureAction) {
-        if (action == GestureAction.NONE) return
-        if (state.hapticsEnabled) {
-            if (action == GestureAction.ADD_TO_DELETE_LIST) {
-                PhotidyHaptics.delete(context)
-            } else {
-                PhotidyHaptics.confirm(context)
-            }
-        }
-        viewModel.onAction(action)
-    }
-
     fun performDirection(direction: SwipeDirection) {
         if (state.hapticsEnabled) {
             val action = state.gestureBindings.actionFor(direction)
@@ -174,7 +162,6 @@ fun OrganizerRoute(
         onOpenReview = onOpenReview,
         onOpenPhoto = onOpenPhoto,
         onChoosePhotos = onChoosePhotos,
-        onAction = ::perform,
         onDirection = ::performDirection,
         onUndo = viewModel::undo,
         onChooseAlbum = viewModel::chooseAlbum,
@@ -196,7 +183,6 @@ fun OrganizerScreen(
     onOpenReview: () -> Unit,
     onOpenPhoto: (String) -> Unit,
     onChoosePhotos: () -> Unit,
-    onAction: (GestureAction) -> Unit,
     onDirection: (SwipeDirection) -> Unit,
     onUndo: () -> Unit,
     onChooseAlbum: (String) -> Unit,
@@ -213,7 +199,6 @@ fun OrganizerScreen(
     val expanded = widthClass == PhotidyWidthClass.EXPANDED
     val colors = Theme.colors
     val current = state.current
-    var activeDirection by remember { mutableStateOf<SwipeDirection?>(null) }
 
     PhotidyScreen(modifier = modifier) {
         Box(
@@ -342,11 +327,8 @@ fun OrganizerScreen(
                                 OrganizerCardArea(
                                     state = state,
                                     current = current,
-                                    activeDirection = activeDirection,
-                                    onDragDirectionChanged = { activeDirection = it },
                                     onOpenPhoto = onOpenPhoto,
                                     onDirection = onDirection,
-                                    onAction = onAction,
                                     modifier = Modifier.weight(1f),
                                 )
                                 UpNextPanel(
@@ -361,11 +343,8 @@ fun OrganizerScreen(
                             OrganizerCardArea(
                                 state = state,
                                 current = current,
-                                activeDirection = activeDirection,
-                                onDragDirectionChanged = { activeDirection = it },
                                 onOpenPhoto = onOpenPhoto,
                                 onDirection = onDirection,
-                                onAction = onAction,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -410,24 +389,19 @@ fun OrganizerScreen(
 private fun OrganizerCardArea(
     state: OrganizerUiState,
     current: PhotoWithState,
-    activeDirection: SwipeDirection?,
-    onDragDirectionChanged: (SwipeDirection?) -> Unit,
     onOpenPhoto: (String) -> Unit,
     onDirection: (SwipeDirection) -> Unit,
-    onAction: (GestureAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = Theme.colors
     val animations = Theme.animationsEnabled
-    val context = LocalContext.current
-    var pendingCardAction by remember(current.photo.id) { mutableStateOf<GestureAction?>(null) }
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Crossfade(
             targetState = current,
-            animationSpec = tween(durationMillis = if (animations) 260 else 0),
+            animationSpec = tween(durationMillis = if (animations) 200 else 0),
             label = "photo-card",
             modifier = Modifier
                 .weight(1f)
@@ -439,9 +413,6 @@ private fun OrganizerCardArea(
                 bindings = state.gestureBindings,
                 onOpenDetail = { onOpenPhoto(item.photo.id) },
                 onSwipe = onDirection,
-                onDragDirectionChanged = onDragDirectionChanged,
-                externalAction = pendingCardAction,
-                onExternalActionStarted = { pendingCardAction = null },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
@@ -459,31 +430,11 @@ private fun OrganizerCardArea(
             color = colors.textTertiary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(
-                horizontal = PhotidySpacing.lg,
-                vertical = PhotidySpacing.xs,
+                start = PhotidySpacing.lg,
+                end = PhotidySpacing.lg,
+                top = PhotidySpacing.xs,
+                bottom = PhotidySpacing.xl,
             ),
-        )
-
-        OrganizerActionBar(
-            bindings = state.gestureBindings,
-            activeDirection = activeDirection,
-            onAction = { action ->
-                if (action == GestureAction.NONE) {
-                    // no-op
-                } else if (action.requiresAlbum) {
-                    onAction(action)
-                } else {
-                    pendingCardAction = action
-                }
-            },
-            modifier = Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .padding(
-                    start = PhotidySpacing.lg,
-                    end = PhotidySpacing.lg,
-                    bottom = PhotidySpacing.md,
-                ),
         )
     }
 }
@@ -642,84 +593,6 @@ private fun BatchTile(
                         .clip(CircleShape)
                         .background(Color.White.copy(alpha = 0.18f)),
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun OrganizerActionBar(
-    bindings: GestureBindings,
-    activeDirection: SwipeDirection?,
-    onAction: (GestureAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    val directions = listOf(
-        SwipeDirection.LEFT,
-        SwipeDirection.DOWN,
-        SwipeDirection.UP,
-        SwipeDirection.RIGHT,
-    )
-    PhotidySurface(
-        modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
-        contentPadding = PaddingValues(horizontal = PhotidySpacing.xs, vertical = PhotidySpacing.xs),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            directions.forEach { direction ->
-                val action = bindings.actionFor(direction)
-                val enabled = action != GestureAction.NONE
-                val active = activeDirection == direction
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable(enabled = enabled) { onAction(action) }
-                        .padding(vertical = PhotidySpacing.xs),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (enabled) {
-                                    if (active) colors.accentSoft else colors.backgroundSecondary.copy(alpha = 0.6f)
-                                } else {
-                                    Color.Transparent
-                                },
-                            )
-                            .border(
-                                width = if (active) 1.5.dp else 1.dp,
-                                color = if (active && enabled) colors.accent else colors.glassBorder,
-                                shape = CircleShape,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = actionIcon(action),
-                            contentDescription = stringResource(actionLabelRes(action)),
-                            tint = when {
-                                !enabled -> colors.textTertiary
-                                active -> colors.accent
-                                else -> colors.textSecondary
-                            },
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
-                    Text(
-                        text = stringResource(actionLabelRes(action)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (enabled) colors.textPrimary else colors.textTertiary,
-                        maxLines = 1,
-                    )
-                }
             }
         }
     }
@@ -1048,7 +921,6 @@ private fun OrganizerScreenPreview() {
             onOpenReview = {},
             onOpenPhoto = {},
             onChoosePhotos = {},
-            onAction = {},
             onDirection = {},
             onUndo = {},
             onChooseAlbum = {},

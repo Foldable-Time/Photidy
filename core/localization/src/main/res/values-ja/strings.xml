@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">整理セッション</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">写真をスワイプするか、下のボタンをお使いください。</string>
+    <string name="organizer_swipe_hint">写真をスワイプして整理します。</string>
     <string name="organizer_action_delete">削除候補</string>
     <string name="organizer_action_keep">残す</string>
     <string name="organizer_action_favorite">お気に入り</string>

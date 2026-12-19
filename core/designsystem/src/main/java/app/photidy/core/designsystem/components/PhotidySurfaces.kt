@@ -101,18 +101,11 @@ fun PhotidySurface(
     val animations = PhotidyTheme.animationsEnabled
     val cornerShape = shape ?: RoundedCornerShape(tokens.cardCorner)
 
-    // Lightweight glass: translucent fill plus a hairline highlight, with no real-time blur.
-    val fill: Brush = if (tokens.glass) {
-        Brush.verticalGradient(
-            colors = listOf(
-                colors.glass(1.25f),
-                colors.glass(0.92f),
-            ),
-        )
-    } else {
-        SolidColor(colors.surface)
-    }
-    val elevation = if (tokens.hardShadow) 0.dp else tokens.surfaceElevation
+    // Lightweight glass: a single translucent fill plus a hairline highlight. Flat colour
+    // avoids allocating a gradient shader for every card and keeps scrolling smooth.
+    val fill: Brush = SolidColor(
+        if (tokens.glass) colors.glass(1.05f) else colors.surface,
+    )
 
     val clickableModifier = if (onClick != null) {
         val interactionSource = remember { MutableInteractionSource() }
@@ -162,14 +155,20 @@ fun PhotidySurface(
         Modifier
     }
 
-    val shadowModifier = if (elevation > 0.dp) {
-        Modifier.shadow(
-            elevation = elevation,
-            shape = cornerShape,
-            clip = false,
-            ambientColor = colors.shadow.copy(alpha = 0.16f + 0.06f * intensity),
-            spotColor = colors.shadow.copy(alpha = 0.20f + 0.06f * intensity),
-        )
+    // A one-rect soft shadow instead of a RenderNode elevation shadow: far cheaper on
+    // mid/low-end GPUs while still giving translucent cards a gentle edge.
+    val softShadowModifier = if (tokens.glass) {
+        Modifier.drawBehind {
+            val offset = 2.dp.toPx()
+            drawRoundRect(
+                color = colors.shadow.copy(
+                    alpha = if (colors.isDark) 0.34f else 0.06f + 0.05f * intensity,
+                ),
+                topLeft = Offset(0f, offset),
+                size = Size(size.width, size.height),
+                cornerRadius = CornerRadius(tokens.cardCorner.toPx() + 2.dp.toPx()),
+            )
+        }
     } else {
         Modifier
     }
@@ -177,7 +176,7 @@ fun PhotidySurface(
     Column(
         modifier = modifier
             .then(hardShadowModifier)
-            .then(shadowModifier)
+            .then(softShadowModifier)
             .clip(cornerShape)
             .background(fill, cornerShape)
             .border(tokens.borderWidth, colors.glassBorder, cornerShape)
@@ -404,7 +403,8 @@ fun PhotidyProgressLine(
     val colors = PhotidyTheme.colors
     val animations = PhotidyTheme.animationsEnabled
     val target = progress.coerceIn(0f, 1f)
-    val animated by animateFloatAsState(
+    // Read the animation state inside the layer so only this 3dp bar redraws while it grows.
+    val animated = animateFloatAsState(
         targetValue = target,
         animationSpec = if (animations) {
             tween(durationMillis = 520)
@@ -423,7 +423,11 @@ fun PhotidyProgressLine(
         Box(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(animated)
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = animated.value
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                }
                 .clip(CircleShape)
                 .background(colors.accent),
         )

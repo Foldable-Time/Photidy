@@ -146,9 +146,10 @@ fun PhotidyApp() {
 private fun PhotidyNavHost() {
     val navController = rememberNavController()
     val animationsEnabled = PhotidyTheme.animationsEnabled
-    val duration = PhotidyTheme.motion.durationMedium
-    val enter = fadeIn(animationSpec = tween(if (animationsEnabled) duration else 0))
-    val exit = fadeOut(animationSpec = tween(if (animationsEnabled) duration / 2 else 0))
+    // Short, cheap route fades: long crossfades keep two heavy screens alive per frame and
+    // make tab switches feel sluggish.
+    val enter = fadeIn(animationSpec = tween(if (animationsEnabled) 140 else 0))
+    val exit = fadeOut(animationSpec = tween(if (animationsEnabled) 90 else 0))
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 

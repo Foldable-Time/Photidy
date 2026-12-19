@@ -126,18 +126,6 @@ fun PhotidyPrimaryButton(
                 alpha = if (enabled) 1f else 0.42f
             }
             .buttonHardShadow(enabled)
-            .then(
-                if (tokens.glass) {
-                    Modifier.shadow(
-                        elevation = 5.dp,
-                        shape = shape,
-                        ambientColor = colors.shadow.copy(alpha = 0.16f),
-                        spotColor = colors.shadow.copy(alpha = 0.20f),
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .then(solidModifier)
             .drawWithContent {
                 drawContent()
@@ -219,18 +207,6 @@ fun PhotidySecondaryButton(
                 alpha = if (enabled) 1f else 0.42f
             }
             .buttonHardShadow(enabled)
-            .then(
-                if (tokens.glass) {
-                    Modifier.shadow(
-                        elevation = 3.dp,
-                        shape = shape,
-                        ambientColor = colors.shadow.copy(alpha = 0.14f),
-                        spotColor = colors.shadow.copy(alpha = 0.18f),
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .then(solidModifier)
             .drawWithContent {
                 drawContent()

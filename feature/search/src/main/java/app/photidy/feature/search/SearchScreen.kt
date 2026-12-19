@@ -36,14 +36,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -214,14 +211,8 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val colors = Theme.colors
-    val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val shape = RoundedCornerShape(24.dp)
-
-    // The field is the only purpose of this screen, so open the keyboard right away.
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
 
     Row(
         modifier = modifier
@@ -257,8 +248,7 @@ private fun SearchField(
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .focusRequester(focusRequester),
+                    .height(48.dp),
             )
         }
         if (query.isNotEmpty()) {

@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">Session de rangement</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">Balayez la photo ou utilisez les boutons ci-dessous.</string>
+    <string name="organizer_swipe_hint">Balayez la photo pour la trier.</string>
     <string name="organizer_action_delete">À supprimer</string>
     <string name="organizer_action_keep">Garder</string>
     <string name="organizer_action_favorite">Favori</string>

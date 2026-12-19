@@ -87,7 +87,7 @@ Installation :
 - ❤️ **Favoris** : parcourez ce que vous aimez ou triez uniquement les favoris.
 - 🔎 **Détail de la photo** : ouvrez n’importe quelle photo en plein écran avec zoom à deux doigts, double-tap et déplacement.
 - 🔁 **Bibliothèques interchangeables** : passez à tout moment de la bibliothèque de l’appareil à celle de démonstration ; le choix survit aux redémarrages.
-- 💫 **Sensation de balayage** : plus de grands badges de direction — la photo réagit elle-même (supprimer se floute et se déchire en confettis de papier, garder reçoit un seul tampon à coche puis glisse, favori s’envole avec des cœurs de couleur d’accent, album se replie), avec une seule vibration courte par geste, désactivable dans Réglages.
+- 💫 **Sensation de balayage** : plus de grands badges de direction — la photo réagit elle-même (supprimer se floute, se froisse en boule de papier puis est lancée, garder reçoit un seul tampon à coche puis glisse, favori s’envole avec des cœurs de couleur d’accent, album se replie), avec une seule vibration courte par geste, désactivable dans Réglages.
 
 ### 🧠 Tri intelligent
 

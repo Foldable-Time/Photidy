@@ -87,7 +87,7 @@ Installation:
 - ❤️ **Favoriten**: Lieblingsfotos ansehen oder nur Favoriten aufräumen.
 - 🔎 **Foto-Detail**: jedes Foto im Vollbild mit Zwei-Finger-Zoom, Doppeltipp-Zoom und Verschieben.
 - 🔁 **Wechselbare Bibliotheken**: jederzeit zwischen Gerätebibliothek und Demo-Bibliothek wechseln; die Wahl bleibt nach Neustarts erhalten.
-- 💫 **Wischgefühl**: keine großen Richtungs-Badges mehr – das Foto selbst reagiert (Löschen wird unscharf und zerreißt in Papierschnipsel, Behalten bekommt einen einzelnen Haken-Stempel und gleitet hinaus, Favorit schwebt mit Akzent-Herzen nach oben, Album klappt zusammen); eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
+- 💫 **Wischgefühl**: keine großen Richtungs-Badges mehr – das Foto selbst reagiert (Löschen wird unscharf, zerknüllt sich zu einem Papierball und wird weggeworfen, Behalten bekommt einen einzelnen Haken-Stempel und gleitet hinaus, Favorit schwebt mit Akzent-Herzen nach oben, Album klappt zusammen); eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
 
 ### 🧠 Intelligentes Aufräumen
 

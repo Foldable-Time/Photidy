@@ -87,7 +87,7 @@ Installing:
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
 - 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
-- 💫 **Swipe feel**: no bulky direction badges — the photo itself reacts (delete blurs and tears into paper shreds, keep gets a single check stamp and slides out, favourite floats up with accent hearts, album folds away), with one short vibration per swipe that can be turned off in Settings.
+- 💫 **Swipe feel**: no bulky direction badges — the photo itself reacts (delete blurs, crumples into a paper ball and is tossed away, keep gets a single check stamp and slides out, favourite floats up with accent hearts, album folds away), with one short vibration per swipe that can be turned off in Settings.
 
 ### 🧠 Smart tidying
 

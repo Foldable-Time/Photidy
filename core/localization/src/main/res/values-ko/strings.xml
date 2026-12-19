@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">정리 세션</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">사진을 스와이프하거나 아래 버튼을 사용해 주세요.</string>
+    <string name="organizer_swipe_hint">사진을 스와이프해 정리하세요.</string>
     <string name="organizer_action_delete">삭제 예정</string>
     <string name="organizer_action_keep">남기기</string>
     <string name="organizer_action_favorite">즐겨찾기</string>

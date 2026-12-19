@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">Sesión de orden</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">Desliza la foto o usa los botones de abajo.</string>
+    <string name="organizer_swipe_hint">Desliza la foto para ordenarla.</string>
     <string name="organizer_action_delete">A eliminar</string>
     <string name="organizer_action_keep">Conservar</string>
     <string name="organizer_action_favorite">Favorita</string>

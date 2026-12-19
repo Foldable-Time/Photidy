@@ -47,12 +47,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,9 +97,6 @@ fun PhotoCardStack(
     onOpenDetail: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     modifier: Modifier = Modifier,
-    onDragDirectionChanged: (SwipeDirection?) -> Unit = {},
-    externalAction: GestureAction? = null,
-    onExternalActionStarted: () -> Unit = {},
 ) {
     val colors = PhotidyTheme.colors
     val locale: Locale = LocalConfiguration.current.locales[0]
@@ -144,12 +143,9 @@ fun PhotoCardStack(
                 locale = locale,
                 onOpenDetail = onOpenDetail,
                 onSwipe = onSwipe,
-                onDragDirectionChanged = onDragDirectionChanged,
-                externalAction = externalAction,
-                onExternalActionStarted = onExternalActionStarted,
                 modifier = Modifier
                     .matchParentSize()
-                    .shadow(16.dp, corner, clip = false),
+                    .shadow(12.dp, corner, clip = false),
             )
         }
     }
@@ -160,9 +156,8 @@ fun PhotoCardStack(
  * - drag offsets live in snapshot state and are only read inside draw/layer lambdas, so
  *   dragging does not recompose the card frame by frame;
  * - once a swipe commits, a single [exitProgress] timeline drives a distinct effect for each
- *   action (delete crumples into a paper ball and is thrown away, keep stamps and slides out,
- *   favourite floats up with hearts, album folds away in 3D);
- * - the bottom action bar can trigger the same exit via [externalAction].
+ *   action (delete blurs and tears away, keep stamps and slides out, favourite floats up with
+ *   hearts, album folds away in 3D).
  */
 @Composable
 private fun SwipeablePhotoCard(
@@ -171,9 +166,6 @@ private fun SwipeablePhotoCard(
     locale: Locale,
     onOpenDetail: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
-    onDragDirectionChanged: (SwipeDirection?) -> Unit,
-    externalAction: GestureAction?,
-    onExternalActionStarted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = PhotidyTheme.colors
@@ -221,44 +213,6 @@ private fun SwipeablePhotoCard(
         stiffness = motion.springGentle.stiffness,
     )
 
-    val launchExit: (SwipeDirection, GestureAction, Offset) -> Unit = { direction, act, start ->
-        animationJob?.cancel()
-        committed = true
-        exitAction = act
-        exitDirection = direction
-        exitStart = start
-        dragDirection = direction
-        onDragDirectionChanged(direction)
-        animationJob = scope.launch {
-            dragging = false
-            animatedOffset.snapTo(start)
-            exitProgress.snapTo(0f)
-            if (animations) {
-                exitProgress.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(
-                        durationMillis = exitDurationMillis(act),
-                        easing = motion.easingStandard,
-                    ),
-                )
-            } else {
-                exitProgress.snapTo(1f)
-            }
-            onSwipe(direction)
-            onDragDirectionChanged(null)
-        }
-    }
-
-    LaunchedEffect(externalAction, item.photo.id) {
-        val act = externalAction ?: return@LaunchedEffect
-        onExternalActionStarted()
-        if (committed || act == GestureAction.NONE || act.requiresAlbum) return@LaunchedEffect
-        val direction = directionForAction(bindings, act)
-        val start = kickOffsetFor(direction, widthPx, heightPx)
-        dragOffset.value = start
-        launchExit(direction, act, start)
-    }
-
     Box(
         modifier = modifier
             .testTag("photo_card")
@@ -292,7 +246,6 @@ private fun SwipeablePhotoCard(
                         val newDirection = directionOf(dragOffset.value)
                         if (newDirection != dragDirection) {
                             dragDirection = newDirection
-                            onDragDirectionChanged(newDirection)
                         }
                         change.consume()
                     },
@@ -329,7 +282,6 @@ private fun SwipeablePhotoCard(
                                 if (releaseAction.requiresAlbum) {
                                     animatedOffset.animateTo(Offset.Zero, springSpec)
                                     dragDirection = null
-                                    onDragDirectionChanged(null)
                                     onSwipe(commitDirection)
                                 } else {
                                     exitAction = releaseAction
@@ -349,7 +301,6 @@ private fun SwipeablePhotoCard(
                                         exitProgress.snapTo(1f)
                                     }
                                     onSwipe(commitDirection)
-                                    onDragDirectionChanged(null)
                                 }
                             } else {
                                 if (animations) {
@@ -358,7 +309,6 @@ private fun SwipeablePhotoCard(
                                     animatedOffset.snapTo(Offset.Zero)
                                 }
                                 dragDirection = null
-                                onDragDirectionChanged(null)
                             }
                         }
                     },
@@ -374,7 +324,6 @@ private fun SwipeablePhotoCard(
                                 animatedOffset.snapTo(Offset.Zero)
                             }
                             dragDirection = null
-                            onDragDirectionChanged(null)
                         }
                     },
                 )
@@ -382,7 +331,7 @@ private fun SwipeablePhotoCard(
     ) {
         if (action != GestureAction.NONE && intensity > 0.02f) {
             val glowColor = actionColor(action, colors)
-            Canvas(modifier = Modifier.matchParentSize()) {
+            Canvas(modifier = Modifier.matchParentSize().graphicsLayer()) {
                 val progress = currentProgress()
                 val exit = exitProgress.value
                 val strength = max(progress, exit)
@@ -441,23 +390,24 @@ private fun SwipeablePhotoCard(
                     when (effectAction) {
                         GestureAction.ADD_TO_DELETE_LIST -> {
                             if (exit > 0f) {
-                                // Compress, blur, then shake the card apart into paper shreds:
-                                // a soft "torn away" exit instead of the old flat polygon mosaic.
+                                // Crumple: the card scrunches toward its centre with a quick wobble
+                                // and real blur, then hands over to a crumpled paper ball that is
+                                // tossed away (DeleteCrumpleOverlay, drawn outside this blur layer).
                                 val e = exit
-                                val blurPhase = (e / 0.72f).coerceIn(0f, 1f)
-                                val shredPhase = ((e - 0.28f) / 0.72f).coerceIn(0f, 1f)
-                                val throwEase = shredPhase * shredPhase
-                                val p = easeOutCubic(blurPhase)
-                                val pull = 1f - 0.42f * p
-                                tx = exitStart.x * pull + dirX * w * 0.9f * throwEase
-                                ty = exitStart.y * pull + dirY * h * 0.5f * throwEase -
-                                    h * 0.08f * sin(e * PI.toFloat())
-                                scale = pull * (1f - 0.30f * throwEase)
-                                rotation += (if (dirX >= 0f) 1f else -1f) * (2.5f * p + 3.5f * shredPhase)
-                                rotationXValue = 10f * p * dirY + 4f * p
-                                rotationYValue = -14f * p * dirX
-                                blurPx = with(density) { 14.dp.toPx() } * blurPhase
-                                layerAlpha = 1f - ((e - 0.52f) / 0.48f).coerceIn(0f, 1f)
+                                val crumple = (e / 0.40f).coerceIn(0f, 1f)
+                                val crumpleEase = easeOutCubic(crumple)
+                                val wobble = sin(e * 52f) * crumple * (1f - crumple) * 4f
+                                val toss = ((e - 0.34f) / 0.66f).coerceIn(0f, 1f)
+                                tx = exitStart.x * (1f - toss) + dirX * w * 0.45f * toss * toss
+                                ty = exitStart.y * (1f - toss) -
+                                    h * 0.05f * sin(crumple * PI.toFloat())
+                                scale = (1f - 0.62f * crumpleEase) * (1f - 0.25f * toss)
+                                rotation += (if (dirX >= 0f) 1f else -1f) * (3f * crumple + 5f * toss) + wobble
+                                rotationXValue = 12f * crumple * (if (dirY != 0f) dirY else 1f)
+                                rotationYValue = -14f * crumple * dirX
+                                blurPx = with(density) { 18.dp.toPx() } *
+                                    easeOutCubic((e / 0.34f).coerceIn(0f, 1f))
+                                layerAlpha = 1f - ((e - 0.24f) / 0.20f).coerceIn(0f, 1f)
                             } else {
                                 scale = 1f - 0.04f * progress
                                 rotation += (if (offset.x >= 0f) 1f else -1f) * 2f * progress
@@ -575,6 +525,14 @@ private fun SwipeablePhotoCard(
                         color = actionColor(action, colors),
                         shape = corner,
                     ),
+            )
+        }
+
+        if (effectAction == GestureAction.ADD_TO_DELETE_LIST) {
+            DeleteCrumpleOverlay(
+                exitProgress = { exitProgress.value },
+                exitDirection = { exitDirection },
+                modifier = Modifier.matchParentSize(),
             )
         }
     }
@@ -699,37 +657,10 @@ private fun PhotoEffectOverlay(
 
         when (action) {
             GestureAction.ADD_TO_DELETE_LIST -> {
-                // Dragging: a faint warning wash. Exiting: the blurred card tears into paper shreds.
+                // While dragging, a faint warning wash hints at the delete action. The exit
+                // itself is handled by DeleteTearOverlay outside the card's blur/clip layer.
                 if (!isExiting) {
                     drawRect(color = color.copy(alpha = 0.10f * drag))
-                } else {
-                    val shred = ((progress - 0.22f) / 0.78f).coerceIn(0f, 1f)
-                    if (shred > 0.01f) {
-                        val fade = 1f - ((shred - 0.55f) / 0.45f).coerceIn(0f, 1f)
-                        val cx = size.width / 2f
-                        val cy = size.height / 2f
-                        repeat(22) { index ->
-                            val seed = index * 13.7f + 3.1f
-                            val rnd = frac(sin(seed) * 43758.5f)
-                            val rnd2 = frac(sin(seed * 1.7f) * 24634.6f)
-                            val angle = rnd * 2f * PI.toFloat()
-                            val distance = size.minDimension * (0.08f + 0.95f * rnd2) * shred
-                            val pos = Offset(
-                                x = cx + cosF(angle) * distance * 1.15f,
-                                y = cy + cosF(angle) * distance * 1.15f - size.height * 0.10f * shred,
-                            )
-                            val piece = size.minDimension * (0.032f + 0.042f * rnd)
-                            val spin = angle + shred * 3.4f * (if (index % 2 == 0) 1f else -1f)
-                            val paper = if (index % 3 == 0) Color.White else Color(0xFFE4E4E9)
-                            drawShred(
-                                center = pos,
-                                piece = piece,
-                                rotation = spin,
-                                fill = paper.copy(alpha = 0.94f * fade),
-                                shade = Color.Black.copy(alpha = 0.16f * fade),
-                            )
-                        }
-                    }
                 }
             }
 
@@ -864,7 +795,191 @@ private fun PhotoEffectOverlay(
     }
 }
 
-/** Draws one small irregular paper shard flying away from the torn photo. */
+/**
+ * Crumple-to-paper-ball exit for delete. Drawn in its own graphics layer, outside the card's
+ * blur and rounded clip, so the ball stays sharp and can be tossed past the card edges:
+ * - a few paper crumbs flake off while the card scrunches;
+ * - a crumpled paper ball forms at the card centre and is flung in the swipe direction with
+ *   spin, a short arc and a motion trail.
+ */
+@Composable
+private fun DeleteCrumpleOverlay(
+    exitProgress: () -> Float,
+    exitDirection: () -> SwipeDirection?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PhotidyTheme.colors
+    val lightPaper = colors.surface
+    val midPaper = colors.backgroundSecondary
+    val darkPaper = colors.textTertiary
+    val edge = colors.textPrimary.copy(alpha = 0.30f)
+    Canvas(modifier = modifier.graphicsLayer()) {
+        val exit = exitProgress().coerceIn(0f, 1f)
+        if (exit <= 0.18f) return@Canvas
+        val dir = exitDirection() ?: return@Canvas
+        val dirX = when (dir) {
+            SwipeDirection.LEFT -> -1f
+            SwipeDirection.RIGHT -> 1f
+            else -> 0f
+        }
+        val dirY = when (dir) {
+            SwipeDirection.UP -> -1f
+            SwipeDirection.DOWN -> 1f
+            else -> 0f
+        }
+        val cx = size.width / 2f
+        val cy = size.height * 0.46f
+        val span = size.minDimension
+
+        // Crumbs flaking off while the photo scrunches up.
+        val crumbPhase = ((exit - 0.18f) / 0.46f).coerceIn(0f, 1f)
+        if (crumbPhase > 0f) {
+            val fade = 1f - ((crumbPhase - 0.45f) / 0.55f).coerceIn(0f, 1f)
+            if (fade > 0.01f) {
+                val spread = 1f - (1f - crumbPhase).pow(2f)
+                repeat(16) { index ->
+                    val s1 = frac(sin(index * 13.71f + 2.3f) * 43758.55f)
+                    val s2 = frac(sin(index * 27.13f + 5.9f) * 24634.63f)
+                    val s3 = frac(sin(index * 41.37f + 1.1f) * 13579.24f)
+                    val angle = s1 * 2f * PI.toFloat()
+                    val radius = span * (0.10f + 0.55f * s2) * spread
+                    val pos = Offset(
+                        x = cx + cosF(angle) * radius * 1.15f,
+                        y = cy + cosF(angle) * radius * 0.85f - span * 0.10f * crumbPhase * s3,
+                    )
+                    val piece = span * (0.022f + 0.030f * s3)
+                    drawShred(
+                        center = pos,
+                        piece = piece,
+                        rotation = angle + crumbPhase * 4.2f * (if (index % 2 == 0) 1f else -1f),
+                        fill = (if (index % 3 == 0) lightPaper else midPaper)
+                            .copy(alpha = 0.94f * fade),
+                        shade = edge.copy(alpha = 0.36f * fade),
+                    )
+                }
+            }
+        }
+
+        // Paper ball forms at the card centre, then gets tossed away.
+        val ballIn = ((exit - 0.28f) / 0.14f).coerceIn(0f, 1f)
+        if (ballIn <= 0f) return@Canvas
+        val toss = ((exit - 0.36f) / 0.64f).coerceIn(0f, 1f)
+        val tossEase = toss * toss
+        val fade = 1f - ((toss - 0.72f) / 0.28f).coerceIn(0f, 1f)
+        if (fade <= 0.01f) return@Canvas
+
+        val radius = span * 0.165f * (0.45f + 0.55f * easeOutBack(ballIn))
+        val travel = span * 2.15f
+        val pos = Offset(
+            x = cx + dirX * travel * tossEase,
+            y = cy + dirY * travel * 0.55f * tossEase -
+                span * 0.42f * sin(toss * PI.toFloat()) +
+                span * 0.30f * tossEase,
+        )
+        val spin = toss * 9.5f * (if (dirX > 0f || dirY > 0f) 1f else -1f) + ballIn * 1.2f
+
+        // Motion trail behind the tossed ball.
+        if (toss > 0.12f) {
+            val trail = ((toss - 0.12f) / 0.88f).coerceIn(0f, 1f)
+            repeat(2) { lag ->
+                val back = (0.10f + 0.12f * lag)
+                val tp = tossEase - back
+                if (tp > 0f) {
+                    val trailPos = Offset(
+                        x = cx + dirX * travel * tp,
+                        y = cy + dirY * travel * 0.55f * tp -
+                            span * 0.42f * sin((toss - back).coerceAtLeast(0f) * PI.toFloat()) +
+                            span * 0.30f * tp,
+                    )
+                    drawCircle(
+                        color = midPaper.copy(alpha = 0.22f * fade * trail * (1f - 0.3f * lag)),
+                        radius = radius * (0.86f - 0.16f * lag),
+                        center = trailPos,
+                    )
+                }
+            }
+        }
+
+        drawPaperBall(
+            center = pos,
+            radius = radius,
+            rotation = spin,
+            light = lightPaper,
+            mid = midPaper,
+            dark = darkPaper,
+            edge = edge,
+            alpha = fade,
+        )
+    }
+}
+
+/** Draws a crumpled paper ball: faceted shards, creases and a small highlight. */
+private fun DrawScope.drawPaperBall(
+    center: Offset,
+    radius: Float,
+    rotation: Float,
+    light: Color,
+    mid: Color,
+    dark: Color,
+    edge: Color,
+    alpha: Float,
+) {
+    if (alpha <= 0.01f || radius <= 1f) return
+    val c = cosF(rotation)
+    val s = sinF(rotation)
+    fun rot(x: Float, y: Float) = Offset(
+        center.x + (x * c - y * s) * radius,
+        center.y + (x * s + y * c) * radius,
+    )
+    drawCircle(color = mid.copy(alpha = 0.97f * alpha), radius = radius, center = center)
+    val disc = Path().apply {
+        addOval(Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius))
+    }
+    clipPath(disc) {
+        val facets = 11
+        repeat(facets) { i ->
+            val seed = frac(sin(i * 17.3f + 3.1f) * 9237.13f)
+            val angle = i * (2f * PI.toFloat() / facets) + seed * 0.5f
+            val spike = 0.58f + 0.52f * frac(sin(i * 31.7f + 8.2f) * 5173.9f)
+            val half = 0.42f + 0.30f * frac(sin(i * 47.1f + 1.9f) * 3719.7f)
+            val p0 = rot(cosF(angle - half) * spike, sinF(angle - half) * spike)
+            val p1 = rot(cosF(angle) * (spike + 0.30f), sinF(angle) * (spike + 0.30f))
+            val p2 = rot(cosF(angle + half) * spike, sinF(angle + half) * spike)
+            val facetColor = when (i % 3) {
+                0 -> light
+                1 -> mid
+                else -> dark.copy(alpha = 0.52f)
+            }
+            val facet = Path().apply {
+                moveTo(center.x, center.y)
+                lineTo(p0.x, p0.y)
+                lineTo(p1.x, p1.y)
+                lineTo(p2.x, p2.y)
+                close()
+            }
+            drawPath(facet, facetColor.copy(alpha = 0.90f * alpha))
+            drawLine(edge.copy(alpha = 0.55f * alpha), center, p1, strokeWidth = 1.3f)
+        }
+        repeat(6) { i ->
+            val seed = frac(sin(i * 29.1f + 4.4f) * 7919.3f)
+            val a1 = seed * 2f * PI.toFloat()
+            val a2 = a1 + 2.1f + seed
+            drawLine(
+                color = edge.copy(alpha = 0.40f * alpha),
+                start = rot(cosF(a1) * (0.20f + 0.30f * seed), sinF(a1) * (0.20f + 0.30f * seed)),
+                end = rot(cosF(a2) * 0.86f, sinF(a2) * 0.86f),
+                strokeWidth = 1.4f,
+            )
+        }
+    }
+    drawCircle(
+        color = Color.White.copy(alpha = 0.32f * alpha),
+        radius = radius * 0.22f,
+        center = Offset(center.x - radius * 0.34f, center.y - radius * 0.38f),
+    )
+}
+
+/** Draws one irregular paper shard flying away from the torn photo. */
 private fun DrawScope.drawShred(
     center: Offset,
     piece: Float,
@@ -879,10 +994,10 @@ private fun DrawScope.drawShred(
         x = center.x + x * c - y * s,
         y = center.y + x * s + y * c,
     )
-    val p0 = point(-piece, -piece * 0.7f)
+    val p0 = point(-piece, -piece * 0.70f)
     val p1 = point(piece, -piece * 0.45f)
-    val p2 = point(piece * 0.7f, piece * 0.8f)
-    val p3 = point(-piece * 0.8f, piece * 0.55f)
+    val p2 = point(piece * 0.75f, piece * 0.80f)
+    val p3 = point(-piece * 0.80f, piece * 0.55f)
     val path = Path().apply {
         moveTo(p0.x, p0.y)
         lineTo(p1.x, p1.y)
@@ -891,7 +1006,8 @@ private fun DrawScope.drawShred(
         close()
     }
     drawPath(path, fill)
-    drawLine(shade, p0, p1, strokeWidth = 1.2f)
+    drawLine(shade, p0, p1, strokeWidth = 1.4f)
+    drawLine(shade, p1, p2, strokeWidth = 1f)
 }
 
 private fun DrawScope.drawStamp(
@@ -989,25 +1105,6 @@ private fun DrawScope.drawSparkle(center: Offset, radius: Float, color: Color, a
     drawPath(path, color.copy(alpha = alpha))
 }
 
-private fun directionForAction(bindings: GestureBindings, action: GestureAction): SwipeDirection {
-    val preferred = when (action) {
-        GestureAction.ADD_TO_DELETE_LIST -> SwipeDirection.LEFT
-        GestureAction.KEEP -> SwipeDirection.RIGHT
-        GestureAction.FAVORITE -> SwipeDirection.UP
-        GestureAction.ADD_TO_ALBUM -> SwipeDirection.DOWN
-        else -> SwipeDirection.RIGHT
-    }
-    if (bindings.actionFor(preferred) == action) return preferred
-    return SwipeDirection.entries.firstOrNull { bindings.actionFor(it) == action } ?: preferred
-}
-
-private fun kickOffsetFor(direction: SwipeDirection, width: Float, height: Float): Offset = when (direction) {
-    SwipeDirection.LEFT -> Offset(-width * 0.22f, 0f)
-    SwipeDirection.RIGHT -> Offset(width * 0.22f, 0f)
-    SwipeDirection.UP -> Offset(0f, -height * 0.18f)
-    SwipeDirection.DOWN -> Offset(0f, height * 0.18f)
-}
-
 private fun exitDurationMillis(action: GestureAction): Int = when (action) {
     GestureAction.ADD_TO_DELETE_LIST -> 860
     GestureAction.KEEP -> 640
@@ -1023,15 +1120,6 @@ internal fun actionIcon(action: GestureAction): ImageVector = when (action) {
     GestureAction.ADD_TO_ALBUM -> PhotidyIcons.Archive
     GestureAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
     GestureAction.NONE -> Icons.Filled.Close
-}
-
-internal fun actionLabelRes(action: GestureAction): Int = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> LocR.string.organizer_action_delete
-    GestureAction.KEEP -> LocR.string.organizer_action_keep
-    GestureAction.FAVORITE -> LocR.string.organizer_action_favorite
-    GestureAction.ADD_TO_ALBUM -> LocR.string.organizer_action_album
-    GestureAction.SKIP -> LocR.string.organizer_action_skip
-    GestureAction.NONE -> LocR.string.organizer_action_none
 }
 
 internal fun actionColor(

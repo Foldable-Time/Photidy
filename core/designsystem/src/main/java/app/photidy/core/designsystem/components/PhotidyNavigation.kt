@@ -1,6 +1,5 @@
 package app.photidy.core.designsystem.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -138,11 +137,9 @@ fun PhotidyBottomBar(
             ) {
                 items.forEach { item ->
                     val selected = item.route == currentRoute
-                    val contentColor by animateColorAsState(
-                        targetValue = if (selected) colors.accent else colors.textTertiary,
-                        animationSpec = tween(durationMillis = if (animations) 200 else 0),
-                        label = "tab-content",
-                    )
+                    // Colour switches with the route; only the droplet and icon scale animate,
+                    // so tapping a tab never triggers per-frame recomposition of five items.
+                    val contentColor = if (selected) colors.accent else colors.textTertiary
                     val iconScale by animateFloatAsState(
                         targetValue = if (selected) 1.08f else 1f,
                         animationSpec = tween(durationMillis = if (animations) 200 else 0),

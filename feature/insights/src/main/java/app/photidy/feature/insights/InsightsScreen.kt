@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -297,12 +298,12 @@ private fun CompositionRing(
     val safeTotal = total.coerceAtLeast(1)
     val organizedSweep = organized.toFloat() / safeTotal
     val flaggedSweep = flagged.toFloat() / safeTotal
-    val animatedOrganized by animateFloatAsState(
+    val animatedOrganized = animateFloatAsState(
         targetValue = organizedSweep,
         animationSpec = tween(durationMillis = if (animations) 780 else 0),
         label = "ring-organized",
     )
-    val animatedFlagged by animateFloatAsState(
+    val animatedFlagged = animateFloatAsState(
         targetValue = flaggedSweep,
         animationSpec = tween(
             durationMillis = if (animations) 780 else 0,
@@ -316,7 +317,9 @@ private fun CompositionRing(
     )
 
     Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
+            val organizedArc = animatedOrganized.value
+            val flaggedArc = animatedFlagged.value
             val stroke = 12.dp.toPx()
             val topLeft = Offset(stroke / 2, stroke / 2)
             val arcSize = Size(size.width - stroke, size.height - stroke)
@@ -334,7 +337,7 @@ private fun CompositionRing(
             drawArc(
                 color = colors.accent,
                 startAngle = -90f,
-                sweepAngle = 360f * animatedOrganized.coerceIn(0f, 1f),
+                sweepAngle = 360f * organizedArc.coerceIn(0f, 1f),
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
@@ -342,8 +345,8 @@ private fun CompositionRing(
             )
             drawArc(
                 color = colors.danger,
-                startAngle = -90f + 360f * animatedOrganized,
-                sweepAngle = 360f * animatedFlagged.coerceIn(0f, 1f),
+                startAngle = -90f + 360f * organizedArc,
+                sweepAngle = 360f * flaggedArc.coerceIn(0f, 1f),
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
@@ -546,15 +549,15 @@ private fun MonthBar(
     val animations = Theme.animationsEnabled
     val target = if (maxCount == 0) 0f else month.count.toFloat() / maxCount
     // A small per-bar delay makes the chart grow like a wave instead of one solid block.
-    val animated by animateFloatAsState(
-        targetValue = target,
+    // Scale is applied inside a graphics layer, so growing bars never trigger recomposition.
+    val animated = animateFloatAsState(
+        targetValue = target.coerceAtLeast(if (month.count > 0) 0.03f else 0.02f),
         animationSpec = tween(
             durationMillis = if (animations) 620 else 0,
             delayMillis = if (animations) index * 32 else 0,
         ),
         label = "month-bar",
     )
-    val barHeight = (98.dp * animated).coerceAtLeast(if (month.count > 0) 3.dp else 2.dp)
     val brush = if (isCurrent) {
         Brush.verticalGradient(listOf(colors.accent, colors.accent.copy(alpha = 0.62f)))
     } else {
@@ -584,16 +587,29 @@ private fun MonthBar(
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                 color = if (isCurrent) colors.accent else colors.textTertiary,
                 maxLines = 1,
+                modifier = Modifier.graphicsLayer {
+                    // Keep the label riding just above the animated bar top.
+                    translationY = 98.dp.toPx() * (1f - animated.value)
+                },
             )
         }
         Spacer(Modifier.height(3.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.62f)
-                .height(barHeight)
-                .clip(RoundedCornerShape(6.dp))
-                .background(brush),
-        )
+                .height(98.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleY = animated.value
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                    }
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(brush),
+            )
+        }
     }
 }
 
@@ -691,7 +707,7 @@ private fun AlbumBar(
     val colors = Theme.colors
     val animations = Theme.animationsEnabled
     val fraction = if (maxBytes <= 0) 0f else (album.bytes.toFloat() / maxBytes).coerceIn(0f, 1f)
-    val animated by animateFloatAsState(
+    val animated = animateFloatAsState(
         targetValue = fraction,
         animationSpec = tween(durationMillis = if (animations) 680 else 0),
         label = "album-bar",
@@ -722,7 +738,11 @@ private fun AlbumBar(
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(animated)
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        scaleX = animated.value
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                    }
                     .clip(CircleShape)
                     .background(
                         Brush.horizontalGradient(

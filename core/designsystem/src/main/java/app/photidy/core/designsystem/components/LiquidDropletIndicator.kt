@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.sign
@@ -60,9 +60,10 @@ fun LiquidDropletIndicator(
             return@LaunchedEffect
         }
         val spec: AnimationSpec<Float> = if (liquid) {
-            spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow)
+            // Crisp, nearly critically damped slide: reads as liquid but settles quickly.
+            spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium)
         } else {
-            tween(durationMillis = 200)
+            tween(durationMillis = 180)
         }
         if (wasDragging) {
             // Settle from where the finger released instead of snapping back to the old tab.
@@ -75,7 +76,9 @@ fun LiquidDropletIndicator(
         position.animateTo(targetValue = selectedIndex.toFloat(), animationSpec = spec)
     }
 
-    Canvas(modifier = modifier) {
+    // Isolated in its own graphics layer: animating the droplet only re-records this small
+    // layer instead of invalidating the whole screen every frame.
+    Canvas(modifier = modifier.graphicsLayer()) {
         val itemWidth = size.width / itemCount
         val dragPos = if (dragActive) dragIndex?.value?.coerceIn(0f, (itemCount - 1).toFloat()) else null
         val pos = dragPos ?: position.value
@@ -89,17 +92,7 @@ fun LiquidDropletIndicator(
         val halfWidth = baseHalf * (1f + 0.16f * distance * if (liquid) 1f else 0f)
         val corner = CornerRadius(height / 2f)
 
-        val brush = Brush.verticalGradient(
-            colors = listOf(
-                highlightColor,
-                baseColor.copy(alpha = 0.96f),
-                baseColor.copy(alpha = 0.84f),
-            ),
-            startY = centerY - height / 2f,
-            endY = centerY + height / 2f,
-        )
-
-        // Soft projected glow beneath the droplet.
+        // Soft projected shadow beneath the droplet (single solid pill, cheap to draw).
         drawRoundRect(
             color = glowColor,
             topLeft = Offset(centerX - halfWidth, centerY - height / 2f + 3.dp.toPx()),
@@ -108,20 +101,20 @@ fun LiquidDropletIndicator(
         )
 
         // Liquid tail: a smaller trailing blob joined by a neck while the droplet travels.
-        if (liquid && distance > 0.03f) {
-            val trailFactor = 0.26f + 0.42f * distance
+        if (liquid && distance > 0.05f) {
+            val trailFactor = 0.22f + 0.36f * distance
             val trailX = centerX - direction * itemWidth * trailFactor
-            val trailRadius = height * (0.28f + 0.14f * distance)
+            val trailRadius = height * (0.26f + 0.12f * distance)
             val neckLeft = minOf(centerX, trailX)
             val neckRight = maxOf(centerX, trailX)
             drawRoundRect(
-                brush = brush,
+                color = baseColor,
                 topLeft = Offset(neckLeft, centerY - trailRadius),
                 size = Size(neckRight - neckLeft, trailRadius * 2f),
                 cornerRadius = CornerRadius(trailRadius),
             )
             drawCircle(
-                brush = brush,
+                color = baseColor,
                 radius = trailRadius,
                 center = Offset(trailX, centerY),
             )
@@ -130,15 +123,15 @@ fun LiquidDropletIndicator(
         // Main droplet body, squashing slightly while it stretches.
         val bodyHeight = height * (1f - 0.08f * distance)
         drawRoundRect(
-            brush = brush,
+            color = baseColor,
             topLeft = Offset(centerX - halfWidth, centerY - bodyHeight / 2f),
             size = Size(halfWidth * 2f, bodyHeight),
             cornerRadius = CornerRadius(bodyHeight / 2f),
         )
 
-        // Specular top highlight and bright rim.
+        // Specular top highlight and bright rim (flat colours, no shader allocation).
         drawOval(
-            color = Color.White.copy(alpha = 0.42f),
+            color = highlightColor.copy(alpha = (highlightColor.alpha * 0.72f).coerceIn(0f, 0.55f)),
             topLeft = Offset(centerX - halfWidth * 0.62f, centerY - bodyHeight * 0.38f),
             size = Size(halfWidth * 1.24f, bodyHeight * 0.22f),
         )

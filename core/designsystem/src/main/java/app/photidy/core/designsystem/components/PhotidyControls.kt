@@ -103,11 +103,9 @@ fun <T> PhotidySegmentedControl(
         ) {
             options.forEach { option ->
                 val isSelected = option.value == selected
-                val textColor by animateColorAsState(
-                    targetValue = if (isSelected) colors.textPrimary else colors.textSecondary,
-                    animationSpec = tween(durationMillis = if (animations) 160 else 0),
-                    label = "segment-text",
-                )
+                // The droplet carries the motion; text colour switches immediately to avoid
+                // recomposing every segment on each animation frame.
+                val textColor = if (isSelected) colors.textPrimary else colors.textSecondary
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -150,24 +148,16 @@ fun PhotidyChip(
         animationSpec = tween(durationMillis = if (animations) 110 else 0),
         label = "chip-press",
     )
-    val background by animateColorAsState(
-        targetValue = when {
-            !enabled -> colors.surface.copy(alpha = 0.18f)
-            selected -> colors.accentSoft
-            else -> colors.surface.copy(alpha = 0.35f)
-        },
-        animationSpec = tween(durationMillis = if (animations) 180 else 0),
-        label = "chip-background",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected && enabled) {
-            colors.accent.copy(alpha = 0.35f)
-        } else {
-            colors.glassBorder
-        },
-        animationSpec = tween(durationMillis = if (animations) 180 else 0),
-        label = "chip-border",
-    )
+    val background = when {
+        !enabled -> colors.surface.copy(alpha = 0.18f)
+        selected -> colors.accentSoft
+        else -> colors.surface.copy(alpha = 0.35f)
+    }
+    val borderColor = if (selected && enabled) {
+        colors.accent.copy(alpha = 0.35f)
+    } else {
+        colors.glassBorder
+    }
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)

@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">Sessione di riordino</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">Scorri la foto o usa i pulsanti qui sotto.</string>
+    <string name="organizer_swipe_hint">Scorri la foto per riordinarla.</string>
     <string name="organizer_action_delete">Da eliminare</string>
     <string name="organizer_action_keep">Mantieni</string>
     <string name="organizer_action_favorite">Preferito</string>

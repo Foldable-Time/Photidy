@@ -63,7 +63,7 @@
     <!-- Organizer -->
     <string name="organizer_title">Aufräum-Sitzung</string>
     <string name="organizer_progress">%1$d / %2$d</string>
-    <string name="organizer_swipe_hint">Wische über das Foto oder nutze die Schaltflächen unten.</string>
+    <string name="organizer_swipe_hint">Wische über das Foto, um es zu sortieren.</string>
     <string name="organizer_action_delete">Zum Löschen</string>
     <string name="organizer_action_keep">Behalten</string>
     <string name="organizer_action_favorite">Favorit</string>
