@@ -87,7 +87,7 @@ Installing:
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
 - 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
-- 💫 **Swipe feel**: each direction gets a larger, high-contrast glass badge and its own photo effect (delete crumples into a paper ball, keep stamps and slides out, favourite floats up with glow, album folds away). Haptics are noticeably stronger and can be turned off in Settings.
+- 💫 **Swipe feel**: no bulky direction badges — the photo itself reacts (delete blurs and tears into paper shreds, keep gets a single check stamp and slides out, favourite floats up with accent hearts, album folds away), with one short vibration per swipe that can be turned off in Settings.
 
 ### 🧠 Smart tidying
 
@@ -98,7 +98,7 @@ Installing:
 
 ### 🎨 Look and language
 
-- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (Apple-style glass with real backdrop blur, refraction highlights and sliding droplet indicators), Fluid Cloud (slowly drifting clouds), Editorial and Neo-Brutalist. Each has its own light and dark theme and switches instantly.
+- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (lightweight translucent material with sliding, draggable droplet indicators), Fluid Cloud, Editorial and Neo-Brutalist. Every style uses a clean solid background with one accent colour and switches instantly.
 - 🌙 **Dark mode**: follow system, light or dark.
 - 🫧 **Restrained motion**: press feedback, card entrances and growing bars that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.

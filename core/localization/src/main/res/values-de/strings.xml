@@ -299,11 +299,11 @@
     <string name="settings_style_cloud">Fluid Cloud</string>
     <string name="settings_style_editorial">Editorial</string>
     <string name="settings_style_brutalist">Neo-Brutalist</string>
-    <string name="settings_style_minimal_desc">Bauhaus-Raster, kräftige Schrift, scharfe Kanten.</string>
-    <string name="settings_style_glass_desc">Glas im Apple-Stil, weiche Tiefe, fließende Glanzlichter.</string>
-    <string name="settings_style_cloud_desc">Langsam treibendes Licht in sanften Pastelltönen.</string>
+    <string name="settings_style_minimal_desc">Klare Geometrie, kräftige Schrift, scharfe Kanten.</string>
+    <string name="settings_style_glass_desc">Leichtes Material im Apple-Stil, weiche Tiefe, fließende Glanzlichter.</string>
+    <string name="settings_style_cloud_desc">Ruhiger Petrol-Akzent auf klarer Volltonfläche.</string>
     <string name="settings_style_editorial_desc">Warmes Papier, Serifentitel, ruhiges Magazinlayout.</string>
-    <string name="settings_style_brutalist_desc">Dicke Tuschekanten, harte Schatten, laute Farben.</string>
+    <string name="settings_style_brutalist_desc">Dicke Tuschekanten, harte Schatten, kräftiger gelber Akzent.</string>
     <string name="settings_intensity">Effektstärke</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Animationsstil</string>

@@ -440,9 +440,6 @@ private fun OrganizerCardArea(
                 onOpenDetail = { onOpenPhoto(item.photo.id) },
                 onSwipe = onDirection,
                 onDragDirectionChanged = onDragDirectionChanged,
-                onThresholdReached = {
-                    if (state.hapticsEnabled) PhotidyHaptics.threshold(context)
-                },
                 externalAction = pendingCardAction,
                 onExternalActionStarted = { pendingCardAction = null },
                 modifier = Modifier
@@ -677,50 +674,30 @@ private fun OrganizerActionBar(
             directions.forEach { direction ->
                 val action = bindings.actionFor(direction)
                 val enabled = action != GestureAction.NONE
+                val active = activeDirection == direction
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            if (activeDirection == direction) {
-                                colors.accentSoft.copy(alpha = 0.55f)
-                            } else {
-                                Color.Transparent
-                            },
-                            RoundedCornerShape(18.dp),
-                        )
                         .clickable(enabled = enabled) { onAction(action) }
                         .padding(vertical = PhotidySpacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    val vivid = actionColor(action, colors)
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .then(
-                                if (enabled && activeDirection == direction) {
-                                    Modifier.shadow(
-                                        elevation = 8.dp,
-                                        shape = CircleShape,
-                                        ambientColor = vivid.copy(alpha = 0.55f),
-                                        spotColor = vivid.copy(alpha = 0.55f),
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            )
                             .clip(CircleShape)
                             .background(
                                 if (enabled) {
-                                    vivid.copy(alpha = if (activeDirection == direction) 0.32f else 0.16f)
+                                    if (active) colors.accentSoft else colors.backgroundSecondary.copy(alpha = 0.6f)
                                 } else {
-                                    colors.backgroundSecondary
+                                    Color.Transparent
                                 },
                             )
                             .border(
-                                width = if (activeDirection == direction) 2.dp else 1.5.dp,
-                                color = if (enabled) vivid.copy(alpha = 0.85f) else colors.glassBorder,
+                                width = if (active) 1.5.dp else 1.dp,
+                                color = if (active && enabled) colors.accent else colors.glassBorder,
                                 shape = CircleShape,
                             ),
                         contentAlignment = Alignment.Center,
@@ -728,8 +705,12 @@ private fun OrganizerActionBar(
                         Icon(
                             imageVector = actionIcon(action),
                             contentDescription = stringResource(actionLabelRes(action)),
-                            tint = if (enabled) vivid else colors.textTertiary,
-                            modifier = Modifier.size(30.dp),
+                            tint = when {
+                                !enabled -> colors.textTertiary
+                                active -> colors.accent
+                                else -> colors.textSecondary
+                            },
+                            modifier = Modifier.size(26.dp),
                         )
                     }
                     Text(

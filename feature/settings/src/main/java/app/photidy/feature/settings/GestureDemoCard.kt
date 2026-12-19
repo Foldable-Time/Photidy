@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -49,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.photidy.core.designsystem.artwork.PhotidyIcons
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
 import app.photidy.core.localization.R as LocR
@@ -130,15 +130,7 @@ internal fun GestureDemoCard(
                 )
             }
             .border(1.dp, colors.glassBorder, RoundedCornerShape(22.dp))
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        colors.accentSoft.copy(alpha = 0.55f),
-                        colors.cloudPrimary.copy(alpha = 0.45f),
-                    ),
-                ),
-                shape = RoundedCornerShape(22.dp),
-            ),
+            .background(colors.surface, RoundedCornerShape(22.dp)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Icon(
@@ -232,7 +224,7 @@ private fun demoActionIcon(action: GestureAction): ImageVector = when (action) {
     GestureAction.ADD_TO_DELETE_LIST -> Icons.Filled.Delete
     GestureAction.KEEP -> Icons.Filled.Check
     GestureAction.FAVORITE -> Icons.Filled.Favorite
-    GestureAction.ADD_TO_ALBUM -> Icons.AutoMirrored.Filled.List
+    GestureAction.ADD_TO_ALBUM -> PhotidyIcons.Archive
     GestureAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
     GestureAction.NONE -> Icons.Filled.Close
 }

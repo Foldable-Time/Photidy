@@ -87,7 +87,7 @@ Installation:
 - ❤️ **Favoriten**: Lieblingsfotos ansehen oder nur Favoriten aufräumen.
 - 🔎 **Foto-Detail**: jedes Foto im Vollbild mit Zwei-Finger-Zoom, Doppeltipp-Zoom und Verschieben.
 - 🔁 **Wechselbare Bibliotheken**: jederzeit zwischen Gerätebibliothek und Demo-Bibliothek wechseln; die Wahl bleibt nach Neustarts erhalten.
-- 💫 **Wischgefühl**: jede Richtung hat ein größeres, kontrastreiches Glas-Symbol und einen eigenen Foto-Effekt (Löschen zerknüllt zu einem Papierball, Behalten stempelt und gleiten hinaus, Favorit schwebt mit Leuchten nach oben, Album klappt zusammen). Haptik ist deutlich stärker und in den Einstellungen abschaltbar.
+- 💫 **Wischgefühl**: keine großen Richtungs-Badges mehr – das Foto selbst reagiert (Löschen wird unscharf und zerreißt in Papierschnipsel, Behalten bekommt einen einzelnen Haken-Stempel und gleitet hinaus, Favorit schwebt mit Akzent-Herzen nach oben, Album klappt zusammen); eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
 
 ### 🧠 Intelligentes Aufräumen
 
@@ -98,7 +98,7 @@ Installation:
 
 ### 🎨 Aussehen und Sprache
 
-- 🌗 **Fünf visuelle Stile**: Swiss Minimal, Liquid Glass (Glas im Apple-Stil mit echter Hintergrundunschärfe, Reflexionen und gleitenden Tropfen-Indikatoren), Fluid Cloud (langsam treibende Wolken), Editorial und Neo-Brutalist. Jeder hat ein eigenes helles und dunkles Thema und wechselt sofort.
+- 🌗 **Fünf visuelle Stile**: Swiss Minimal, Liquid Glass (leichtes durchscheinendes Material mit gleitenden, ziehbaren Tropfen-Indikatoren), Fluid Cloud, Editorial und Neo-Brutalist. Jeder Stil nutzt einen klaren Volltonhintergrund mit einer Akzentfarbe und wechselt sofort.
 - 🌙 **Dunkelmodus**: System, hell oder dunkel.
 - 🫧 **Zurückhaltende Bewegung**: Druckfeedback, Kartenauftritte und wachsende Balken, die die Systemeinstellung „Bewegung reduzieren“ respektieren.
 - 🌍 **9 Sprachen**: Vereinfachtes Chinesisch, Traditionelles Chinesisch, Englisch, Deutsch, Japanisch, Koreanisch, Spanisch, Französisch, Italienisch. Die App-Sprache kann von der Systemsprache abweichen.

@@ -18,14 +18,14 @@ object PhotidyHaptics {
         vibrate(context, longArrayOf(0L, 16L), intArrayOf(0, 150))
     }
 
-    /** Positive double pulse for keep, favorite, album and undo. */
+    /** One positive pulse for keep, favorite, album and undo. */
     fun confirm(context: Context) {
-        vibrate(context, longArrayOf(0L, 22L, 24L, 16L), intArrayOf(0, 220, 0, 180))
+        vibrate(context, longArrayOf(0L, 18L), intArrayOf(0, 200))
     }
 
-    /** Deeper double thud for adding a photo to the delete list. */
+    /** One deeper thud for adding a photo to the delete list. */
     fun delete(context: Context) {
-        vibrate(context, longArrayOf(0L, 34L, 40L, 50L), intArrayOf(0, 255, 0, 255))
+        vibrate(context, longArrayOf(0L, 30L), intArrayOf(0, 255))
     }
 
     /** Soft settle pulse when a drag snaps back without committing. */

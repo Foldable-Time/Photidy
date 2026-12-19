@@ -44,7 +44,7 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 | 图片 | Coil（网格按目标尺寸解码缩略图） |
 | 本地 AI | TensorFlow Lite + 三档量化模型（MobileNet V1 / EfficientNet-Lite0 / Lite2，约 4–8 MB），可选下载、默认关闭；36 类标签 + 9 语言搜索同义词 |
 | 近似重复 | 64 位 dHash（9×8 亮度网格），本机后台从缩略图计算，汉明距离 ≤ 8 |
-| 视觉风格 | 五套独立令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist），每套独立明暗配色、字体、圆角、描边、阴影与背景 |
+| 视觉风格 | 五套独立令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist），每套独立明暗配色、字体、圆角、描边与阴影，统一纯色背景与单强调色 |
 | 构建 | Gradle Kotlin DSL、版本目录、`build-logic` 约定插件 |
 
 业务规则尽量放在 `core:model` 的纯函数里（去重分组、月份分组、统计、会话队列），因此大部分逻辑都能在没有设备的 JVM 上直接测试。所有整理状态只有 `core:data` 一个写入口，页面之间互不依赖，导航由 `app` 串联。
@@ -75,9 +75,9 @@ feature/
 - **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射（`AiTagging`）与 9 语言搜索同义词（`AiTagKeywords`）是纯函数。可选 AI 默认关闭，默认档位为均衡。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表并映射为 36 个友好类别。切换档位或升级 `AiTagging.VERSION` 会丢弃旧标签并用新模型/新映射重新识别。
 - **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。
 - **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在后台为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
-- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；`PhotidyTheme` 按风格选择调色板、字体、Material 形状与令牌，`PhotidyScreen` 按 `PhotidyBackground` 绘制对应背景。
-- **Liquid Glass**：接入 Haze 1.6.10 做真实背景模糊，全窗口共享一个 `HazeState`，根节点绘制 `PhotidyBackdrop().hazeSource(hazeState)`，卡片、按钮、分段控件与底栏通过 `Modifier.photidyGlass` 折射同一份动画背景；背景由高饱和漂移光池与光斑组成，玻璃表面再叠加静态斜向光泽、缓慢移动的反射带与镜片外沿高光/内阴影，并有发光环境阴影。分段控件与底部导航的液滴指示器（`LiquidDropletIndicator`）共用弹簧位移 + 拉伸 + 尾随液滴 + 回弹逻辑，关闭动画时立即到位。
-- **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
+- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；所有风格统一使用**纯色背景**（无网格/纸纹/云团/光池等装饰背景与常驻动画），每套只保留中性灰阶、一个强调色与 danger/success 两个语义色，风格差异来自强调色、中性色温、圆角、描边与字体。
+- **Liquid Glass**：已移除 Haze 实时背景模糊（见 ADR-014）；玻璃改为轻量半透明材质（半透明填充 + 顶边高光 + 细描边 + 柔和阴影），只用于卡片、按钮、分段控件与浮动底栏。底部导航的液滴指示器（`LiquidDropletIndicator`）支持点击弹簧位移，以及 Liquid Glass / Fluid Cloud 下手指横向拖动实时跟随、松手从指尖位置回弹吸附到目标标签；关闭动画时立即到位。
+- **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；一次滑动提交只触发一次单脉冲震动（不再有阈值 + 提交双重震动）；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
 - **动效**：按压缩放、卡片动效与底栏选中位移都遵循 `PhotidyTheme.animationsEnabled`，关闭动画时立即到位。
 - **视觉令牌**：颜色、间距、圆角、阴影、动效参数统一来自 `core:designsystem`，不在页面硬编码。
@@ -88,9 +88,13 @@ feature/
 
 原先规则要求智能识别只读元数据、不解码像素。缩放/重压缩后的副本文件大小、分辨率都不同，仅靠元数据无法识别。决策：`core:model` 仍只做纯函数哈希判重；`core:data` 的 `PerceptualHasher` 仅在本机后台通过 `loadThumbnail` 解码 64×64 缩略图并缩放为 9×8 亮度网格计算 dHash，不读取原图、不联网、不上传，结果只存入本地 `PhotoState`。已同步更新 `.trae/rules/project_rules.md`。
 
-### ADR-013：Liquid Glass 接入 Haze 1.6.10 实现真实背景模糊
+### ADR-013：Liquid Glass 接入 Haze 1.6.10 实现真实背景模糊（已被 ADR-014 取代）
 
-纯渐变方案没有真实背景模糊、折射与反射，用户反馈“既不玻璃也不液态”。改为接入 `dev.chrisbanes.haze:haze`：2.x（含 `haze-glass`）要求 `minCompileSdk=37` 与 AGP 9.1，与当前 compileSdk 36 / AGP 8.13.2 不兼容，因此固定使用 1.6.10（`minCompileSdk=1`），仅使用核心模块的 `hazeSource` / `hazeEffect`，在 `core:designsystem` 中以 `api` 暴露给 `app`。Android 12+ 走 RenderEffect 实时模糊（覆盖 minSdk 29 以上的主流设备）；不支持时 Haze 回退到 `fallbackTint`，玻璃表面仍有渐变、高光与反射可用。玻璃的“液态”由 `LiquidDropletIndicator` 的弹簧拉伸/尾随液滴和按压回弹负责。
+纯渐变方案没有真实背景模糊、折射与反射，1.2.1 曾接入 `dev.chrisbanes.haze:haze` 1.6.10 做实时背景模糊，并配合漂移光池背景。该方案在低端与中端设备（尤其切换底部标签、切换主题时）出现明显卡顿，因为每张卡片/按钮都触发背景采样与模糊，且全屏背景每帧重绘。ADR-014 已移除该实现与依赖。
+
+### ADR-014：移除 Haze 与装饰背景，改为纯色 + 轻量玻璃材质
+
+卡顿根因是 GPU 过绘制与逐帧重绘（全屏 Haze 背景采样、卡片/按钮多处模糊、4–5 个无限动画背景、玻璃表面逐帧反射重绘），不是 CPU 计算，因此不引入 Rust/Native。决策：所有主题背景改为纯色；删除 `Glass.kt`、`FluidCloudBackground.kt`、`StyleBackgrounds.kt` 与 `haze` 依赖；颜色收敛为中性灰阶 + 单强调色 + 语义色；玻璃改为半透明填充 + 顶边高光 + 细描边的轻量材质，只保留交互性动效（液滴拖动、滑动照片动效、按压反馈）。
 
 ## 测试要求
 
@@ -110,8 +114,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=13
-photidy.versionName=1.2.1
+photidy.versionCode=14
+photidy.versionName=1.2.2
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

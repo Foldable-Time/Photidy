@@ -299,11 +299,11 @@
     <string name="settings_style_cloud">流体云</string>
     <string name="settings_style_editorial">杂志纸感</string>
     <string name="settings_style_brutalist">新粗野风</string>
-    <string name="settings_style_minimal_desc">包豪斯网格、粗体字与锐利直角。</string>
-    <string name="settings_style_glass_desc">苹果风通透玻璃、柔和景深与流动高光。</string>
-    <string name="settings_style_cloud_desc">缓慢流动的柔和粉彩光影。</string>
+    <string name="settings_style_minimal_desc">干净几何、粗体字与锐利直角。</string>
+    <string name="settings_style_glass_desc">苹果风轻透材质、柔和层次与流动高光。</string>
+    <string name="settings_style_cloud_desc">纯净纯色底与沉静青蓝强调色。</string>
     <string name="settings_style_editorial_desc">暖色纸张、衬线标题与杂志排版。</string>
-    <string name="settings_style_brutalist_desc">粗黑描边、硬投影与高饱和色块。</string>
+    <string name="settings_style_brutalist_desc">粗黑描边、硬投影与醒目黄色强调。</string>
     <string name="settings_intensity">效果强度</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">动画风格</string>

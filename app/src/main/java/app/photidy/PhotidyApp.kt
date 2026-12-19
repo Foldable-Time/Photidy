@@ -44,15 +44,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.photidy.core.data.PhotidyGraph
-import app.photidy.core.designsystem.components.PhotidyBackdrop
 import app.photidy.core.designsystem.components.PhotidyBottomBar
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidyTabItem
-import app.photidy.core.designsystem.theme.LocalHazeState
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import app.photidy.core.localization.LocaleController
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.AppSettings
@@ -97,7 +93,7 @@ fun PhotidyApp() {
         // backdrop keeps the demo library and the default theme from flashing before the
         // saved source, style and language are known.
         PhotidyTheme(settings = AppSettings()) {
-            PhotidyScreen(showCloud = false) {
+            PhotidyScreen {
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = null,
@@ -168,18 +164,11 @@ private fun PhotidyNavHost() {
         ),
     )
 
-    val hazeState = rememberHazeState()
-    CompositionLocalProvider(LocalHazeState provides hazeState) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PhotidyTheme.colors.background),
-        ) {
-            PhotidyBackdrop(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeSource(hazeState),
-            )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PhotidyTheme.colors.background),
+    ) {
             Scaffold(
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -307,7 +296,6 @@ private fun PhotidyNavHost() {
         }
         }
             }
-        }
     }
 }
 

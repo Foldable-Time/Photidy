@@ -87,7 +87,7 @@ Instalación:
 - ❤️ **Favoritos**: revisa lo que te gustó u ordena solo los favoritos.
 - 🔎 **Detalle de la foto**: abre cualquier foto a pantalla completa con zoom de pinza, doble toque y desplazamiento.
 - 🔁 **Bibliotecas intercambiables**: pasa en cualquier momento entre la biblioteca del dispositivo y la de demostración; la elección sobrevive a los reinicios.
-- 💫 **Sensación al deslizar**: cada dirección tiene una insignia de vidrio más grande y de alto contraste y su propio efecto de foto (borrar arruga la foto en una bola de papel, conservar estampa y desliza fuera, favorito flota con brillo, álbum se pliega). La vibración es más notoria y se puede apagar en Ajustes.
+- 💫 **Sensación al deslizar**: sin insignias de dirección grandes: la foto reacciona (borrar se desenfoca y se rompe en trozos de papel, conservar recibe un único sello de marca y se desliza fuera, favorito flota con corazones del color de acento, álbum se pliega), con una sola vibración breve por gesto que se puede apagar en Ajustes.
 
 ### 🧠 Orden inteligente
 
@@ -98,7 +98,7 @@ Instalación:
 
 ### 🎨 Aspecto e idioma
 
-- 🌗 **Cinco estilos visuales**: Swiss Minimal, Liquid Glass (vidrio al estilo Apple con desenfoque real del fondo, reflejos de refracción e indicadores de gota deslizantes), Fluid Cloud (nubes que se desplazan despacio), Editorial y Neo-Brutalist. Cada uno tiene tema claro y oscuro propios y cambia al instante.
+- 🌗 **Cinco estilos visuales**: Swiss Minimal, Liquid Glass (material translúcido ligero con indicadores de gota deslizantes y arrastrables), Fluid Cloud, Editorial y Neo-Brutalist. Todos usan un fondo sólido limpio con un solo color de acento y cambian al instante.
 - 🌙 **Modo oscuro**: seguir al sistema, claro u oscuro.
 - 🫧 **Movimiento contenido**: respuesta al pulsar, entrada de tarjetas y barras que crecen, respetando el ajuste del sistema “reducir movimiento”.
 - 🌍 **9 idiomas**: chino simplificado, chino tradicional, inglés, alemán, japonés, coreano, español, francés e italiano. El idioma de la app puede ser distinto del sistema.

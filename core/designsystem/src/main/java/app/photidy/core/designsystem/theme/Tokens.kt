@@ -61,65 +61,17 @@ data class PhotidyColors(
     val danger: Color,
     val dangerSoft: Color,
     val success: Color,
-    val cloudPrimary: Color,
-    val cloudSecondary: Color,
-    val cloudTertiary: Color,
     val scrim: Color,
     val shadow: Color,
 ) {
     /**
      * Scales the glass tint relative to its base opacity. Replacing the alpha outright would turn
-     * the 9% dark-mode glass into an opaque white card, so every glass fill goes through here.
+     * the low-opacity dark-mode glass into an opaque white card, so every glass fill goes through
+     * here.
      */
     fun glass(opacityScale: Float): Color =
         glassSurface.copy(alpha = (glassSurface.alpha * opacityScale).coerceIn(0f, 1f))
 }
-
-val PhotidyLightColors = PhotidyColors(
-    isDark = false,
-    background = Color(0xFFF7F5F0),
-    backgroundSecondary = Color(0xFFEFEBE3),
-    surface = Color(0xFFFCFAF6),
-    glassSurface = Color(0x99FFFFFF),
-    glassBorder = Color(0x14000000),
-    textPrimary = Color(0xFF20211E),
-    textSecondary = Color(0xFF6C6A63),
-    textTertiary = Color(0xFF9B998F),
-    accent = Color(0xFF5F7C6C),
-    accentSoft = Color(0xFFDDE7DE),
-    onAccent = Color(0xFFFDFDFB),
-    danger = Color(0xFFB4695D),
-    dangerSoft = Color(0xFFF1DDD8),
-    success = Color(0xFF5C7D69),
-    cloudPrimary = Color(0xFFDCE7F2),
-    cloudSecondary = Color(0xFFE8E1F1),
-    cloudTertiary = Color(0xFFEDEAE2),
-    scrim = Color(0xFF141511),
-    shadow = Color(0xFF3A352C),
-)
-
-val PhotidyDarkColors = PhotidyColors(
-    isDark = true,
-    background = Color(0xFF101210),
-    backgroundSecondary = Color(0xFF161815),
-    surface = Color(0xFF1B1E1B),
-    glassSurface = Color(0x17FFFFFF),
-    glassBorder = Color(0x22FFFFFF),
-    textPrimary = Color(0xFFF3F1EB),
-    textSecondary = Color(0xFFA8A69E),
-    textTertiary = Color(0xFF75746C),
-    accent = Color(0xFF9FBAA8),
-    accentSoft = Color(0xFF28372F),
-    onAccent = Color(0xFF101A14),
-    danger = Color(0xFFD08D83),
-    dangerSoft = Color(0xFF3A2622),
-    success = Color(0xFF8FB49D),
-    cloudPrimary = Color(0xFF1D2B3A),
-    cloudSecondary = Color(0xFF272238),
-    cloudTertiary = Color(0xFF23261F),
-    scrim = Color(0xFF000000),
-    shadow = Color(0xFF000000),
-)
 
 @Immutable
 data class PhotidyMotion(

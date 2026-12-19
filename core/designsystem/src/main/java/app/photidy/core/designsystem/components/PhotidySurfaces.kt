@@ -59,186 +59,27 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.photidy.core.designsystem.background.EditorialPaperBackground
-import app.photidy.core.designsystem.background.FluidCloudBackground
-import app.photidy.core.designsystem.background.NeoBrutalistBackground
-import app.photidy.core.designsystem.background.SwissGridBackground
-import app.photidy.core.designsystem.theme.LocalGlassLight
-import app.photidy.core.designsystem.theme.LocalHazeState
-import app.photidy.core.designsystem.theme.PhotidyBackground
 import app.photidy.core.designsystem.theme.PhotidyRadius
-import app.photidy.core.designsystem.theme.photidyGlass
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
-import app.photidy.core.model.VisualStyle
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 
 /**
- * Screen container. The app-level nav host provides a shared Haze state and paints the
- * animated backdrop once behind all routes, so glass surfaces can refract it everywhere
- * (including the floating bottom bar). Previews without a provider paint their own source.
+ * Screen container. Every style uses a clean solid background; glass surfaces are lightweight
+ * translucent materials layered on top instead of expensive real-time backdrop blur.
  */
 @Composable
 fun PhotidyScreen(
     modifier: Modifier = Modifier,
-    showCloud: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val colors = PhotidyTheme.colors
-    val externalHaze = LocalHazeState.current
-    val localHaze = rememberHazeState()
-    val activeHaze = externalHaze ?: localHaze
-    CompositionLocalProvider(LocalHazeState provides activeHaze) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(if (externalHaze == null) colors.background else Color.Transparent),
-        ) {
-            if (showCloud && externalHaze == null) {
-                PhotidyBackdrop(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .hazeSource(localHaze),
-                )
-            }
-            content()
-        }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(PhotidyTheme.colors.background),
+    ) {
+        content()
     }
-}
-
-/** Paints the animated backdrop for the active style; used as the Haze capture source. */
-@Composable
-fun PhotidyBackdrop(modifier: Modifier = Modifier) {
-    when (PhotidyTheme.style.background) {
-        PhotidyBackground.FLUID_CLOUD -> FluidCloudBackground(modifier)
-        PhotidyBackground.GLASS_POOLS -> GlassBackdrop(modifier)
-        PhotidyBackground.SWISS_GRID -> SwissGridBackground(modifier)
-        PhotidyBackground.EDITORIAL_PAPER -> EditorialPaperBackground(modifier)
-        PhotidyBackground.NEO_BRUTALIST -> NeoBrutalistBackground(modifier)
-    }
-}
-
-/**
- * Saturated colour pools and bokeh behind the glass surfaces. A near-white backdrop gave
- * Haze nothing to blur, so cards read as flat tinted boxes; these drifting colour masses
- * and bright orbs make the blur and refraction visible through every glass surface.
- */
-@Composable
-private fun GlassBackdrop(modifier: Modifier = Modifier) {
-    val colors = PhotidyTheme.colors
-    val intensity = PhotidyTheme.effectIntensity
-    val animated = PhotidyTheme.animationsEnabled
-    val driftA = glassDrift(animated, 9_000, 0f)
-    val driftB = glassDrift(animated, 13_000, 0.5f)
-    val driftC = glassDrift(animated, 17_000, 0.2f)
-    val driftD = glassDrift(animated, 11_000, 0.7f)
-    val dark = colors.isDark
-    Canvas(modifier = modifier) {
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    colors.background,
-                    colors.backgroundSecondary,
-                    colors.background,
-                ),
-                start = Offset(0f, 0f),
-                end = Offset(size.width, size.height),
-            ),
-        )
-        val tau = 2f * Math.PI.toFloat()
-        val waveA = kotlin.math.sin(driftA * tau)
-        val waveB = kotlin.math.cos(driftB * tau)
-        val waveC = kotlin.math.sin(driftC * tau)
-        val waveD = kotlin.math.cos(driftD * tau)
-
-        val poolRadius = size.width * 0.68f
-        val poolAlpha = if (dark) 0.34f + 0.24f * intensity else 0.34f + 0.30f * intensity
-        val blue = if (dark) Color(0xFF2F6BFF) else Color(0xFF4D93FF)
-        val violet = if (dark) Color(0xFF7C4DFF) else Color(0xFF9B7BFF)
-        val pink = if (dark) Color(0xFFE05A9A) else Color(0xFFFF7FB6)
-        val mint = if (dark) Color(0xFF19B890) else Color(0xFF4FD9BD)
-        val poolColors = listOf(blue, violet, pink, mint)
-        val poolCenters = listOf(
-            Offset(size.width * (0.18f + 0.34f * waveA), size.height * (0.14f + 0.22f * waveB)),
-            Offset(size.width * (0.84f - 0.30f * waveB), size.height * (0.28f + 0.22f * waveC)),
-            Offset(size.width * (0.28f + 0.30f * waveC), size.height * (0.58f + 0.24f * waveA)),
-            Offset(size.width * (0.76f - 0.28f * waveA), size.height * (0.80f - 0.22f * waveB)),
-        )
-        poolCenters.forEachIndexed { index, center ->
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        poolColors[index].copy(alpha = poolAlpha),
-                        poolColors[index].copy(alpha = poolAlpha * 0.35f),
-                        Color.Transparent,
-                    ),
-                    center = center,
-                    radius = poolRadius,
-                ),
-                radius = poolRadius,
-                center = center,
-            )
-        }
-
-        // Small bright orbs travel across the pools; blurred through a card they become the
-        // moving highlights that sell the glass as translucent rather than merely tinted.
-        val orbColor = Color.White.copy(alpha = if (dark) 0.20f + 0.12f * intensity else 0.42f + 0.24f * intensity)
-        val orbRadius = size.width * 0.055f
-        val orbs = listOf(
-            Offset(size.width * (0.12f + 0.72f * driftA), size.height * (0.18f + 0.34f * driftC)),
-            Offset(size.width * (0.88f - 0.68f * driftB), size.height * (0.30f + 0.26f * driftD)),
-            Offset(size.width * (0.20f + 0.60f * driftC), size.height * (0.52f + 0.30f * driftB)),
-            Offset(size.width * (0.80f - 0.62f * driftD), size.height * (0.66f + 0.20f * driftA)),
-            Offset(size.width * (0.45f + 0.38f * waveD), size.height * (0.86f + 0.08f * waveC)),
-        )
-        orbs.forEach { center ->
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(orbColor, Color.Transparent),
-                    center = center,
-                    radius = orbRadius,
-                ),
-                radius = orbRadius,
-                center = center,
-            )
-        }
-
-        // A bright travelling caustic band, like light refracting through moving glass.
-        val bandX = size.width * (driftC * 1.8f - 0.4f)
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.20f + 0.16f * intensity),
-                    Color.Transparent,
-                ),
-                center = Offset(bandX, size.height * 0.32f),
-                radius = size.width * 0.42f,
-            ),
-            radius = size.width * 0.42f,
-            center = Offset(bandX, size.height * 0.32f),
-        )
-    }
-}
-
-@Composable
-private fun glassDrift(enabled: Boolean, durationMillis: Int, initial: Float): Float {
-    if (!enabled) return initial + 0.12f
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "glass-$durationMillis")
-    val value by transition.animateFloat(
-        initialValue = initial,
-        targetValue = initial + 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(
-                durationMillis = durationMillis,
-                easing = androidx.compose.animation.core.LinearEasing,
-            ),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "glass-phase-$durationMillis",
-    )
-    return value
 }
 
 /**
@@ -259,71 +100,19 @@ fun PhotidySurface(
     val intensity = PhotidyTheme.effectIntensity
     val animations = PhotidyTheme.animationsEnabled
     val cornerShape = shape ?: RoundedCornerShape(tokens.cardCorner)
-    val hazeState = LocalHazeState.current
-    val useHazeGlass = tokens.glass && hazeState != null
-    val glassShape = (cornerShape as? RoundedCornerShape)
-        ?: RoundedCornerShape(tokens.cardCorner)
 
-    val glassTint: Color = when (tokens.style) {
-        VisualStyle.LIQUID_GLASS -> Color.White.copy(
-            alpha = if (colors.isDark) 0.05f + 0.07f * intensity else 0.08f + 0.10f * intensity,
-        )
-        else -> colors.glass(
-            if (colors.isDark) 1.1f + 1.4f * intensity else 0.17f + 0.20f * intensity,
-        )
-    }
-    val lightState = LocalGlassLight.current
-    val glassModifier = if (useHazeGlass) {
-        Modifier.photidyGlass(
-            shape = glassShape,
-            style = tokens.style,
-            isDark = colors.isDark,
-            intensity = intensity,
-            tint = glassTint,
-            fallbackColor = if (tokens.style == VisualStyle.LIQUID_GLASS) {
-                colors.surface.copy(alpha = if (colors.isDark) 0.42f else 0.60f)
-            } else {
-                colors.surface.copy(alpha = 0.78f)
-            },
-        )
-    } else {
-        Modifier
-    }
-
-    val fill: Brush = when {
-        tokens.glass && tokens.style == VisualStyle.LIQUID_GLASS -> Brush.linearGradient(
+    // Lightweight glass: translucent fill plus a hairline highlight, with no real-time blur.
+    val fill: Brush = if (tokens.glass) {
+        Brush.verticalGradient(
             colors = listOf(
-                colors.glass(1.35f + 0.45f * intensity),
-                colors.glass(0.55f + 0.30f * intensity),
+                colors.glass(1.25f),
+                colors.glass(0.92f),
             ),
         )
-
-        tokens.glass -> Brush.linearGradient(
-            colors = listOf(
-                colors.glass(1.05f + 0.30f * intensity),
-                colors.accentSoft.copy(alpha = 0.14f + 0.16f * intensity),
-            ),
-        )
-
-        else -> SolidColor(colors.surface)
-    }
-
-    val elevation = when {
-        tokens.hardShadow -> 0.dp
-        tokens.glass -> tokens.surfaceElevation * (0.7f + 0.8f * intensity)
-        else -> tokens.surfaceElevation
-    }
-    val borderColor = colors.glassBorder
-    val ambientShadow = if (tokens.glass) {
-        colors.accent.copy(alpha = 0.20f + 0.16f * intensity)
     } else {
-        colors.shadow.copy(alpha = 0.22f)
+        SolidColor(colors.surface)
     }
-    val spotShadow = if (tokens.glass) {
-        colors.cloudSecondary.copy(alpha = 0.24f + 0.14f * intensity)
-    } else {
-        colors.shadow.copy(alpha = 0.28f)
-    }
+    val elevation = if (tokens.hardShadow) 0.dp else tokens.surfaceElevation
 
     val clickableModifier = if (onClick != null) {
         val interactionSource = remember { MutableInteractionSource() }
@@ -373,103 +162,14 @@ fun PhotidySurface(
         Modifier
     }
 
-    val fallbackSurfaceModifier = if (useHazeGlass) {
-        Modifier
-    } else {
-        Modifier
-            .clip(cornerShape)
-            .background(fill)
-            .border(tokens.borderWidth, borderColor, cornerShape)
-            .drawWithContent {
-                drawContent()
-                if (tokens.glass) {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.10f + 0.16f * intensity),
-                        start = Offset(0f, 0.6f),
-                        end = Offset(size.width, 0.6f),
-                        strokeWidth = 1f,
-                    )
-                }
-            }
-    }
-
-    val reflectionModifier = if (useHazeGlass) {
-        Modifier.drawWithContent {
-            drawContent()
-            val light = lightState.value
-            val w = size.width
-            val h = size.height
-            val liquid = tokens.style == VisualStyle.LIQUID_GLASS
-            // Static diagonal gloss, brightest at the top-left corner like light on a pane.
-            val glossAlpha = if (colors.isDark) 0.10f + 0.08f * intensity else 0.20f + 0.12f * intensity
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = glossAlpha),
-                        Color.White.copy(alpha = glossAlpha * 0.25f),
-                        Color.Transparent,
-                        Color.White.copy(alpha = glossAlpha * 0.30f),
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(w * 0.9f, h),
-                ),
-            )
-            // A travelling diagonal reflection, like light moving across a glass pane.
-            val bandCenter = w * (0.5f + 0.56f * light)
-            val bandWidth = w * (if (liquid) 0.30f else 0.24f)
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        Color.White.copy(alpha = if (colors.isDark) 0.14f + 0.10f * intensity else 0.28f + 0.18f * intensity),
-                        Color.Transparent,
-                    ),
-                    start = Offset(bandCenter - bandWidth, 0f),
-                    end = Offset(bandCenter + bandWidth, h),
-                ),
-            )
-            // Thick-glass lens rim: bright top-left highlight plus a faint dark inner shade.
-            val radius = CornerRadius(tokens.cardCorner.toPx())
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (colors.isDark) 0.42f else 0.78f),
-                        Color.White.copy(alpha = 0.08f),
-                        Color.White.copy(alpha = 0.30f),
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(w, h),
-                ),
-                topLeft = Offset(1.2.dp.toPx(), 1.2.dp.toPx()),
-                size = Size(
-                    width = (w - 2.4.dp.toPx()).coerceAtLeast(0f),
-                    height = (h - 2.4.dp.toPx()).coerceAtLeast(0f),
-                ),
-                cornerRadius = radius,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = if (liquid) 2.2.dp.toPx() else 1.2.dp.toPx(),
-                ),
-            )
-            drawRoundRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        Color.Black.copy(alpha = if (colors.isDark) 0.16f else 0.06f),
-                    ),
-                    startY = 0f,
-                    endY = h,
-                ),
-                topLeft = Offset(1.5.dp.toPx(), 1.5.dp.toPx()),
-                size = Size(
-                    width = (w - 3.dp.toPx()).coerceAtLeast(0f),
-                    height = (h - 3.dp.toPx()).coerceAtLeast(0f),
-                ),
-                cornerRadius = radius,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = 2.dp.toPx(),
-                ),
-            )
-        }
+    val shadowModifier = if (elevation > 0.dp) {
+        Modifier.shadow(
+            elevation = elevation,
+            shape = cornerShape,
+            clip = false,
+            ambientColor = colors.shadow.copy(alpha = 0.16f + 0.06f * intensity),
+            spotColor = colors.shadow.copy(alpha = 0.20f + 0.06f * intensity),
+        )
     } else {
         Modifier
     }
@@ -477,16 +177,21 @@ fun PhotidySurface(
     Column(
         modifier = modifier
             .then(hardShadowModifier)
-            .shadow(
-                elevation = elevation,
-                shape = cornerShape,
-                clip = false,
-                ambientColor = ambientShadow,
-                spotColor = spotShadow,
-            )
-            .then(glassModifier)
-            .then(fallbackSurfaceModifier)
-            .then(reflectionModifier)
+            .then(shadowModifier)
+            .clip(cornerShape)
+            .background(fill, cornerShape)
+            .border(tokens.borderWidth, colors.glassBorder, cornerShape)
+            .drawWithContent {
+                drawContent()
+                if (tokens.glass) {
+                    drawLine(
+                        color = Color.White.copy(alpha = if (colors.isDark) 0.14f else 0.70f),
+                        start = Offset(0f, 0.6f),
+                        end = Offset(size.width, 0.6f),
+                        strokeWidth = 1f,
+                    )
+                }
+            }
             .then(clickableModifier)
             .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),

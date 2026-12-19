@@ -8,19 +8,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.photidy.core.model.VisualStyle
 
-/** Which backdrop the active style paints behind screens. */
-enum class PhotidyBackground {
-    SWISS_GRID,
-    GLASS_POOLS,
-    FLUID_CLOUD,
-    EDITORIAL_PAPER,
-    NEO_BRUTALIST,
-}
-
 /**
- * Complete visual recipe of a style. Every style switches its own light/dark palette, type
- * family, corner radius, border weight and surface treatment, so the five styles read as
- * genuinely different designs rather than one palette with different wallpapers.
+ * Complete visual recipe of a style. Following a restrained, Apple-like approach, every
+ * style is a solid-colour system built from one neutral ramp, one accent and the two
+ * semantic colours (danger / success); styles differ by accent, neutral temperature,
+ * corner radius, border weight and typography rather than by decorative backgrounds.
  */
 @Immutable
 data class PhotidyStyleTokens(
@@ -37,7 +29,6 @@ data class PhotidyStyleTokens(
     val glass: Boolean,
     /** True for Neo-Brutalist: solid offset shadow instead of a soft elevation shadow. */
     val hardShadow: Boolean,
-    val background: PhotidyBackground,
 )
 
 fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = when (style) {
@@ -47,13 +38,12 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         displayFont = FontFamily.SansSerif,
         bodyFont = FontFamily.SansSerif,
         displayWeight = FontWeight.Bold,
-        cardCorner = 2.dp,
-        smallCorner = 2.dp,
+        cardCorner = 4.dp,
+        smallCorner = 4.dp,
         borderWidth = 1.dp,
         surfaceElevation = 0.dp,
         glass = false,
         hardShadow = false,
-        background = PhotidyBackground.SWISS_GRID,
     )
 
     VisualStyle.LIQUID_GLASS -> PhotidyStyleTokens(
@@ -65,10 +55,9 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         cardCorner = 26.dp,
         smallCorner = 16.dp,
         borderWidth = 1.dp,
-        surfaceElevation = 6.dp,
+        surfaceElevation = 4.dp,
         glass = true,
         hardShadow = false,
-        background = PhotidyBackground.GLASS_POOLS,
     )
 
     VisualStyle.FLUID_CLOUD -> PhotidyStyleTokens(
@@ -80,10 +69,9 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         cardCorner = 22.dp,
         smallCorner = 14.dp,
         borderWidth = 1.dp,
-        surfaceElevation = 4.dp,
+        surfaceElevation = 3.dp,
         glass = true,
         hardShadow = false,
-        background = PhotidyBackground.FLUID_CLOUD,
     )
 
     VisualStyle.EDITORIAL -> PhotidyStyleTokens(
@@ -92,13 +80,12 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         displayFont = FontFamily.Serif,
         bodyFont = FontFamily.SansSerif,
         displayWeight = FontWeight.Normal,
-        cardCorner = 6.dp,
-        smallCorner = 4.dp,
+        cardCorner = 8.dp,
+        smallCorner = 6.dp,
         borderWidth = 1.dp,
         surfaceElevation = 1.dp,
         glass = false,
         hardShadow = false,
-        background = PhotidyBackground.EDITORIAL_PAPER,
     )
 
     VisualStyle.NEO_BRUTALIST -> PhotidyStyleTokens(
@@ -113,52 +100,45 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         surfaceElevation = 0.dp,
         glass = false,
         hardShadow = true,
-        background = PhotidyBackground.NEO_BRUTALIST,
     )
 }
 
 private val SwissLightColors = PhotidyColors(
     isDark = false,
-    background = Color(0xFFF7F6F1),
-    backgroundSecondary = Color(0xFFE9E7DF),
+    background = Color(0xFFF5F5F2),
+    backgroundSecondary = Color(0xFFEBEBE7),
     surface = Color(0xFFFFFFFF),
-    glassSurface = Color(0xCCFFFFFF),
-    glassBorder = Color(0x2E111111),
+    glassSurface = Color(0xD9FFFFFF),
+    glassBorder = Color(0x1F000000),
     textPrimary = Color(0xFF111111),
-    textSecondary = Color(0xFF555550),
-    textTertiary = Color(0xFF8A8982),
-    accent = Color(0xFFD6281C),
-    accentSoft = Color(0xFFF7D9D5),
+    textSecondary = Color(0xFF5F5F5C),
+    textTertiary = Color(0xFF8E8E8A),
+    accent = Color(0xFFC8352A),
+    accentSoft = Color(0xFFF4DAD6),
     onAccent = Color(0xFFFFFFFF),
     danger = Color(0xFFC41E15),
     dangerSoft = Color(0xFFF6D4D0),
-    success = Color(0xFF1E7A4D),
-    cloudPrimary = Color(0xFFE7ECF2),
-    cloudSecondary = Color(0xFFF0EAE0),
-    cloudTertiary = Color(0xFFE9EEEA),
+    success = Color(0xFF2C7A52),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
 
 private val SwissDarkColors = PhotidyColors(
     isDark = true,
-    background = Color(0xFF0B0B0B),
+    background = Color(0xFF0C0C0C),
     backgroundSecondary = Color(0xFF171717),
-    surface = Color(0xFF151515),
+    surface = Color(0xFF1A1A1A),
     glassSurface = Color(0x14FFFFFF),
-    glassBorder = Color(0x33FFFFFF),
-    textPrimary = Color(0xFFF4F4EF),
-    textSecondary = Color(0xFFA8A8A2),
-    textTertiary = Color(0xFF6F6F69),
-    accent = Color(0xFFFF4A3D),
+    glassBorder = Color(0x26FFFFFF),
+    textPrimary = Color(0xFFF5F5F2),
+    textSecondary = Color(0xFFA6A6A1),
+    textTertiary = Color(0xFF72726E),
+    accent = Color(0xFFFF5A4D),
     accentSoft = Color(0xFF3A1512),
     onAccent = Color(0xFF0B0B0B),
     danger = Color(0xFFFF6B5E),
     dangerSoft = Color(0xFF3D1A16),
     success = Color(0xFF58C48B),
-    cloudPrimary = Color(0xFF1A1E24),
-    cloudSecondary = Color(0xFF22221D),
-    cloudTertiary = Color(0xFF1B1B1B),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -168,8 +148,8 @@ private val LiquidGlassLightColors = PhotidyColors(
     background = Color(0xFFF2F2F7),
     backgroundSecondary = Color(0xFFE5E5EA),
     surface = Color(0xFFFFFFFF),
-    glassSurface = Color(0xB8FFFFFF),
-    glassBorder = Color(0x3DFFFFFF),
+    glassSurface = Color(0xD1FFFFFF),
+    glassBorder = Color(0x24000000),
     textPrimary = Color(0xFF1C1C1E),
     textSecondary = Color(0xFF636366),
     textTertiary = Color(0xFF8E8E93),
@@ -179,9 +159,6 @@ private val LiquidGlassLightColors = PhotidyColors(
     danger = Color(0xFFFF3B30),
     dangerSoft = Color(0xFFFFE0DD),
     success = Color(0xFF34C759),
-    cloudPrimary = Color(0xFFDCEBFF),
-    cloudSecondary = Color(0xFFE9DFFC),
-    cloudTertiary = Color(0xFFDDF6EE),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -189,9 +166,9 @@ private val LiquidGlassLightColors = PhotidyColors(
 private val LiquidGlassDarkColors = PhotidyColors(
     isDark = true,
     background = Color(0xFF000000),
-    backgroundSecondary = Color(0xFF0E0E10),
+    backgroundSecondary = Color(0xFF1C1C1E),
     surface = Color(0xFF1C1C1E),
-    glassSurface = Color(0x1FFFFFFF),
+    glassSurface = Color(0x26FFFFFF),
     glassBorder = Color(0x30FFFFFF),
     textPrimary = Color(0xFFF5F5F7),
     textSecondary = Color(0xFFAEAEB2),
@@ -202,43 +179,37 @@ private val LiquidGlassDarkColors = PhotidyColors(
     danger = Color(0xFFFF453A),
     dangerSoft = Color(0xFF3D1613),
     success = Color(0xFF30D158),
-    cloudPrimary = Color(0xFF1B2C45),
-    cloudSecondary = Color(0xFF2A2340),
-    cloudTertiary = Color(0xFF16332C),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
 
 private val FluidCloudLightColors = PhotidyColors(
     isDark = false,
-    background = Color(0xFFF2F7F7),
-    backgroundSecondary = Color(0xFFE6F0F1),
-    surface = Color(0xFFFBFDFD),
-    glassSurface = Color(0xB3FFFFFF),
-    glassBorder = Color(0x242E8C9A),
+    background = Color(0xFFF2F6F6),
+    backgroundSecondary = Color(0xFFE6EEEF),
+    surface = Color(0xFFFFFFFF),
+    glassSurface = Color(0xCCFFFFFF),
+    glassBorder = Color(0x1F000000),
     textPrimary = Color(0xFF1B2729),
-    textSecondary = Color(0xFF56666A),
-    textTertiary = Color(0xFF8A989C),
+    textSecondary = Color(0xFF556468),
+    textTertiary = Color(0xFF8B989C),
     accent = Color(0xFF2E8C9A),
     accentSoft = Color(0xFFD3EBEF),
     onAccent = Color(0xFFFFFFFF),
     danger = Color(0xFFC25B52),
     dangerSoft = Color(0xFFF5DDDA),
     success = Color(0xFF3F8F75),
-    cloudPrimary = Color(0xFFCDEBF5),
-    cloudSecondary = Color(0xFFDDE6F8),
-    cloudTertiary = Color(0xFFD9F0E4),
-    scrim = Color(0xFF0A1618),
-    shadow = Color(0xFF1E3A40),
+    scrim = Color(0xFF000000),
+    shadow = Color(0xFF000000),
 )
 
 private val FluidCloudDarkColors = PhotidyColors(
     isDark = true,
-    background = Color(0xFF091214),
-    backgroundSecondary = Color(0xFF0F1B1E),
-    surface = Color(0xFF122024),
-    glassSurface = Color(0x17FFFFFF),
-    glassBorder = Color(0x2B8FC2D0),
+    background = Color(0xFF0A1113),
+    backgroundSecondary = Color(0xFF131E21),
+    surface = Color(0xFF162327),
+    glassSurface = Color(0x24FFFFFF),
+    glassBorder = Color(0x2BFFFFFF),
     textPrimary = Color(0xFFEAF3F3),
     textSecondary = Color(0xFF9DB0B3),
     textTertiary = Color(0xFF6B7E82),
@@ -248,32 +219,26 @@ private val FluidCloudDarkColors = PhotidyColors(
     danger = Color(0xFFE38B82),
     dangerSoft = Color(0xFF3A2523),
     success = Color(0xFF78C9A8),
-    cloudPrimary = Color(0xFF143B4A),
-    cloudSecondary = Color(0xFF1E2F52),
-    cloudTertiary = Color(0xFF153E36),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
 
 private val EditorialLightColors = PhotidyColors(
     isDark = false,
-    background = Color(0xFFF7F0E3),
-    backgroundSecondary = Color(0xFFEEE4D2),
-    surface = Color(0xFFFCF8F0),
-    glassSurface = Color(0xCCFCF8F0),
-    glassBorder = Color(0x33261E14),
+    background = Color(0xFFF7F2E9),
+    backgroundSecondary = Color(0xFFEDE5D8),
+    surface = Color(0xFFFFFDF8),
+    glassSurface = Color(0xD9FFFDF8),
+    glassBorder = Color(0x24261E14),
     textPrimary = Color(0xFF241E17),
     textSecondary = Color(0xFF6A5E50),
     textTertiary = Color(0xFF9A8D7C),
-    accent = Color(0xFFB04A2B),
+    accent = Color(0xFFA8482A),
     accentSoft = Color(0xFFF0D9CC),
     onAccent = Color(0xFFFFF8F0),
     danger = Color(0xFFA83A2E),
     dangerSoft = Color(0xFFF2D6D0),
     success = Color(0xFF4E7A56),
-    cloudPrimary = Color(0xFFE7DDCF),
-    cloudSecondary = Color(0xFFEAD9CE),
-    cloudTertiary = Color(0xFFEFE7D8),
     scrim = Color(0xFF1A1410),
     shadow = Color(0xFF2E241A),
 )
@@ -282,7 +247,7 @@ private val EditorialDarkColors = PhotidyColors(
     isDark = true,
     background = Color(0xFF17130F),
     backgroundSecondary = Color(0xFF211B15),
-    surface = Color(0xFF221C16),
+    surface = Color(0xFF241E18),
     glassSurface = Color(0x1AFFF4E0),
     glassBorder = Color(0x33FFF4E0),
     textPrimary = Color(0xFFF2E8D8),
@@ -294,9 +259,6 @@ private val EditorialDarkColors = PhotidyColors(
     danger = Color(0xFFE07362),
     dangerSoft = Color(0xFF3D201B),
     success = Color(0xFF7FA983),
-    cloudPrimary = Color(0xFF322A20),
-    cloudSecondary = Color(0xFF352721),
-    cloudTertiary = Color(0xFF2E2A20),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -317,9 +279,6 @@ private val NeoBrutalistLightColors = PhotidyColors(
     danger = Color(0xFFFF4D4D),
     dangerSoft = Color(0xFFFFD1D1),
     success = Color(0xFF2BB673),
-    cloudPrimary = Color(0xFFBFE3FF),
-    cloudSecondary = Color(0xFFE6D4FF),
-    cloudTertiary = Color(0xFFFFF0B3),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF111111),
 )
@@ -340,9 +299,6 @@ private val NeoBrutalistDarkColors = PhotidyColors(
     danger = Color(0xFFFF6B6B),
     dangerSoft = Color(0xFF3D1F1F),
     success = Color(0xFF45D18A),
-    cloudPrimary = Color(0xFF16354A),
-    cloudSecondary = Color(0xFF2E234A),
-    cloudTertiary = Color(0xFF3F3A1A),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )

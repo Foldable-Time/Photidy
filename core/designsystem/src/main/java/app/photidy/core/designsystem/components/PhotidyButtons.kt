@@ -42,54 +42,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import app.photidy.core.designsystem.theme.LocalGlassLight
-import app.photidy.core.designsystem.theme.LocalHazeState
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
-import app.photidy.core.designsystem.theme.photidyGlass
-
-/**
- * Diagonal gloss plus a slowly sweeping reflection band, matching the glass cards. Kept in a
- * draw pass so the moving highlight never recomposes the button.
- */
-@Composable
-private fun Modifier.glassSheen(): Modifier {
-    if (!PhotidyTheme.style.glass) return this
-    val lightState = LocalGlassLight.current
-    val colors = PhotidyTheme.colors
-    val intensity = PhotidyTheme.effectIntensity
-    return this.drawWithContent {
-        drawContent()
-        val w = size.width
-        val h = size.height
-        val gloss = if (colors.isDark) 0.16f + 0.10f * intensity else 0.28f + 0.16f * intensity
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = gloss),
-                    Color.Transparent,
-                    Color.White.copy(alpha = gloss * 0.35f),
-                ),
-                start = Offset(0f, 0f),
-                end = Offset(w * 0.9f, h),
-            ),
-        )
-        val bandCenter = w * (0.5f + 0.6f * lightState.value)
-        val bandWidth = w * 0.34f
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    Color.White.copy(alpha = if (colors.isDark) 0.16f + 0.12f * intensity else 0.30f + 0.20f * intensity),
-                    Color.Transparent,
-                ),
-                start = Offset(bandCenter - bandWidth, 0f),
-                end = Offset(bandCenter + bandWidth, h),
-            ),
-        )
-    }
-}
 
 /** Apple-like press feedback: a quick, shallow scale that respects the animation setting. */
 @Composable
@@ -150,45 +105,18 @@ fun PhotidyPrimaryButton(
         label = "primary-press",
     )
     val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
-    val hazeState = LocalHazeState.current
-    val useHaze = tokens.glass && hazeState != null
-    val intensity = PhotidyTheme.effectIntensity
-    val glassShape = (shape as? RoundedCornerShape) ?: RoundedCornerShape(50)
-    val glassModifier = if (useHaze) {
-        Modifier.photidyGlass(
-            shape = glassShape,
-            style = tokens.style,
-            isDark = colors.isDark,
-            intensity = intensity,
-            tint = colors.accent.copy(alpha = 0.46f + 0.16f * intensity),
-            blurRadius = 14.dp,
-            fallbackColor = colors.accent.copy(alpha = 0.92f),
+    val solidModifier = Modifier
+        .clip(shape)
+        .background(SolidColor(colors.accent), shape)
+        .border(
+            width = tokens.borderWidth,
+            color = when {
+                tokens.hardShadow -> colors.textPrimary
+                tokens.glass -> Color.White.copy(alpha = 0.24f)
+                else -> colors.glassBorder
+            },
+            shape = shape,
         )
-    } else {
-        Modifier
-    }
-    val fill: Brush = if (tokens.glass) {
-        Brush.verticalGradient(
-            listOf(
-                colors.accent.copy(alpha = 0.94f),
-                colors.accent,
-            ),
-        )
-    } else {
-        SolidColor(colors.accent)
-    }
-    val solidModifier = if (useHaze) {
-        Modifier
-    } else {
-        Modifier
-            .clip(shape)
-            .background(fill, shape)
-            .border(
-                width = tokens.borderWidth,
-                color = if (tokens.hardShadow) colors.textPrimary else Color.White.copy(alpha = 0.22f),
-                shape = shape,
-            )
-    }
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
@@ -201,18 +129,16 @@ fun PhotidyPrimaryButton(
             .then(
                 if (tokens.glass) {
                     Modifier.shadow(
-                        elevation = 10.dp,
+                        elevation = 5.dp,
                         shape = shape,
-                        ambientColor = colors.accent.copy(alpha = 0.45f),
-                        spotColor = colors.accent.copy(alpha = 0.32f),
+                        ambientColor = colors.shadow.copy(alpha = 0.16f),
+                        spotColor = colors.shadow.copy(alpha = 0.20f),
                     )
                 } else {
                     Modifier
                 },
             )
-            .then(glassModifier)
             .then(solidModifier)
-            .then(Modifier.glassSheen())
             .drawWithContent {
                 drawContent()
                 if (tokens.glass) {
@@ -275,47 +201,15 @@ fun PhotidySecondaryButton(
         label = "secondary-press",
     )
     val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
-    val hazeState = LocalHazeState.current
-    val useHaze = tokens.glass && hazeState != null
-    val intensity = PhotidyTheme.effectIntensity
-    val glassShape = (shape as? RoundedCornerShape) ?: RoundedCornerShape(50)
-    val glassModifier = if (useHaze) {
-        Modifier.photidyGlass(
-            shape = glassShape,
-            style = tokens.style,
-            isDark = colors.isDark,
-            intensity = intensity,
-            tint = Color.White.copy(
-                alpha = if (colors.isDark) 0.08f + 0.06f * intensity else 0.22f + 0.14f * intensity,
-            ),
-            blurRadius = 14.dp,
-            fallbackColor = colors.surface.copy(alpha = if (colors.isDark) 0.52f else 0.66f),
+    val fill = if (tokens.glass) colors.glass(1.05f) else colors.surface
+    val solidModifier = Modifier
+        .clip(shape)
+        .background(SolidColor(fill), shape)
+        .border(
+            width = tokens.borderWidth,
+            color = if (tokens.glass) Color.White.copy(alpha = 0.40f) else colors.glassBorder,
+            shape = shape,
         )
-    } else {
-        Modifier
-    }
-    val fill: Brush = if (tokens.glass) {
-        Brush.verticalGradient(
-            listOf(
-                colors.glass(1.6f),
-                colors.glass(0.7f),
-            ),
-        )
-    } else {
-        SolidColor(colors.surface)
-    }
-    val solidModifier = if (useHaze) {
-        Modifier
-    } else {
-        Modifier
-            .clip(shape)
-            .background(fill, shape)
-            .border(
-                width = tokens.borderWidth,
-                color = if (tokens.glass) Color.White.copy(alpha = 0.45f) else colors.glassBorder,
-                shape = shape,
-            )
-    }
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
@@ -328,18 +222,16 @@ fun PhotidySecondaryButton(
             .then(
                 if (tokens.glass) {
                     Modifier.shadow(
-                        elevation = 5.dp,
+                        elevation = 3.dp,
                         shape = shape,
-                        ambientColor = colors.shadow.copy(alpha = 0.20f),
-                        spotColor = colors.shadow.copy(alpha = 0.22f),
+                        ambientColor = colors.shadow.copy(alpha = 0.14f),
+                        spotColor = colors.shadow.copy(alpha = 0.18f),
                     )
                 } else {
                     Modifier
                 },
             )
-            .then(glassModifier)
             .then(solidModifier)
-            .then(Modifier.glassSheen())
             .drawWithContent {
                 drawContent()
                 if (tokens.glass) {

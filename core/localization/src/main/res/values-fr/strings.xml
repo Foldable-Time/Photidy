@@ -299,11 +299,11 @@
     <string name="settings_style_cloud">Fluid Cloud</string>
     <string name="settings_style_editorial">Éditorial</string>
     <string name="settings_style_brutalist">Néo-brutaliste</string>
-    <string name="settings_style_minimal_desc">Grille Bauhaus, typographie forte, angles nets.</string>
-    <string name="settings_style_glass_desc">Verre façon Apple, profondeur douce et reflets fluides.</string>
-    <string name="settings_style_cloud_desc">Lumière pastel qui dérive lentement.</string>
+    <string name="settings_style_minimal_desc">Géométrie nette, typographie forte, angles vifs.</string>
+    <string name="settings_style_glass_desc">Matière translucide façon Apple, profondeur douce et reflets fluides.</string>
+    <string name="settings_style_cloud_desc">Accent bleu-vert apaisé sur un fond uni.</string>
     <string name="settings_style_editorial_desc">Papier chaud, titres à empattements, calme de magazine.</string>
-    <string name="settings_style_brutalist_desc">Contours épais à l\'encre, ombres dures, couleurs vives.</string>
+    <string name="settings_style_brutalist_desc">Contours épais à l\'encre, ombres dures, accent jaune vif.</string>
     <string name="settings_intensity">Intensité des effets</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Style d\'animation</string>

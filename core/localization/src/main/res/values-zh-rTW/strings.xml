@@ -299,11 +299,11 @@
     <string name="settings_style_cloud">流體雲</string>
     <string name="settings_style_editorial">雜誌紙感</string>
     <string name="settings_style_brutalist">新粗野風</string>
-    <string name="settings_style_minimal_desc">包豪斯網格、粗體字與銳利直角。</string>
-    <string name="settings_style_glass_desc">蘋果風通透玻璃、柔和景深與流動高光。</string>
-    <string name="settings_style_cloud_desc">緩慢流動的柔和粉彩光影。</string>
+    <string name="settings_style_minimal_desc">乾淨幾何、粗體字與銳利直角。</string>
+    <string name="settings_style_glass_desc">蘋果風輕透材質、柔和層次與流動高光。</string>
+    <string name="settings_style_cloud_desc">純淨純色底與沉靜青藍強調色。</string>
     <string name="settings_style_editorial_desc">暖色紙張、襯線標題與雜誌排版。</string>
-    <string name="settings_style_brutalist_desc">粗黑描邊、硬投影與高飽和色塊。</string>
+    <string name="settings_style_brutalist_desc">粗黑描邊、硬投影與醒目黃色強調。</string>
     <string name="settings_intensity">效果強度</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">動畫風格</string>

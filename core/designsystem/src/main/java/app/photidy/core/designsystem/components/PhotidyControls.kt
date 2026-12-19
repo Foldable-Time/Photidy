@@ -39,12 +39,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.photidy.core.designsystem.theme.LocalHazeState
 import app.photidy.core.designsystem.theme.PhotidyRadius
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
-import app.photidy.core.designsystem.theme.photidyGlass
-import app.photidy.core.model.VisualStyle
 
 data class PhotidySegment<T>(
     val value: T,
@@ -52,9 +49,8 @@ data class PhotidySegment<T>(
 )
 
 /**
- * Segmented control on a real blurred glass track. The selection is a liquid droplet that
- * stretches, leaves a trailing blob and springs into place; during travel the track visibly
- * refracts and blurs the moving backdrop behind it.
+ * Segmented control with a liquid droplet selection that stretches, leaves a trailing blob
+ * and springs into place. The track is a lightweight translucent material, no real-time blur.
  */
 @Composable
 fun <T> PhotidySegmentedControl(
@@ -69,35 +65,14 @@ fun <T> PhotidySegmentedControl(
     val animations = PhotidyTheme.animationsEnabled
     val intensity = PhotidyTheme.effectIntensity
     val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
-    val hazeState = LocalHazeState.current
-    val useGlass = tokens.glass && hazeState != null
-    val glassShape = (CircleShape as? RoundedCornerShape) ?: RoundedCornerShape(50)
 
-    val containerModifier = if (useGlass) {
-        Modifier.photidyGlass(
-            shape = glassShape,
-            style = tokens.style,
-            isDark = colors.isDark,
-            intensity = intensity,
-            tint = if (tokens.style == VisualStyle.LIQUID_GLASS) {
-                Color.White.copy(
-                    alpha = if (colors.isDark) 0.06f + 0.06f * intensity else 0.12f + 0.10f * intensity,
-                )
-            } else {
-                colors.glass(
-                    if (colors.isDark) 1.8f + 1.4f * intensity else 0.26f + 0.17f * intensity,
-                )
-            },
-            fallbackColor = colors.surface.copy(
-                alpha = if (tokens.style == VisualStyle.LIQUID_GLASS) 0.60f else 0.82f,
-            ),
+    val containerModifier = Modifier
+        .clip(CircleShape)
+        .background(
+            if (tokens.glass) colors.glass(0.85f) else colors.backgroundSecondary.copy(alpha = 0.65f),
+            CircleShape,
         )
-    } else {
-        Modifier
-            .clip(CircleShape)
-            .background(colors.backgroundSecondary.copy(alpha = 0.65f), CircleShape)
-            .border(tokens.borderWidth, colors.glassBorder, CircleShape)
-    }
+        .border(tokens.borderWidth, colors.glassBorder, CircleShape)
 
     Box(
         modifier = modifier

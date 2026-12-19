@@ -1,5 +1,9 @@
 package app.photidy.feature.organizer
 
+import android.annotation.TargetApi
+import android.graphics.RenderEffect as AndroidRenderEffect
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
@@ -22,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -43,16 +46,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,12 +62,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.photidy.core.designsystem.artwork.PhotoImage
+import app.photidy.core.designsystem.artwork.PhotidyIcons
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
@@ -78,7 +75,6 @@ import app.photidy.core.model.GestureAction
 import app.photidy.core.model.GestureBindings
 import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SwipeDirection
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -100,7 +96,6 @@ fun PhotoCardStack(
     onSwipe: (SwipeDirection) -> Unit,
     modifier: Modifier = Modifier,
     onDragDirectionChanged: (SwipeDirection?) -> Unit = {},
-    onThresholdReached: () -> Unit = {},
     externalAction: GestureAction? = null,
     onExternalActionStarted: () -> Unit = {},
 ) {
@@ -150,7 +145,6 @@ fun PhotoCardStack(
                 onOpenDetail = onOpenDetail,
                 onSwipe = onSwipe,
                 onDragDirectionChanged = onDragDirectionChanged,
-                onThresholdReached = onThresholdReached,
                 externalAction = externalAction,
                 onExternalActionStarted = onExternalActionStarted,
                 modifier = Modifier
@@ -178,7 +172,6 @@ private fun SwipeablePhotoCard(
     onOpenDetail: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onDragDirectionChanged: (SwipeDirection?) -> Unit,
-    onThresholdReached: () -> Unit,
     externalAction: GestureAction?,
     onExternalActionStarted: () -> Unit,
     modifier: Modifier = Modifier,
@@ -202,7 +195,6 @@ private fun SwipeablePhotoCard(
     var exitAction by remember(item.photo.id) { mutableStateOf(GestureAction.NONE) }
     var exitDirection by remember(item.photo.id) { mutableStateOf<SwipeDirection?>(null) }
     var exitStart by remember(item.photo.id) { mutableStateOf(Offset.Zero) }
-    var thresholdFired by remember(item.photo.id) { mutableStateOf(false) }
     var animationJob by remember(item.photo.id) { mutableStateOf<Job?>(null) }
     var committed by remember(item.photo.id) { mutableStateOf(false) }
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -290,7 +282,6 @@ private fun SwipeablePhotoCard(
                             dragging = true
                             dragDirection = null
                             exitAction = GestureAction.NONE
-                            thresholdFired = false
                             scope.launch { exitProgress.snapTo(0f) }
                         }
                     },
@@ -302,17 +293,6 @@ private fun SwipeablePhotoCard(
                         if (newDirection != dragDirection) {
                             dragDirection = newDirection
                             onDragDirectionChanged(newDirection)
-                            thresholdFired = false
-                        }
-                        if (newDirection != null) {
-                            val progress = directionalDistance(dragOffset.value, newDirection) /
-                                thresholdFor(newDirection, widthPx, heightPx)
-                            if (!thresholdFired && progress >= 1f) {
-                                thresholdFired = true
-                                onThresholdReached()
-                            } else if (thresholdFired && progress < 0.7f) {
-                                thresholdFired = false
-                            }
                         }
                         change.consume()
                     },
@@ -378,7 +358,6 @@ private fun SwipeablePhotoCard(
                                     animatedOffset.snapTo(Offset.Zero)
                                 }
                                 dragDirection = null
-                                thresholdFired = false
                                 onDragDirectionChanged(null)
                             }
                         }
@@ -395,7 +374,6 @@ private fun SwipeablePhotoCard(
                                 animatedOffset.snapTo(Offset.Zero)
                             }
                             dragDirection = null
-                            thresholdFired = false
                             onDragDirectionChanged(null)
                         }
                     },
@@ -443,9 +421,10 @@ private fun SwipeablePhotoCard(
                     var scale = 1f
                     var scaleYExtra = 1f
                     var rotation = (offset.x / widthPx.coerceAtLeast(1f)) * 8f
-                    var rotationY = 0f
+                    var rotationXValue = 0f
+                    var rotationYValue = 0f
+                    var blurPx = 0f
                     var layerAlpha = 1f
-                    var clipShape: Shape? = null
                     val w = widthPx.coerceAtLeast(1f)
                     val h = heightPx.coerceAtLeast(1f)
                     val dirX = when (exitDirection) {
@@ -462,27 +441,26 @@ private fun SwipeablePhotoCard(
                     when (effectAction) {
                         GestureAction.ADD_TO_DELETE_LIST -> {
                             if (exit > 0f) {
+                                // Compress, blur, then shake the card apart into paper shreds:
+                                // a soft "torn away" exit instead of the old flat polygon mosaic.
                                 val e = exit
-                                val crumple = (e / 0.42f).coerceIn(0f, 1f)
-                                val throwPhase = ((e - 0.42f) / 0.58f).coerceIn(0f, 1f)
-                                val throwEase = throwPhase * throwPhase
-                                val pull = 1f - 0.18f * crumple
-                                tx = exitStart.x * pull + dirX * w * 1.3f * throwEase
-                                ty = exitStart.y * pull + dirY * h * 0.25f * throwEase -
-                                    h * 0.42f * sin(e * PI.toFloat()) +
-                                    h * 0.18f * throwEase
-                                clipShape = CrumpleShape(
-                                    progress = crumple,
-                                    cornerRadius = PhotidySizes.photoCorner.value,
-                                    seed = item.photo.id.hashCode(),
-                                )
-                                rotation += (if (dirX >= 0f) 1f else -1f) *
-                                    (4f * crumple + 10f * throwPhase)
-                                layerAlpha = 1f - ((e - 0.70f) / 0.30f).coerceIn(0f, 1f)
-                                scale = pull * (1f - 0.22f * throwPhase)
+                                val blurPhase = (e / 0.72f).coerceIn(0f, 1f)
+                                val shredPhase = ((e - 0.28f) / 0.72f).coerceIn(0f, 1f)
+                                val throwEase = shredPhase * shredPhase
+                                val p = easeOutCubic(blurPhase)
+                                val pull = 1f - 0.42f * p
+                                tx = exitStart.x * pull + dirX * w * 0.9f * throwEase
+                                ty = exitStart.y * pull + dirY * h * 0.5f * throwEase -
+                                    h * 0.08f * sin(e * PI.toFloat())
+                                scale = pull * (1f - 0.30f * throwEase)
+                                rotation += (if (dirX >= 0f) 1f else -1f) * (2.5f * p + 3.5f * shredPhase)
+                                rotationXValue = 10f * p * dirY + 4f * p
+                                rotationYValue = -14f * p * dirX
+                                blurPx = with(density) { 14.dp.toPx() } * blurPhase
+                                layerAlpha = 1f - ((e - 0.52f) / 0.48f).coerceIn(0f, 1f)
                             } else {
-                                scale = 1f - 0.05f * progress
-                                rotation += (if (offset.x >= 0f) 1f else -1f) * 2.5f * progress
+                                scale = 1f - 0.04f * progress
+                                rotation += (if (offset.x >= 0f) 1f else -1f) * 2f * progress
                             }
                         }
 
@@ -525,13 +503,13 @@ private fun SwipeablePhotoCard(
                                 tx = exitStart.x * (1f - foldEase) - w * 0.42f * foldEase
                                 ty = exitStart.y * (1f - foldEase) + h * 0.50f * foldEase
                                 scale = 1f - 0.42f * foldEase
-                                rotationY = -72f * foldEase
+                                rotationYValue = -60f * foldEase
                                 rotation += 5f * foldEase
                                 scaleYExtra = 1f - 0.18f * sin(foldEase * PI.toFloat())
                                 layerAlpha = 1f - ((e - 0.62f) / 0.38f).coerceIn(0f, 1f)
                             } else {
                                 scale = 1f - 0.04f * progress
-                                rotationY = -12f * progress
+                                rotationYValue = -10f * progress
                             }
                         }
 
@@ -548,13 +526,15 @@ private fun SwipeablePhotoCard(
                     translationY = ty
                     scaleX = scale
                     scaleY = scale * scaleYExtra
-                    rotationZ = rotation.coerceIn(-14f, 14f)
-                    this.rotationY = rotationY
-                    cameraDistance = 18f * density.density
+                    rotationZ = rotation.coerceIn(-8f, 8f)
+                    this.rotationX = rotationXValue
+                    this.rotationY = rotationYValue
+                    cameraDistance = 20f * density.density
                     alpha = layerAlpha
-                    if (clipShape != null) {
-                        shape = clipShape
-                        clip = true
+                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurPx > 0.5f) {
+                        composeBlur(blurPx)
+                    } else {
+                        null
                     }
                 },
         ) {
@@ -575,27 +555,6 @@ private fun SwipeablePhotoCard(
                     .matchParentSize()
                     .clip(corner),
             )
-            if (action != GestureAction.NONE) {
-                Box(
-                    modifier = Modifier
-                        .align(feedbackAlignment(dragDirection))
-                        .padding(PhotidySpacing.md)
-                        .graphicsLayer {
-                            val exit = if (exitAction != GestureAction.NONE) exitProgress.value else 0f
-                            val drag = currentProgress()
-                            alpha = if (exit > 0f) {
-                                1f - ((exit - 0.55f) / 0.45f).coerceIn(0f, 1f)
-                            } else {
-                                drag
-                            }
-                            val grow = if (exit > 0f) 1f else drag
-                            scaleX = 0.86f + 0.14f * grow
-                            scaleY = 0.86f + 0.14f * grow
-                        },
-                ) {
-                    ActionFeedback(action = effectAction.takeIf { it != GestureAction.NONE } ?: action)
-                }
-            }
         }
 
         if (action != GestureAction.NONE) {
@@ -722,84 +681,6 @@ private fun PhotoCardFace(
     }
 }
 
-/**
- * Big, high-contrast direction badge with a glass body: a bright ring, a saturated icon disc
- * with an outer glow and white icon glyph. It stays readable over both light and dark photos.
- */
-@Composable
-private fun ActionFeedback(
-    action: GestureAction,
-    modifier: Modifier = Modifier,
-) {
-    val colors = PhotidyTheme.colors
-    val color = actionColor(action, colors)
-    val pillShape = RoundedCornerShape(32.dp)
-    Column(
-        modifier = modifier
-            .shadow(
-                elevation = 14.dp,
-                shape = pillShape,
-                clip = false,
-                ambientColor = color.copy(alpha = 0.65f),
-                spotColor = color.copy(alpha = 0.65f),
-            )
-            .clip(pillShape)
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.22f),
-                        colors.scrim.copy(alpha = 0.72f),
-                        colors.scrim.copy(alpha = 0.62f),
-                    ),
-                ),
-                shape = pillShape,
-            )
-            .border(2.dp, color.copy(alpha = 0.88f), pillShape)
-            .padding(horizontal = PhotidySpacing.lg, vertical = PhotidySpacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(96.dp)
-                .shadow(
-                    elevation = 16.dp,
-                    shape = CircleShape,
-                    clip = false,
-                    ambientColor = color.copy(alpha = 0.75f),
-                    spotColor = color.copy(alpha = 0.75f),
-                )
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.36f),
-                            color.copy(alpha = 0.50f),
-                            color.copy(alpha = 0.24f),
-                        ),
-                    ),
-                    shape = CircleShape,
-                )
-                .border(3.dp, color, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = actionIcon(action),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(58.dp),
-            )
-        }
-        Text(
-            text = stringResource(actionLabelRes(action)),
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
 /** Per-direction photo effects drawn over the card while dragging and while it exits. */
 @Composable
 private fun PhotoEffectOverlay(
@@ -818,15 +699,42 @@ private fun PhotoEffectOverlay(
 
         when (action) {
             GestureAction.ADD_TO_DELETE_LIST -> {
-                // Scrunch shading: deterministic paper facets and crease highlights.
-                val dark = if (isExiting) progress.coerceIn(0f, 1f) else progress * 0.5f
-                drawRect(color = Color(0xFF120F0B).copy(alpha = 0.34f * dark))
-                val creaseAlpha = if (isExiting) progress.coerceIn(0f, 1f) else progress * 0.55f
-                drawPaperFacets(creaseAlpha, progress)
+                // Dragging: a faint warning wash. Exiting: the blurred card tears into paper shreds.
+                if (!isExiting) {
+                    drawRect(color = color.copy(alpha = 0.10f * drag))
+                } else {
+                    val shred = ((progress - 0.22f) / 0.78f).coerceIn(0f, 1f)
+                    if (shred > 0.01f) {
+                        val fade = 1f - ((shred - 0.55f) / 0.45f).coerceIn(0f, 1f)
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        repeat(22) { index ->
+                            val seed = index * 13.7f + 3.1f
+                            val rnd = frac(sin(seed) * 43758.5f)
+                            val rnd2 = frac(sin(seed * 1.7f) * 24634.6f)
+                            val angle = rnd * 2f * PI.toFloat()
+                            val distance = size.minDimension * (0.08f + 0.95f * rnd2) * shred
+                            val pos = Offset(
+                                x = cx + cosF(angle) * distance * 1.15f,
+                                y = cy + cosF(angle) * distance * 1.15f - size.height * 0.10f * shred,
+                            )
+                            val piece = size.minDimension * (0.032f + 0.042f * rnd)
+                            val spin = angle + shred * 3.4f * (if (index % 2 == 0) 1f else -1f)
+                            val paper = if (index % 3 == 0) Color.White else Color(0xFFE4E4E9)
+                            drawShred(
+                                center = pos,
+                                piece = piece,
+                                rotation = spin,
+                                fill = paper.copy(alpha = 0.94f * fade),
+                                shade = Color.Black.copy(alpha = 0.16f * fade),
+                            )
+                        }
+                    }
+                }
             }
 
             GestureAction.KEEP -> {
-                // Big green ink stamp slams onto the photo, then the card slides out.
+                // One single ink stamp slams onto the photo, then the card slides out.
                 val stampPhase = if (isExiting) {
                     (progress / 0.36f).coerceIn(0f, 1f)
                 } else {
@@ -844,7 +752,7 @@ private fun PhotoEffectOverlay(
                 }
                 drawStamp(
                     center = Offset(size.width * 0.5f, size.height * 0.44f),
-                    radius = min(size.width, size.height) * 0.27f,
+                    radius = min(size.width, size.height) * 0.22f,
                     color = color,
                     alpha = fade.coerceIn(0f, 1f),
                     scale = scale,
@@ -873,8 +781,8 @@ private fun PhotoEffectOverlay(
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFFFFD36B).copy(alpha = 0.40f * glowStrength),
-                            color.copy(alpha = 0.26f * glowStrength),
+                            Color.White.copy(alpha = 0.20f * glowStrength),
+                            color.copy(alpha = 0.30f * glowStrength),
                             Color.Transparent,
                         ),
                         center = center,
@@ -902,12 +810,12 @@ private fun PhotoEffectOverlay(
                     )
                     val heartSize = min(size.width, size.height) * (0.045f + 0.03f * (index % 3))
                     if (index % 3 == 0) {
-                        drawSparkle(pos, heartSize * 0.8f, Color(0xFFFFF3C9), alphaScale)
+                        drawSparkle(pos, heartSize * 0.8f, Color.White, alphaScale)
                     } else {
                         drawHeart(
                             center = pos,
                             radius = heartSize * (0.7f + 0.5f * burst),
-                            color = if (index % 2 == 0) Color(0xFFFF6FA5) else Color(0xFFFFC24B),
+                            color = if (index % 2 == 0) color else color.copy(alpha = 0.78f),
                             alpha = 0.92f * alphaScale,
                         )
                     }
@@ -956,83 +864,34 @@ private fun PhotoEffectOverlay(
     }
 }
 
-private fun DrawScope.drawPaperFacets(alpha: Float, progress: Float) {
-    if (alpha <= 0.01f) return
-    val w = size.width
-    val h = size.height
-    val cols = 5
-    val rows = 6
-    for (row in 0 until rows) {
-        for (col in 0 until cols) {
-            val seed = row * 31 + col * 17
-            val jx0 = (frac(sin(seed * 1.7f) * 43758.5f) - 0.5f) * w / cols * 0.8f
-            val jy0 = (frac(sin(seed * 2.9f) * 24634.6f) - 0.5f) * h / rows * 0.8f
-            val x0 = col * w / cols + jx0
-            val y0 = row * h / rows + jy0
-            val x1 = x0 + w / cols
-            val y1 = y0 + h / rows
-            val cx = (x0 + x1) / 2f + (frac(sin(seed * 5.1f) * 9821.2f) - 0.5f) * w * 0.12f
-            val cy = (y0 + y1) / 2f + (frac(sin(seed * 7.3f) * 7123.9f) - 0.5f) * h * 0.12f
-            val pathA = Path().apply {
-                moveTo(x0, y0)
-                lineTo(x1, y0)
-                lineTo(cx, cy)
-                close()
-            }
-            val pathB = Path().apply {
-                moveTo(x1, y0)
-                lineTo(x1, y1)
-                lineTo(cx, cy)
-                close()
-            }
-            val pathC = Path().apply {
-                moveTo(x1, y1)
-                lineTo(x0, y1)
-                lineTo(cx, cy)
-                close()
-            }
-            val pathD = Path().apply {
-                moveTo(x0, y1)
-                lineTo(x0, y0)
-                lineTo(cx, cy)
-                close()
-            }
-            val light = Color.White.copy(alpha = 0.22f * alpha)
-            val dark = Color.Black.copy(alpha = 0.26f * alpha)
-            drawPath(pathA, light)
-            drawPath(pathB, dark)
-            drawPath(pathC, light)
-            drawPath(pathD, dark)
-            drawLine(
-                color = Color.White.copy(alpha = 0.30f * alpha),
-                start = Offset(x0, y0),
-                end = Offset(cx, cy),
-                strokeWidth = 1.5f,
-            )
-            drawLine(
-                color = Color.Black.copy(alpha = 0.35f * alpha),
-                start = Offset(cx + 1.5f, cy + 1.5f),
-                end = Offset(x1, y1),
-                strokeWidth = 1.5f,
-            )
-        }
-    }
-    // Radial ball shading grows as the photo scrunches up.
-    val center = Offset(w / 2f, h / 2f)
-    val radius = max(w, h) * (0.32f + 0.22f * progress)
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.28f * alpha),
-                Color.Transparent,
-                Color.Black.copy(alpha = 0.32f * alpha),
-            ),
-            center = Offset(w * 0.42f, h * 0.38f),
-            radius = radius,
-        ),
-        radius = radius,
-        center = center,
+/** Draws one small irregular paper shard flying away from the torn photo. */
+private fun DrawScope.drawShred(
+    center: Offset,
+    piece: Float,
+    rotation: Float,
+    fill: Color,
+    shade: Color,
+) {
+    if (fill.alpha <= 0.01f) return
+    val c = cosF(rotation)
+    val s = sinF(rotation)
+    fun point(x: Float, y: Float) = Offset(
+        x = center.x + x * c - y * s,
+        y = center.y + x * s + y * c,
     )
+    val p0 = point(-piece, -piece * 0.7f)
+    val p1 = point(piece, -piece * 0.45f)
+    val p2 = point(piece * 0.7f, piece * 0.8f)
+    val p3 = point(-piece * 0.8f, piece * 0.55f)
+    val path = Path().apply {
+        moveTo(p0.x, p0.y)
+        lineTo(p1.x, p1.y)
+        lineTo(p2.x, p2.y)
+        lineTo(p3.x, p3.y)
+        close()
+    }
+    drawPath(path, fill)
+    drawLine(shade, p0, p1, strokeWidth = 1.2f)
 }
 
 private fun DrawScope.drawStamp(
@@ -1130,63 +989,6 @@ private fun DrawScope.drawSparkle(center: Offset, radius: Float, color: Color, a
     drawPath(path, color.copy(alpha = alpha))
 }
 
-/**
- * Morphs the card outline from its rounded rectangle into a jagged paper ball as the delete
- * exit plays. Jitter is deterministic per photo so the crumple looks the same every run.
- */
-private class CrumpleShape(
-    private val progress: Float,
-    private val cornerRadius: Float,
-    private val seed: Int,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val w = size.width
-        val h = size.height
-        if (progress <= 0.001f) {
-            return Outline.Rounded(
-                RoundRect(
-                    rect = Rect(0f, 0f, w, h),
-                    cornerRadius = CornerRadius(
-                        cornerRadius * density.density,
-                        cornerRadius * density.density,
-                    ),
-                ),
-            )
-        }
-        val p = progress.coerceIn(0f, 1f)
-        val points = 40
-        val cx = w / 2f
-        val cy = h / 2f
-        val ballBase = min(w, h) * 0.27f
-        val path = Path()
-        for (i in 0 until points) {
-            val theta = (i.toFloat() / points) * 2f * PI.toFloat()
-            val cosT = cosF(theta)
-            val sinT = sinF(theta)
-            // Rounded-rectangle-like base point via superellipse.
-            val exp = 2f / 7f
-            val bx = cx + (w / 2f) * sign(cosT) * abs(cosT).pow(exp)
-            val by = cy + (h / 2f) * sign(sinT) * abs(sinT).pow(exp)
-            // Jagged paper-ball target.
-            val rnd = frac(sin(i * 12.9898f + seed * 0.017f) * 43758.5453f)
-            val rnd2 = frac(sin(i * 78.233f + seed * 0.031f) * 12543.123f)
-            val radius = ballBase * (0.74f + 0.52f * rnd)
-            val bx2 = cx + cosT * radius
-            val by2 = cy + sinT * radius
-            val jag = 0.75f + 0.35f * rnd2
-            val x = lerp(bx, bx2, p) * jag + cx * (1f - jag)
-            val y = lerp(by, by2, p) * jag + cy * (1f - jag)
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        return Outline.Generic(path)
-    }
-}
-
 private fun directionForAction(bindings: GestureBindings, action: GestureAction): SwipeDirection {
     val preferred = when (action) {
         GestureAction.ADD_TO_DELETE_LIST -> SwipeDirection.LEFT
@@ -1214,19 +1016,11 @@ private fun exitDurationMillis(action: GestureAction): Int = when (action) {
     else -> 420
 }
 
-private fun feedbackAlignment(direction: SwipeDirection?): Alignment = when (direction) {
-    SwipeDirection.LEFT -> Alignment.CenterEnd
-    SwipeDirection.RIGHT -> Alignment.CenterStart
-    SwipeDirection.UP -> Alignment.BottomCenter
-    SwipeDirection.DOWN -> Alignment.TopCenter
-    null -> Alignment.Center
-}
-
 internal fun actionIcon(action: GestureAction): ImageVector = when (action) {
     GestureAction.ADD_TO_DELETE_LIST -> Icons.Filled.Delete
     GestureAction.KEEP -> Icons.Filled.Check
     GestureAction.FAVORITE -> Icons.Filled.Favorite
-    GestureAction.ADD_TO_ALBUM -> Icons.AutoMirrored.Filled.List
+    GestureAction.ADD_TO_ALBUM -> PhotidyIcons.Archive
     GestureAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
     GestureAction.NONE -> Icons.Filled.Close
 }
@@ -1244,10 +1038,10 @@ internal fun actionColor(
     action: GestureAction,
     colors: app.photidy.core.designsystem.theme.PhotidyColors,
 ): Color = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> Color(0xFFFF3B30)
-    GestureAction.KEEP -> Color(0xFF2FBF71)
-    GestureAction.FAVORITE -> Color(0xFFFF4D8D)
-    GestureAction.ADD_TO_ALBUM -> Color(0xFF0A84FF)
+    GestureAction.ADD_TO_DELETE_LIST -> colors.danger
+    GestureAction.KEEP -> colors.success
+    GestureAction.FAVORITE -> colors.accent
+    GestureAction.ADD_TO_ALBUM -> colors.accent
     GestureAction.SKIP -> colors.textSecondary
     GestureAction.NONE -> colors.textTertiary
 }
@@ -1301,3 +1095,7 @@ private fun easeOutBack(t: Float): Float {
     val v = t.coerceIn(0f, 1f) - 1f
     return 1f + c3 * v * v * v + c1 * v * v
 }
+
+@TargetApi(Build.VERSION_CODES.S)
+private fun composeBlur(radius: Float): androidx.compose.ui.graphics.RenderEffect =
+    AndroidRenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP).asComposeRenderEffect()

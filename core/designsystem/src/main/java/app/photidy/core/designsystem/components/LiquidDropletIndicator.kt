@@ -1,13 +1,18 @@
 package app.photidy.core.designsystem.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -32,6 +37,9 @@ fun LiquidDropletIndicator(
     modifier: Modifier = Modifier,
     liquid: Boolean = true,
     animated: Boolean = true,
+    /** Center position of the droplet in item units while a finger drags across the bar. */
+    dragIndex: State<Float?>? = null,
+    dragActive: Boolean = false,
     highlightColor: Color = Color.White.copy(alpha = 0.6f),
     baseColor: Color = Color(0xFFDDE7DE),
     rimColor: Color = Color.White.copy(alpha = 0.55f),
@@ -40,29 +48,42 @@ fun LiquidDropletIndicator(
 ) {
     if (itemCount <= 0) return
     val position = remember(itemCount) { Animatable(selectedIndex.toFloat()) }
-    LaunchedEffect(selectedIndex, itemCount) {
+    var wasDragging by remember { mutableStateOf(false) }
+    LaunchedEffect(selectedIndex, itemCount, dragActive) {
+        if (dragActive) {
+            wasDragging = true
+            return@LaunchedEffect
+        }
         if (!animated) {
+            wasDragging = false
             position.snapTo(selectedIndex.toFloat())
             return@LaunchedEffect
         }
-        position.animateTo(
-            targetValue = selectedIndex.toFloat(),
-            animationSpec = if (liquid) {
-                spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow)
-            } else {
-                tween(durationMillis = 200)
-            },
-        )
+        val spec: AnimationSpec<Float> = if (liquid) {
+            spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            tween(durationMillis = 200)
+        }
+        if (wasDragging) {
+            // Settle from where the finger released instead of snapping back to the old tab.
+            val drag = dragIndex?.value
+            wasDragging = false
+            if (drag != null) {
+                position.snapTo(drag.coerceIn(0f, (itemCount - 1).toFloat()))
+            }
+        }
+        position.animateTo(targetValue = selectedIndex.toFloat(), animationSpec = spec)
     }
 
     Canvas(modifier = modifier) {
         val itemWidth = size.width / itemCount
-        val pos = position.value
-        val delta = selectedIndex - pos
+        val dragPos = if (dragActive) dragIndex?.value?.coerceIn(0f, (itemCount - 1).toFloat()) else null
+        val pos = dragPos ?: position.value
+        val delta = if (dragPos != null) dragPos - position.value else selectedIndex - position.value
         val distance = abs(delta).coerceIn(0f, 1f)
         val direction = sign(delta)
         val height = size.height * 0.90f
-        val centerY = size.height / 2f
+        val centerY = size.height / 2f - if (dragPos != null) size.height * 0.03f else 0f
         val centerX = itemWidth * (pos + 0.50f)
         val baseHalf = itemWidth * (0.5f - horizontalInsetFraction)
         val halfWidth = baseHalf * (1f + 0.16f * distance * if (liquid) 1f else 0f)
