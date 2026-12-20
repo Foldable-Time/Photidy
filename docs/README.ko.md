@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="104" alt="Photidy 로고">
+  <img src="assets/logo.svg" width="104" alt="Photidy 로고">
 </p>
 
 <h1 align="center">Photidy</h1>
@@ -8,7 +8,7 @@
 조용하고 개인 정보 보호를 우선하는 Android용 사진 정리 앱.</p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.de.md">Deutsch</a> ·
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/Foldable-Time/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Foldable-Time/Photidy?label=release&color=6b8f7a"></a>
   <a href="https://github.com/Foldable-Time/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Foldable-Time/Photidy?color=6b8f7a"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Foldable-Time/Photidy?color=6b8f7a"></a>
+  <a href="../LICENSE"><img alt="License: MIT + NO CLAUDE (MITNC-1.0)" src="https://img.shields.io/badge/license-MIT%20%2B%20NO%20CLAUDE%20(MITNC--1.0)-6b8f7a"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-6b8f7a">
   <img alt="Kotlin + Compose" src="https://img.shields.io/badge/Kotlin-Compose-6b8f7a">
   <img alt="On-device" src="https://img.shields.io/badge/privacy-on--device-6b8f7a">
@@ -42,13 +42,25 @@
 Photidy는 사진을 비우라고 재촉하지 않습니다 ☕️ “남길까, 놓아줄까?”를 편안한 스와이프로 바꾸고, 중복·스크린샷·연사 같은 번거로운 판단은 뒤로 숨기며, 삭제와 앨범 이동은 Android 시스템 확인 창에 맡깁니다. 계정 없음, 광고 없음, 구독 없음. 사진은 기기 안에 그대로 남습니다.
 
 <p align="center">
-  <img src="docs/assets/screenshots/organizer.png" width="200" alt="스와이프로 정리">
-  <img src="docs/assets/screenshots/timeline.png" width="200" alt="타임라인">
-  <img src="docs/assets/screenshots/insights.png" width="200" alt="돌아보기">
-  <img src="docs/assets/screenshots/detail.png" width="200" alt="사진 상세">
+  <img src="assets/screenshots/organizer.png" width="190" alt="스마트폰: 스와이프로 정리">
+  <img src="assets/screenshots/foldable-home.png" width="320" alt="폴더블: 홈">
+  <img src="assets/screenshots/tablet-timeline.png" width="390" alt="태블릿: 타임라인">
 </p>
 
-<p align="center"><sub>👆 스와이프로 정리 · 🗓️ 타임라인 · 📊 돌아보기 · 🖼️ 사진 상세</sub></p>
+<p align="center"><sub>📱 스마트폰 · 📖 폴더블 · 💻 태블릿 — 하나의 차분한 레이아웃이 모든 화면에 맞춰집니다</sub></p>
+
+<p align="center">
+  <img src="assets/screenshots/timeline.png" width="180" alt="타임라인">
+  <img src="assets/screenshots/review.png" width="180" alt="삭제 목록">
+  <img src="assets/screenshots/insights.png" width="180" alt="돌아보기">
+  <img src="assets/screenshots/settings.png" width="180" alt="설정과 7가지 스타일">
+</p>
+
+<p align="center"><sub>🗓️ 타임라인 · 🗑️ 삭제 목록 · 📊 돌아보기 · 🎨 7가지 비주얼 스타일</sub></p>
+
+<p align="center">
+  ⭐ <b>Photidy가 마음에 드시나요?</b> 프로젝트에 별을 눌러 주세요. 더 많은 사람이 조용한 사진 정리 도구를 발견하는 데 도움이 되며, <a href="#-기여하기">새로운 기여자도 언제나 환영</a>합니다.
+</p>
 
 ## 📥 다운로드
 
@@ -82,7 +94,7 @@ Photidy는 사진을 비우라고 재촉하지 않습니다 ☕️ “남길까,
 
 ### 🖼️ 둘러보기와 검색
 
-- 🗓️ **타임라인**: 촬영 월별로 묶고, 월 칩으로 원하는 달로 바로 이동합니다. 날짜가 없는 사진은 따로 모입니다.
+- 🗓️ **타임라인**: 월별/일별 그룹화를 전환하고, 오른쪽 스크러버를 끌어 원하는 달이나 날짜로 바로 이동합니다(끌어서 탐색, 놓으면 그 자리에 머무름). 날짜가 없는 사진은 따로 모입니다.
 - 🔍 **검색**: 파일 이름, 앨범 이름, 날짜(`2026-11` 등), 사진 내용으로 검색합니다. 선택적 로컬 AI를 켜면 “고양이”, “바다”, “자동차” 같은 단어로 사진을 찾을 수 있고 9개 언어 동의어를 지원합니다.
 - ❤️ **즐겨찾기**: 좋아하는 사진을 모아 보거나 즐겨찾기만 정리할 수 있습니다.
 - 🔎 **사진 상세**: 전체 화면으로 열어 핀치 확대, 두 번 탭 확대, 드래그 이동을 할 수 있습니다.
@@ -98,7 +110,7 @@ Photidy는 사진을 비우라고 재촉하지 않습니다 ☕️ “남길까,
 
 ### 🎨 외관과 언어
 
-- 🌗 **다섯 가지 시각 스타일**: Swiss Minimal, Liquid Glass(은은한 하이라이트의 부드러운 반투명 소재), Fluid Cloud, Editorial, Neo-Brutalist. 모든 스타일은 깔끔한 배경과 하나의 강조색을 사용하며, 장식적 움직임 없이 즉시 전환됩니다.
+- 🌗 **일곱 가지 시각 스타일**: Swiss Minimal, Liquid Glass(은은한 하이라이트의 부드러운 반투명 소재), Fluid Cloud, Editorial, Neo-Brutalist, 도라에몽, 명탐정 코난. 모든 스타일이 고유한 팔레트를 사용하며, 장식적 움직임 없이 즉시 전환됩니다.
 - 🌙 **다크 모드**: 시스템 설정 따르기, 밝게, 어둡게의 3가지.
 - 🫧 **기본은 차분하게**: 버튼·탭·장식 애니메이션이 없고, 짧은 막대·카드 전환만 시스템 “애니메이션 줄이기”를 따릅니다.
 - 🌍 **9개 언어**: 중국어 간체, 중국어 번체, 영어, 독일어, 일본어, 한국어, 스페인어, 프랑스어, 이탈리아어. 앱 언어는 시스템 언어와 별도로 설정할 수 있습니다.
@@ -143,7 +155,7 @@ APK가 앱 스토어가 아니라 GitHub Releases에서 직접 오기 때문에 
 
 ## 🧑‍💻 개발자용
 
-빌드 방법, 모듈 경계, 디자인 토큰, 릴리스 파이프라인은 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**(중국어)에 정리되어 있습니다:
+빌드 방법, 모듈 경계, 디자인 토큰, 릴리스 파이프라인은 **[DEVELOPMENT.md](DEVELOPMENT.md)**(중국어)에 정리되어 있습니다:
 
 - 🛠️ 요구 사항, 빌드 및 테스트 명령
 - 🧱 모듈 구조와 의존 방향
@@ -152,7 +164,11 @@ APK가 앱 스토어가 아니라 GitHub Releases에서 직접 오기 때문에 
 
 ## 🤝 기여하기
 
-Issue와 Pull Request를 환영합니다 🎉 먼저 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)와 [.trae/rules/project_rules.md](.trae/rules/project_rules.md)를 읽어 주세요. 모듈 경계, 개인 정보 보호 규칙, 테스트는 필수입니다.
+**새로운 기여자를 환영합니다!** 코드, 새로운 언어, 비주얼 스타일, 문서, 또는 신중한 버그 제보 등 어떤 도움이라도 Photidy를 더 좋게 만듭니다 🎉
+
+Photidy가 유용하다면 GitHub에서 [⭐ 스타](https://github.com/Foldable-Time/Photidy/stargazers)를 눌러 주세요. 스타는 더 많은 사람이 프로젝트를 발견하도록 돕고 계속 발전시키는 힘이 됩니다.
+
+먼저 [DEVELOPMENT.md](DEVELOPMENT.md)와 [../.trae/rules/project_rules.md](../.trae/rules/project_rules.md)를 읽어 주세요. 모듈 경계, 개인 정보 보호 규칙, 테스트는 필수입니다.
 
 - 🌿 기능과 수정은 `dev`에 올리고 `main`에 직접 푸시하지 않습니다
 - 🧪 세션 엔진, 필터, 통계, 중복, 타임라인 변경에는 단위 테스트가 필요합니다
@@ -160,6 +176,8 @@ Issue와 Pull Request를 환영합니다 🎉 먼저 [docs/DEVELOPMENT.md](docs/
 
 ## 📄 라이선스 및 조직
 
-[MIT](LICENSE) © 2026 Foldable Time
+Photidy는 **[MIT + NO CLAUDE License (MITNC-1.0)](../LICENSE)** © 2026 Foldable Time으로 배포됩니다.
+
+**Anthropic, PBC**와 그 계열사(Claude, Claude Code 및 관련 크롤러·학습·평가 파이프라인 포함)를 제외한 모든 사람에게 MIT 수준의 권한을 부여합니다. 전체 내용은 [LICENSE](../LICENSE)를 참고하세요.
 
 Photidy는 [Foldable Time](https://github.com/Foldable-Time)이 유지하는 오픈 소스 조직입니다. 좋은 도구는 조용하고 무료이며 개인 정보를 존중해야 한다고 믿습니다. 추적 없음, 구독 없음, 사진이 기기를 떠나지 않습니다. 조직 페이지에서 다른 프로젝트를 둘러보거나 Issue와 Pull Request로 Photidy를 개선해 주세요.

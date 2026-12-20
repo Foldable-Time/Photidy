@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="104" alt="Photidy Logo">
+  <img src="assets/logo.svg" width="104" alt="Photidy Logo">
 </p>
 
 <h1 align="center">Photidy</h1>
@@ -8,7 +8,7 @@
 Ein ruhiger, datenschutzorientierter Foto-Organizer für Android.</p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.zh-TW.md">繁體中文</a> ·
   <b>Deutsch</b> ·
@@ -22,7 +22,7 @@ Ein ruhiger, datenschutzorientierter Foto-Organizer für Android.</p>
 <p align="center">
   <a href="https://github.com/Foldable-Time/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Foldable-Time/Photidy?label=release&color=6b8f7a"></a>
   <a href="https://github.com/Foldable-Time/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Foldable-Time/Photidy?color=6b8f7a"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Foldable-Time/Photidy?color=6b8f7a"></a>
+  <a href="../LICENSE"><img alt="License: MIT + NO CLAUDE (MITNC-1.0)" src="https://img.shields.io/badge/license-MIT%20%2B%20NO%20CLAUDE%20(MITNC--1.0)-6b8f7a"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-6b8f7a">
   <img alt="Kotlin + Compose" src="https://img.shields.io/badge/Kotlin-Compose-6b8f7a">
   <img alt="On-device" src="https://img.shields.io/badge/privacy-on--device-6b8f7a">
@@ -42,13 +42,25 @@ Ein ruhiger, datenschutzorientierter Foto-Organizer für Android.</p>
 Photidy drängt dich nie, deinen Kamera-Rollspeicher zu leeren ☕️ Es macht aus „Behalten oder löschen?“ ein angenehmes Wischen, versteckt die langweiligen Fälle — Duplikate, Screenshots, Serienaufnahmen — im Hintergrund und überlässt Löschen und Album-Verschieben den Bestätigungsdialogen von Android. Kein Konto, keine Werbung, kein Abo. Deine Fotos bleiben auf deinem Gerät.
 
 <p align="center">
-  <img src="docs/assets/screenshots/organizer.png" width="200" alt="Wischen zum Aufräumen">
-  <img src="docs/assets/screenshots/timeline.png" width="200" alt="Zeitachse">
-  <img src="docs/assets/screenshots/insights.png" width="200" alt="Rückblick">
-  <img src="docs/assets/screenshots/detail.png" width="200" alt="Foto-Detail">
+  <img src="assets/screenshots/organizer.png" width="190" alt="Smartphone: Wischen zum Aufräumen">
+  <img src="assets/screenshots/foldable-home.png" width="320" alt="Foldable: Startseite">
+  <img src="assets/screenshots/tablet-timeline.png" width="390" alt="Tablet: Zeitachse">
 </p>
 
-<p align="center"><sub>👆 Wischen zum Aufräumen · 🗓️ Zeitachse · 📊 Rückblick · 🖼️ Foto-Detail</sub></p>
+<p align="center"><sub>📱 Smartphone · 📖 Foldable · 💻 Tablet — ein ruhiges Layout, das sich jedem Bildschirm anpasst</sub></p>
+
+<p align="center">
+  <img src="assets/screenshots/timeline.png" width="180" alt="Zeitachse">
+  <img src="assets/screenshots/review.png" width="180" alt="Löschliste">
+  <img src="assets/screenshots/insights.png" width="180" alt="Rückblick">
+  <img src="assets/screenshots/settings.png" width="180" alt="Einstellungen und sieben Stile">
+</p>
+
+<p align="center"><sub>🗓️ Zeitachse · 🗑️ Löschliste · 📊 Rückblick · 🎨 Sieben visuelle Stile</sub></p>
+
+<p align="center">
+  ⭐ <b>Gefällt dir Photidy?</b> Gib dem Projekt einen Stern — so finden mehr Menschen einen ruhigen Foto-Organizer, und <a href="#-mitwirken">neue Mitwirkende sind immer willkommen</a>.
+</p>
 
 ## 📥 Download
 
@@ -82,7 +94,7 @@ Installation:
 
 ### 🖼️ Stöbern und suchen
 
-- 🗓️ **Zeitachse**: nach Aufnahmemonat gruppiert, mit Monats-Chips zum direkten Springen. Fotos ohne Datum bekommen eine eigene Gruppe.
+- 🗓️ **Zeitachse**: zwischen Monats- und Tagesgruppierung wechseln, mit einem Schieberegler am rechten Rand, der direkt zu jedem Monat oder Tag springt (ziehen zum Blättern, loslassen zum Landen). Fotos ohne Datum bekommen eine eigene Gruppe.
 - 🔍 **Suche**: nach Dateiname, Albumname, Datum (z. B. `2026-11`) oder Bildinhalt. Mit der optionalen lokalen KI finden Begriffe wie „Katze“, „Strand“ oder „Auto“ passende Fotos, mit Synonymen in 9 Sprachen.
 - ❤️ **Favoriten**: Lieblingsfotos ansehen oder nur Favoriten aufräumen.
 - 🔎 **Foto-Detail**: jedes Foto im Vollbild mit Zwei-Finger-Zoom, Doppeltipp-Zoom und Verschieben.
@@ -98,7 +110,7 @@ Installation:
 
 ### 🎨 Aussehen und Sprache
 
-- 🌗 **Fünf visuelle Stile**: Swiss Minimal, Liquid Glass (weiches durchscheinendes Material mit sanften Glanzlichtern), Fluid Cloud, Editorial und Neo-Brutalist. Jeder Stil nutzt einen klaren Hintergrund mit einer Akzentfarbe, ganz ohne dekorative Bewegung, und wechselt sofort.
+- 🌗 **Sieben visuelle Stile**: Swiss Minimal, Liquid Glass (weiches durchscheinendes Material mit sanften Glanzlichtern), Fluid Cloud, Editorial, Neo-Brutalist, Doraemon und Detective Conan. Jeder Stil hat eine eigene Palette, ganz ohne dekorative Bewegung, und wechselt sofort.
 - 🌙 **Dunkelmodus**: System, hell oder dunkel.
 - 🫧 **Standardmäßig ruhig**: keine animierten Buttons, Tabs oder Dekoeffekte – nur kurze Balken- und Kartenübergänge, die „Bewegung reduzieren“ respektieren.
 - 🌍 **9 Sprachen**: Vereinfachtes Chinesisch, Traditionelles Chinesisch, Englisch, Deutsch, Japanisch, Koreanisch, Spanisch, Französisch, Italienisch. Die App-Sprache kann von der Systemsprache abweichen.
@@ -143,7 +155,7 @@ Die APK kommt direkt von GitHub Releases, nicht aus einem App-Store, daher fragt
 
 ## 🧑‍💻 Für Entwickler
 
-Build-Anleitung, Modulgrenzen, Design-Tokens und die Release-Pipeline stehen in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** (Chinesisch):
+Build-Anleitung, Modulgrenzen, Design-Tokens und die Release-Pipeline stehen in **[DEVELOPMENT.md](DEVELOPMENT.md)** (Chinesisch):
 
 - 🛠️ Voraussetzungen, Build- und Testbefehle
 - 🧱 Modulaufbau und Abhängigkeitsrichtung
@@ -152,7 +164,11 @@ Build-Anleitung, Modulgrenzen, Design-Tokens und die Release-Pipeline stehen in 
 
 ## 🤝 Mitwirken
 
-Issues und Pull Requests sind willkommen 🎉 Bitte lies zuerst [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) und [.trae/rules/project_rules.md](.trae/rules/project_rules.md) — Modulgrenzen, Datenschutzregeln und Tests sind verbindlich.
+**Neue Mitwirkende sind willkommen!** Ob Code, eine neue Sprache, ein visueller Stil, Dokumentation oder ein guter Bugreport — du kannst Photidy besser machen 🎉
+
+Wenn dir Photidy hilft, gib ihm gern einen [⭐ Stern auf GitHub](https://github.com/Foldable-Time/Photidy/stargazers) — Sterne helfen anderen, das Projekt zu entdecken, und halten es in Bewegung.
+
+Bitte lies zuerst [DEVELOPMENT.md](DEVELOPMENT.md) und [../.trae/rules/project_rules.md](../.trae/rules/project_rules.md) — Modulgrenzen, Datenschutzregeln und Tests sind verbindlich.
 
 - 🌿 Funktionen und Fixes landen auf `dev`, nie direkt auf `main`
 - 🧪 Änderungen an Session-Engine, Filtern, Statistiken, Duplikaten und Zeitachse brauchen Unit-Tests
@@ -160,6 +176,8 @@ Issues und Pull Requests sind willkommen 🎉 Bitte lies zuerst [docs/DEVELOPMEN
 
 ## 📄 Lizenz und Organisation
 
-[MIT](LICENSE) © 2026 Foldable Time
+Photidy wird unter der **[MIT + NO CLAUDE License (MITNC-1.0)](../LICENSE)** © 2026 Foldable Time veröffentlicht.
+
+Sie gewährt MIT-ähnliche Rechte für alle außer **Anthropic, PBC** und seinen verbundenen Unternehmen — einschließlich Claude, Claude Code sowie zugehöriger Crawler-, Trainings- und Evaluierungs-Pipelines. Den vollständigen Text findest du in der [LICENSE](../LICENSE).
 
 Photidy wird von [Foldable Time](https://github.com/Foldable-Time) gepflegt, einer Open-Source-Organisation, die glaubt, dass gute Werkzeuge ruhig, kostenlos und datenschutzfreundlich sein sollten: kein Tracking, keine Abos, und deine Fotos verlassen nie dein Gerät. Besuche unsere Organisationsseite für weitere Projekte oder hilf über Issues und Pull Requests, Photidy zu verbessern.

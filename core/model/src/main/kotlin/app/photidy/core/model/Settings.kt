@@ -25,6 +25,12 @@ enum class VisualStyle {
 
     /** Neo-brutalist: thick ink borders, hard offset shadows, loud colour. */
     NEO_BRUTALIST,
+
+    /** Doraemon-inspired: sky blue, pocket white and a bell-bright accent. */
+    DORAEMON,
+
+    /** Detective Conan-inspired: deep navy, bow-tie red and sharp files. */
+    CONAN,
 }
 
 @Serializable
@@ -75,4 +81,6 @@ data class AppSettings(
     val aiModelTier: AiModelTier = AiModelTier.BALANCED,
     /** Last filters used to start a session, newest first. */
     val recentFilters: List<PhotoFilter> = emptyList(),
+    /** How the Photos timeline groups photos: by month or by day. */
+    val timelineGrouping: TimelineGrouping = TimelineGrouping.MONTH,
 )

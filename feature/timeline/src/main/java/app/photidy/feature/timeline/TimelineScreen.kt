@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,9 +46,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyBadge
-import app.photidy.core.designsystem.components.PhotidyChip
 import app.photidy.core.designsystem.components.PhotidyEmptyState
 import app.photidy.core.designsystem.components.PhotidyScreen
+import app.photidy.core.designsystem.components.PhotidySegment
+import app.photidy.core.designsystem.components.PhotidySegmentedControl
 import app.photidy.core.designsystem.components.PhotidyTopBar
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
@@ -55,6 +57,7 @@ import app.photidy.core.localization.PhotidyFormatters
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.PhotoItem
 import app.photidy.core.model.PhotoScene
+import app.photidy.core.model.TimelineGrouping
 import app.photidy.core.model.TimelineSection
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -72,6 +75,7 @@ fun TimelineRoute(
         state = state,
         onBack = onBack,
         onOpenPhoto = onOpenPhoto,
+        onGroupingSelected = viewModel::setGrouping,
         modifier = modifier,
     )
 }
@@ -81,13 +85,14 @@ fun TimelineScreen(
     state: TimelineUiState,
     onBack: (() -> Unit)?,
     onOpenPhoto: (String) -> Unit,
+    onGroupingSelected: (TimelineGrouping) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale: Locale = LocalConfiguration.current.locales[0]
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
 
-    // Item offsets let the month chips jump straight to a section inside the grid.
+    // Item offsets let the scrubber jump straight to a section inside the grid.
     val sectionOffsets = remember(state.sections) {
         var index = 0
         state.sections.map { section ->
@@ -103,16 +108,25 @@ fun TimelineScreen(
                 .coerceAtLeast(0)
         }
     }
-    val monthLabels = state.sections.map { section ->
-        if (section.isDated) {
-            stringResource(
+    val sectionLabels = state.sections.map { section ->
+        when {
+            !section.isDated -> stringResource(LocR.string.timeline_unknown_date)
+            section.isDay -> PhotidyFormatters.formatDate(
+                section.year,
+                section.month,
+                section.day,
+                locale,
+            )
+            else -> stringResource(
                 LocR.string.timeline_month_header,
                 PhotidyFormatters.formatMonthShort(section.year, section.month, locale),
                 section.year,
             )
-        } else {
-            stringResource(LocR.string.timeline_unknown_date)
         }
+    }
+
+    LaunchedEffect(state.grouping) {
+        gridState.scrollToItem(0)
     }
 
     PhotidyScreen(modifier = modifier) {
@@ -131,15 +145,49 @@ fun TimelineScreen(
                             state.totalPhotos,
                             state.totalPhotos,
                         ),
-                        pluralStringResource(
-                            LocR.plurals.timeline_months,
-                            state.sections.size,
-                            state.sections.size,
-                        ),
+                        if (state.grouping == TimelineGrouping.DAY) {
+                            pluralStringResource(
+                                LocR.plurals.timeline_days,
+                                state.sections.size,
+                                state.sections.size,
+                            )
+                        } else {
+                            pluralStringResource(
+                                LocR.plurals.timeline_months,
+                                state.sections.size,
+                                state.sections.size,
+                            )
+                        },
                     )
                 },
                 onBack = onBack,
             )
+
+            if (state.sections.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = PhotidySpacing.lg),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    Box(modifier = Modifier.width(172.dp)) {
+                        PhotidySegmentedControl(
+                            options = listOf(
+                                PhotidySegment(
+                                    TimelineGrouping.MONTH,
+                                    stringResource(LocR.string.timeline_group_month),
+                                ),
+                                PhotidySegment(
+                                    TimelineGrouping.DAY,
+                                    stringResource(LocR.string.timeline_group_day),
+                                ),
+                            ),
+                            selected = state.grouping,
+                            onSelect = onGroupingSelected,
+                        )
+                    }
+                }
+            }
 
             if (state.sections.isEmpty() && !state.isLoading) {
                 Box(
@@ -155,58 +203,55 @@ fun TimelineScreen(
                     )
                 }
             } else {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = PhotidySpacing.lg),
-                    horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-                ) {
-                    state.sections.forEachIndexed { index, _ ->
-                        item(key = "chip-$index") {
-                            PhotidyChip(
-                                label = monthLabels[index],
-                                selected = index == activeSection,
-                                onClick = {
-                                    scope.launch {
-                                        gridState.animateScrollToItem(sectionOffsets[index])
-                                    }
-                                },
-                            )
-                        }
-                    }
-                }
-
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(104.dp),
-                    state = gridState,
+                Box(
                     modifier = Modifier
                         .widthIn(max = 1100.dp)
                         .weight(1f)
-                        .fillMaxWidth()
-                        .padding(top = PhotidySpacing.sm),
-                    contentPadding = PaddingValues(
-                        horizontal = PhotidySpacing.lg,
-                        vertical = PhotidySpacing.sm,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
+                        .fillMaxWidth(),
                 ) {
-                    state.sections.forEachIndexed { index, section ->
-                        item(
-                            key = "header-${section.year}-${section.month}",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            TimelineHeader(
-                                label = monthLabels[index],
-                                count = section.photos.size,
-                            )
-                        }
-                        items(section.photos, key = { it.id }) { photo ->
-                            TimelineTile(
-                                photo = photo,
-                                onClick = { onOpenPhoto(photo.id) },
-                            )
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(104.dp),
+                        state = gridState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = PhotidySpacing.sm),
+                        contentPadding = PaddingValues(
+                            horizontal = PhotidySpacing.lg,
+                            vertical = PhotidySpacing.sm,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
+                    ) {
+                        state.sections.forEachIndexed { index, section ->
+                            item(
+                                key = "header-${section.year}-${section.month}-${section.day}",
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                TimelineHeader(
+                                    label = sectionLabels[index],
+                                    count = section.photos.size,
+                                )
+                            }
+                            items(section.photos, key = { it.id }) { photo ->
+                                TimelineTile(
+                                    photo = photo,
+                                    onClick = { onOpenPhoto(photo.id) },
+                                )
+                            }
                         }
                     }
+
+                    TimelineScrubber(
+                        sectionCount = state.sections.size,
+                        activeSection = activeSection,
+                        labels = sectionLabels,
+                        hapticsEnabled = state.hapticsEnabled,
+                        onSectionSelected = { index ->
+                            scope.launch {
+                                gridState.scrollToItem(sectionOffsets[index])
+                            }
+                        },
+                    )
                 }
             }
         }
@@ -306,6 +351,7 @@ private fun TimelineScreenPreview() {
             ),
             onBack = {},
             onOpenPhoto = {},
+            onGroupingSelected = {},
         )
     }
 }

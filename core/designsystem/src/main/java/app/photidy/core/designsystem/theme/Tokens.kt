@@ -61,6 +61,10 @@ data class PhotidyColors(
     val danger: Color,
     val dangerSoft: Color,
     val success: Color,
+    /** Favourite action colour, kept distinct from danger red. */
+    val favorite: Color,
+    /** Album action colour, kept distinct from the other three swipe actions. */
+    val album: Color,
     val scrim: Color,
     val shadow: Color,
 ) {

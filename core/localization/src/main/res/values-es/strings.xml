@@ -213,6 +213,7 @@
     <string name="review_clear_title">¿Vaciar la lista de eliminación?</string>
     <string name="review_safety_note">No se elimina nada hasta que Android te pida confirmación.</string>
     <string name="review_delete_confirm_title">¿Mover a la papelera?</string>
+    <string name="review_delete_all_confirm_title">¿Mover las %1$d fotos a la papelera?</string>
     <string name="review_delete_confirm_message">Solo se pueden eliminar las fotos guardadas en este dispositivo. Android te pide confirmación y los elementos van a la papelera del sistema cuando está disponible.</string>
     <string name="review_delete_action">Mover a la papelera</string>
     <string name="review_delete_unsupported">La eliminación con confirmación del sistema requiere Android 11 o posterior.</string>
@@ -243,6 +244,9 @@
     <string name="timeline_month_header">%1$s %2$d</string>
     <string name="timeline_unknown_date">Fecha desconocida</string>
     <string name="timeline_subtitle">%1$s · %2$s</string>
+    <string name="timeline_scrubber_desc">Deslizador de la cronología</string>
+    <string name="timeline_group_month">Mes</string>
+    <string name="timeline_group_day">Día</string>
 
     <!-- Duplicates -->
     <string name="duplicates_title">Duplicados</string>
@@ -304,6 +308,10 @@
     <string name="settings_style_cloud_desc">Acento verde azulado sereno sobre un fondo sólido.</string>
     <string name="settings_style_editorial_desc">Papel cálido, titulares con serifa y calma de revista.</string>
     <string name="settings_style_brutalist_desc">Bordes de tinta gruesos, sombras duras y acento amarillo intenso.</string>
+    <string name="settings_style_doraemon">Doraemon</string>
+    <string name="settings_style_conan">Detective Conan</string>
+    <string name="settings_style_doraemon_desc">Azul cielo, blanco de bolsillo y un acento amarillo campana.</string>
+    <string name="settings_style_conan_desc">Azul marino profundo, rojo de pajarita y un expediente detectivesco nítido.</string>
     <string name="settings_intensity">Intensidad del efecto</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Estilo de animación</string>
@@ -452,6 +460,10 @@
     <plurals name="timeline_months">
         <item quantity="one">%1$d mes</item>
         <item quantity="other">%1$d meses</item>
+    </plurals>
+    <plurals name="timeline_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
     </plurals>
     <plurals name="duplicate_groups">
         <item quantity="one">%1$d grupo</item>

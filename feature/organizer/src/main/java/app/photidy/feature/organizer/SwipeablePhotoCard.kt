@@ -4,9 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -22,10 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
@@ -42,14 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
@@ -60,7 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.photidy.core.designsystem.artwork.PhotoImage
-import app.photidy.core.designsystem.artwork.PhotidyIcons
+import app.photidy.core.designsystem.components.PhotidySwipeActionOverlay
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
@@ -74,7 +64,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.min
 
 @Composable
@@ -220,6 +209,7 @@ private fun SwipeablePhotoCard(
                         if (!ignoreGesture) {
                             animationJob?.cancel()
                             animationJob = null
+                            tracker = VelocityTracker()
                             dragOffset.value = Offset.Zero
                             dragging = true
                             dragDirection = null
@@ -368,83 +358,13 @@ private fun SwipeablePhotoCard(
                     .background(colors.surface),
             )
             if (effectAction != GestureAction.NONE) {
-                ActionOverlay(
+                PhotidySwipeActionOverlay(
                     action = effectAction,
                     dragProgress = currentProgress,
                     exitProgress = { exitProgress.value },
                     modifier = Modifier.matchParentSize(),
                 )
             }
-        }
-    }
-}
-
-/** Coloured border and centred action icon drawn over the photo while dragging or exiting. */
-@Composable
-private fun ActionOverlay(
-    action: GestureAction,
-    dragProgress: () -> Float,
-    exitProgress: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val colors = PhotidyTheme.colors
-    val color = actionColor(action, colors)
-    val density = LocalDensity.current
-    val cornerPx = with(density) { PhotidySizes.photoCorner.toPx() }
-    val strokePx = with(density) { 4.dp.toPx() }
-    Canvas(modifier = modifier.graphicsLayer()) {
-        val exit = exitProgress()
-        val drag = dragProgress()
-        val level = (if (exit > 0.001f) max(drag, exit) else drag).coerceIn(0f, 1f)
-        if (level <= 0.02f) return@Canvas
-        val eased = 1f - (1f - level) * (1f - level)
-        val inset = strokePx / 2f
-        val rectSize = Size(size.width - strokePx, size.height - strokePx)
-        val radius = CornerRadius((cornerPx - inset).coerceAtLeast(0f))
-        // Light colour wash keeps the badge legible, then a bold border frames the photo.
-        drawRoundRect(
-            color = color.copy(alpha = 0.10f * eased),
-            topLeft = Offset(inset, inset),
-            size = rectSize,
-            cornerRadius = radius,
-        )
-        drawRoundRect(
-            color = color.copy(alpha = 0.95f * eased),
-            topLeft = Offset(inset, inset),
-            size = rectSize,
-            cornerRadius = radius,
-            style = Stroke(width = strokePx),
-        )
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                val exit = exitProgress()
-                val drag = dragProgress()
-                val level = (if (exit > 0.001f) max(drag, exit) else drag).coerceIn(0f, 1f)
-                val eased = 1f - (1f - level) * (1f - level)
-                alpha = eased
-                val badgeScale = 0.72f + 0.28f * easeOutBack(level)
-                scaleX = badgeScale
-                scaleY = badgeScale
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(84.dp)
-                .clip(CircleShape)
-                .background(color)
-                .border(3.dp, Color.White.copy(alpha = 0.88f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = actionIcon(action),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(42.dp),
-            )
         }
     }
 }
@@ -550,27 +470,6 @@ private fun PhotoCardFace(
     }
 }
 
-internal fun actionIcon(action: GestureAction): ImageVector = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> Icons.Filled.Delete
-    GestureAction.KEEP -> Icons.Filled.Check
-    GestureAction.FAVORITE -> Icons.Filled.Favorite
-    GestureAction.ADD_TO_ALBUM -> PhotidyIcons.Archive
-    GestureAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
-    GestureAction.NONE -> Icons.Filled.Close
-}
-
-internal fun actionColor(
-    action: GestureAction,
-    colors: app.photidy.core.designsystem.theme.PhotidyColors,
-): Color = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> colors.danger
-    GestureAction.KEEP -> colors.success
-    GestureAction.FAVORITE -> colors.accent
-    GestureAction.ADD_TO_ALBUM -> colors.accent
-    GestureAction.SKIP -> colors.textSecondary
-    GestureAction.NONE -> colors.textTertiary
-}
-
 private fun directionOf(offset: Offset): SwipeDirection? {
     if (offset.getDistance() < 14f) return null
     return if (abs(offset.x) >= abs(offset.y)) {
@@ -600,10 +499,3 @@ private fun thresholdFor(direction: SwipeDirection, width: Float, height: Float)
     } else {
         height * 0.22f
     }
-
-private fun easeOutBack(t: Float): Float {
-    val c1 = 1.70158f
-    val c3 = c1 + 1f
-    val v = t.coerceIn(0f, 1f) - 1f
-    return 1f + c3 * v * v * v + c1 * v * v
-}

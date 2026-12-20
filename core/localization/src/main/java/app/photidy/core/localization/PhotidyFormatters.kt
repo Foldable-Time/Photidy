@@ -27,6 +27,14 @@ object PhotidyFormatters {
         }
     }
 
+    /** Localized full date for a known year / month / day, used by day-grouped timelines. */
+    fun formatDate(year: Int, month: Int, day: Int, locale: Locale): String {
+        val date = java.time.LocalDate.of(year, month, day)
+        return DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(locale)
+            .format(date)
+    }
+
     fun formatNumber(value: Int, locale: Locale): String =
         String.format(locale, "%,d", value)
 

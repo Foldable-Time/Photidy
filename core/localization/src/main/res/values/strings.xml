@@ -213,6 +213,7 @@
     <string name="review_clear_title">Clear the deletion list?</string>
     <string name="review_safety_note">Nothing is deleted until Android asks you to confirm.</string>
     <string name="review_delete_confirm_title">Move to trash?</string>
+    <string name="review_delete_all_confirm_title">Move all %1$d photos to trash?</string>
     <string name="review_delete_confirm_message">Only photos stored on this device can be deleted. Android asks you to confirm, and items go to the system trash when it is available.</string>
     <string name="review_delete_action">Move to trash</string>
     <string name="review_delete_unsupported">System-confirmed deletion needs Android 11 or later.</string>
@@ -243,6 +244,9 @@
     <string name="timeline_month_header">%1$s %2$d</string>
     <string name="timeline_unknown_date">Unknown date</string>
     <string name="timeline_subtitle">%1$s · %2$s</string>
+    <string name="timeline_scrubber_desc">Timeline scrubber</string>
+    <string name="timeline_group_month">Month</string>
+    <string name="timeline_group_day">Day</string>
 
     <!-- Duplicates -->
     <string name="duplicates_title">Duplicates</string>
@@ -304,6 +308,10 @@
     <string name="settings_style_cloud_desc">Calm teal accent on a clean solid surface.</string>
     <string name="settings_style_editorial_desc">Warm paper tones, serif headlines, magazine calm.</string>
     <string name="settings_style_brutalist_desc">Thick ink borders, hard shadows, bold yellow accent.</string>
+    <string name="settings_style_doraemon">Doraemon</string>
+    <string name="settings_style_conan">Detective Conan</string>
+    <string name="settings_style_doraemon_desc">Sky blue, pocket white and a bell-bright accent.</string>
+    <string name="settings_style_conan_desc">Deep navy, bow-tie red and a crisp detective file.</string>
     <string name="settings_intensity">Effect intensity</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Animation style</string>
@@ -452,6 +460,10 @@
     <plurals name="timeline_months">
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="timeline_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="duplicate_groups">
         <item quantity="one">%1$d group</item>

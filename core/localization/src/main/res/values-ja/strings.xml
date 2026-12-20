@@ -213,6 +213,7 @@
     <string name="review_clear_title">削除リストをクリアしますか？</string>
     <string name="review_safety_note">Android の確認が終わるまで、何も削除されません。</string>
     <string name="review_delete_confirm_title">ゴミ箱へ移動しますか？</string>
+    <string name="review_delete_all_confirm_title">全 %1$d 枚の写真をゴミ箱に移動しますか？</string>
     <string name="review_delete_confirm_message">削除できるのは、この端末に保存された写真だけです。Android が確認を求めるので、その画面で承認してください。削除した写真は、利用可能な場合はシステムのゴミ箱に移動します。</string>
     <string name="review_delete_action">ゴミ箱へ移動</string>
     <string name="review_delete_unsupported">システムの確認を伴う削除には Android 11 以降が必要です。</string>
@@ -243,6 +244,9 @@
     <string name="timeline_month_header">%2$d年%1$s</string>
     <string name="timeline_unknown_date">日付不明</string>
     <string name="timeline_subtitle">%1$s · %2$s</string>
+    <string name="timeline_scrubber_desc">タイムラインのスクロールバー</string>
+    <string name="timeline_group_month">月別</string>
+    <string name="timeline_group_day">日別</string>
 
     <!-- Duplicates -->
     <string name="duplicates_title">重複写真</string>
@@ -304,6 +308,10 @@
     <string name="settings_style_cloud_desc">澄んだ単色背景と落ち着いた青緑のアクセント。</string>
     <string name="settings_style_editorial_desc">温かな紙、セリフ見出し、雑誌のような静けさ。</string>
     <string name="settings_style_brutalist_desc">太いインクの縁取り、硬い影、鮮やかな黄色。</string>
+    <string name="settings_style_doraemon">ドラえもん</string>
+    <string name="settings_style_conan">名探偵コナン</string>
+    <string name="settings_style_doraemon_desc">空色の青、ポケットの白、鈴の黄色がアクセント。</string>
+    <string name="settings_style_conan_desc">深い紺色、蝶ネクタイの赤、鋭い探偵ファイル。</string>
     <string name="settings_intensity">エフェクトの強さ</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">アニメーションスタイル</string>
@@ -452,6 +460,10 @@
     <plurals name="timeline_months">
         <item quantity="one">%1$d か月</item>
         <item quantity="other">%1$d か月</item>
+    </plurals>
+    <plurals name="timeline_days">
+        <item quantity="one">%1$d 日</item>
+        <item quantity="other">%1$d 日</item>
     </plurals>
     <plurals name="duplicate_groups">
         <item quantity="one">%1$d 組</item>

@@ -213,6 +213,7 @@
     <string name="review_clear_title">Löschliste leeren?</string>
     <string name="review_safety_note">Nichts wird gelöscht, bevor Android dich um Bestätigung bittet.</string>
     <string name="review_delete_confirm_title">In den Papierkorb verschieben?</string>
+    <string name="review_delete_all_confirm_title">Alle %1$d Fotos in den Papierkorb verschieben?</string>
     <string name="review_delete_confirm_message">Nur Fotos, die auf diesem Gerät gespeichert sind, können gelöscht werden. Android bittet dich um Bestätigung; Elemente landen im System-Papierkorb, wenn er verfügbar ist.</string>
     <string name="review_delete_action">In den Papierkorb</string>
     <string name="review_delete_unsupported">Vom System bestätigtes Löschen erfordert Android 11 oder neuer.</string>
@@ -243,6 +244,9 @@
     <string name="timeline_month_header">%1$s %2$d</string>
     <string name="timeline_unknown_date">Unbekanntes Datum</string>
     <string name="timeline_subtitle">%1$s · %2$s</string>
+    <string name="timeline_scrubber_desc">Zeitleisten-Schieberegler</string>
+    <string name="timeline_group_month">Monat</string>
+    <string name="timeline_group_day">Tag</string>
 
     <!-- Duplicates -->
     <string name="duplicates_title">Duplikate</string>
@@ -304,6 +308,10 @@
     <string name="settings_style_cloud_desc">Ruhiger Petrol-Akzent auf klarer Volltonfläche.</string>
     <string name="settings_style_editorial_desc">Warmes Papier, Serifentitel, ruhiges Magazinlayout.</string>
     <string name="settings_style_brutalist_desc">Dicke Tuschekanten, harte Schatten, kräftiger gelber Akzent.</string>
+    <string name="settings_style_doraemon">Doraemon</string>
+    <string name="settings_style_conan">Detective Conan</string>
+    <string name="settings_style_doraemon_desc">Himmelblau, Taschenweiß und ein glockengelber Akzent.</string>
+    <string name="settings_style_conan_desc">Tiefes Marineblau, Fliegen-Rot und eine klare Detektivakte.</string>
     <string name="settings_intensity">Effektstärke</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Animationsstil</string>
@@ -452,6 +460,10 @@
     <plurals name="timeline_months">
         <item quantity="one">%1$d Monat</item>
         <item quantity="other">%1$d Monate</item>
+    </plurals>
+    <plurals name="timeline_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
     </plurals>
     <plurals name="duplicate_groups">
         <item quantity="one">%1$d Gruppe</item>

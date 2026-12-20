@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +62,7 @@ import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.theme.PhotidySpacing
+import app.photidy.core.designsystem.theme.PhotidyStyleAvatar
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
@@ -283,17 +285,27 @@ fun HomeScreen(
 
 @Composable
 private fun GreetingBlock(greeting: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs)) {
-        Text(
-            text = greeting,
-            style = MaterialTheme.typography.displaySmall,
-            color = Theme.colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.home_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Theme.colors.textSecondary,
-        )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
+        ) {
+            Text(
+                text = greeting,
+                style = MaterialTheme.typography.displaySmall,
+                color = Theme.colors.textPrimary,
+            )
+            Text(
+                text = stringResource(LocR.string.home_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Theme.colors.textSecondary,
+            )
+        }
+        PhotidyStyleAvatar(style = Theme.visualStyle, size = 54.dp)
     }
 }
 
@@ -447,6 +459,7 @@ private fun FavoritesCard(
             state.favoriteCount,
         ),
         icon = Icons.Filled.Favorite,
+        iconTint = Theme.colors.favorite,
         onClick = onClick,
         modifier = modifier,
     )
@@ -466,6 +479,7 @@ private fun TimelineCard(
             state.totalPhotos,
         ),
         icon = Icons.AutoMirrored.Filled.List,
+        iconTint = Theme.colors.album,
         onClick = onClick,
         modifier = modifier,
     )
@@ -492,6 +506,7 @@ private fun ReviewCard(
         title = stringResource(LocR.string.home_review_title),
         subtitle = subtitle,
         icon = Icons.Filled.Delete,
+        iconTint = Theme.colors.danger,
         onClick = onClick,
         modifier = modifier,
     )
@@ -511,6 +526,7 @@ private fun InsightsCard(
             state.totalPhotos,
         ),
         icon = Icons.Filled.DateRange,
+        iconTint = Theme.colors.success,
         onClick = onClick,
         modifier = modifier,
     )
@@ -523,8 +539,10 @@ private fun QuickCard(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconTint: Color? = null,
 ) {
     val colors = Theme.colors
+    val tint = iconTint ?: colors.accent
     PhotidySurface(
         modifier = modifier,
         contentPadding = PaddingValues(PhotidySpacing.lg),
@@ -538,13 +556,13 @@ private fun QuickCard(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(colors.accentSoft.copy(alpha = 0.6f)),
+                    .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = colors.accent,
+                    tint = tint,
                     modifier = Modifier.size(18.dp),
                 )
             }

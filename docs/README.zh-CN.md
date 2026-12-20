@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="104" alt="Photidy logo">
+  <img src="assets/logo.svg" width="104" alt="Photidy logo">
 </p>
 
 <h1 align="center">Photidy · 相册轻理</h1>
@@ -8,7 +8,7 @@
 一个安静、精致、隐私优先的 Android 本地照片整理应用。</p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../README.md">English</a> ·
   <b>简体中文</b> ·
   <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.de.md">Deutsch</a> ·
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/Foldable-Time/Photidy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Foldable-Time/Photidy?label=release&color=6b8f7a"></a>
   <a href="https://github.com/Foldable-Time/Photidy/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Foldable-Time/Photidy?color=6b8f7a"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Foldable-Time/Photidy?color=6b8f7a"></a>
+  <a href="../LICENSE"><img alt="License: MIT + NO CLAUDE (MITNC-1.0)" src="https://img.shields.io/badge/license-MIT%20%2B%20NO%20CLAUDE%20(MITNC--1.0)-6b8f7a"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-6b8f7a">
   <img alt="Kotlin + Compose" src="https://img.shields.io/badge/Kotlin-Compose-6b8f7a">
   <img alt="On-device" src="https://img.shields.io/badge/privacy-on--device-6b8f7a">
@@ -42,13 +42,25 @@
 Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一次舒服的滑动，把重复、截图、连拍这些琐碎判断藏进后台，把删除与移动交还给 Android 系统确认。没有账号、没有广告、没有订阅，照片始终留在你的设备上。
 
 <p align="center">
-  <img src="docs/assets/screenshots/organizer.png" width="200" alt="滑动整理">
-  <img src="docs/assets/screenshots/timeline.png" width="200" alt="时间线">
-  <img src="docs/assets/screenshots/insights.png" width="200" alt="回顾与洞察">
-  <img src="docs/assets/screenshots/detail.png" width="200" alt="照片详情">
+  <img src="assets/screenshots/organizer.png" width="190" alt="手机：滑动整理">
+  <img src="assets/screenshots/foldable-home.png" width="320" alt="折叠屏：首页">
+  <img src="assets/screenshots/tablet-timeline.png" width="390" alt="平板：时间线">
 </p>
 
-<p align="center"><sub>👆 滑动整理 · 🗓️ 时间线 · 📊 回顾与洞察 · 🖼️ 照片详情</sub></p>
+<p align="center"><sub>📱 手机 · 📖 折叠屏 · 💻 平板 —— 同一套安静布局，自适应每种屏幕</sub></p>
+
+<p align="center">
+  <img src="assets/screenshots/timeline.png" width="180" alt="时间线">
+  <img src="assets/screenshots/review.png" width="180" alt="待删除清单">
+  <img src="assets/screenshots/insights.png" width="180" alt="回顾与洞察">
+  <img src="assets/screenshots/settings.png" width="180" alt="设置与七套主题">
+</p>
+
+<p align="center"><sub>🗓️ 时间线 · 🗑️ 待删除清单 · 📊 回顾与洞察 · 🎨 七套视觉风格</sub></p>
+
+<p align="center">
+  ⭐ <b>喜欢 Photidy 吗？</b> 给项目点个 Star，让更多人发现这款安静的照片整理工具；也随时<a href="#-参与贡献">欢迎新朋友一起参与贡献</a>。
+</p>
 
 ## 📥 下载
 
@@ -82,7 +94,7 @@ Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一�
 
 ### 🖼️ 浏览与查找
 
-- 🗓️ **时间线**：按拍摄月份分组，顶部月份芯片直接跳到任意月份，未标注日期的照片单独归组。
+- 🗓️ **时间线**：可在按月与按天分组间切换，右侧滑块可快速拖动定位到任意月份或日期（拖动浏览、松手停靠），未标注日期的照片单独归组。
 - 🔍 **搜索**：按文件名、相册名、日期（如 `2026-11`、`2026年11月`）或画面内容搜索；开启本地 AI 识别后，输入「猫」「海边」「汽车」等词就能找到对应照片，支持 9 种语言同义词。
 - ❤️ **收藏视图**：集中查看收藏照片，也可以只整理收藏。
 - 🔎 **照片详情**：点击大图进入全屏，双指缩放、双击放大、拖动平移。
@@ -98,7 +110,7 @@ Photidy 不催你清空相册 ☕️ 它把“这张要不要留下”变成一�
 
 ### 🎨 外观与语言
 
-- 🌗 **五套视觉风格**：Swiss Minimal（瑞士/包豪斯）、Liquid Glass（柔和半透明材质与轻高光）、Fluid Cloud、Editorial（杂志纸感）、Neo-Brutalist（新粗野），每套都使用干净背景与单一强调色，无装饰性动效，切换即时生效。
+- 🌗 **七套视觉风格**：Swiss Minimal（瑞士/包豪斯）、Liquid Glass（柔和半透明材质与轻高光）、Fluid Cloud、Editorial（杂志纸感）、Neo-Brutalist（新粗野）、哆啦A梦、名侦探柯南。每套都有独立配色，无装饰性动效，切换即时生效。
 - 🌙 **深色模式**：跟随系统、浅色、深色三档。
 - 🫧 **默认安静**：按钮、标签与装饰均无动效，仅保留短暂的柱状图与卡片过渡，并遵循系统“减少动态效果”。
 - 🌍 **9 种语言**：简体中文、繁體中文、English、Deutsch、日本語、한국어、Español、Français、Italiano。语言可单独设置，不跟随系统也没问题。
@@ -143,7 +155,7 @@ APK 直接从 GitHub Releases 安装，不经过应用商店，Android 会要求
 
 ## 🧑‍💻 开发者
 
-想自己编译、了解模块结构、视觉令牌或发布流程？所有技术细节都在 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**：
+想自己编译、了解模块结构、视觉令牌或发布流程？所有技术细节都在 **[DEVELOPMENT.md](DEVELOPMENT.md)**：
 
 - 🛠️ 环境要求、构建与测试命令
 - 🧱 模块边界与依赖方向
@@ -152,7 +164,11 @@ APK 直接从 GitHub Releases 安装，不经过应用商店，Android 会要求
 
 ## 🤝 参与贡献
 
-欢迎 Issue 与 Pull Request 🎉 开始之前请先阅读 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 与 [.trae/rules/project_rules.md](.trae/rules/project_rules.md)：模块边界、隐私约束与测试要求都是硬性的。
+**欢迎新朋友加入贡献！** 无论是代码、新语言、新视觉风格、文档，还是认真的问题反馈，都能帮助 Photidy 变得更好 🎉
+
+如果 Photidy 对你有用，也请考虑在 GitHub 上给它一个 [⭐ Star](https://github.com/Foldable-Time/Photidy/stargazers)——Star 能让更多人发现这个项目，也是持续维护的动力。
+
+开始之前请先阅读 [DEVELOPMENT.md](DEVELOPMENT.md) 与 [../.trae/rules/project_rules.md](../.trae/rules/project_rules.md)：模块边界、隐私约束与测试要求都是硬性的。
 
 - 🌿 功能与修复合并到 `dev` 分支，不直接推 `main`
 - 🧪 会话状态机、筛选、统计、去重与时间线的改动需要补充单元测试
@@ -160,6 +176,8 @@ APK 直接从 GitHub Releases 安装，不经过应用商店，Android 会要求
 
 ## 📄 许可与组织
 
-[MIT](LICENSE) © 2026 Foldable Time
+Photidy 采用 **[MIT + NO CLAUDE 许可证（MITNC-1.0）](../LICENSE)** 发布，© 2026 Foldable Time。
+
+它向所有人授予 MIT 风格的许可，但明确排除 **Anthropic, PBC** 及其关联方——包括 Claude、Claude Code 及相关爬虫、训练与评测管线。完整条款见 [LICENSE](../LICENSE)。
 
 Photidy 由开源组织 [Foldable Time](https://github.com/Foldable-Time) 维护。我们相信好工具应该安静、免费、尊重隐私：不追踪、不订阅、不把你的照片带离设备。欢迎到组织主页看看我们的其他项目，或通过 Issue / PR 一起改进 Photidy。

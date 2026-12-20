@@ -6,12 +6,12 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -135,6 +134,7 @@ fun ReviewRoute(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReviewScreen(
     state: ReviewUiState,
@@ -156,6 +156,7 @@ fun ReviewScreen(
     val expanded = widthClass != PhotidyWidthClass.COMPACT
     val locale: Locale = LocalConfiguration.current.locales[0]
     val allSelected = state.items.isNotEmpty() && state.selectedIds.size == state.items.size
+    val deletingAll = state.items.size > 1 && allSelected
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     PhotidyScreen(modifier = modifier) {
@@ -270,7 +271,37 @@ fun ReviewScreen(
                             }
                         }
 
-                        Spacer(Modifier.height(PhotidySpacing.md))
+                        if (state.selectionMode) {
+                            val hasSelection = state.selectedIds.isNotEmpty()
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = PhotidySpacing.sm),
+                                horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
+                                verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xxs),
+                            ) {
+                                PhotidyTextButton(
+                                    text = stringResource(LocR.string.review_action_restore),
+                                    onClick = onRestoreSelected,
+                                    enabled = hasSelection,
+                                    tint = Theme.colors.album,
+                                )
+                                PhotidyTextButton(
+                                    text = stringResource(LocR.string.review_action_keep),
+                                    onClick = onKeepSelected,
+                                    enabled = hasSelection,
+                                    tint = Theme.colors.success,
+                                )
+                                PhotidyTextButton(
+                                    text = stringResource(LocR.string.review_action_trash),
+                                    onClick = { showDeleteDialog = true },
+                                    enabled = state.deletableCount > 0,
+                                    tint = Theme.colors.danger,
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(PhotidySpacing.sm))
 
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(if (expanded) 148.dp else 104.dp),
@@ -308,21 +339,6 @@ fun ReviewScreen(
                             }
                         }
                     }
-
-                    ReviewActionBar(
-                        hasSelection = state.selectedIds.isNotEmpty(),
-                        canTrash = state.deletableCount > 0,
-                        onRestore = onRestoreSelected,
-                        onKeep = onKeepSelected,
-                        onTrash = { showDeleteDialog = true },
-                        modifier = Modifier
-                            .widthIn(max = 520.dp)
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = PhotidySpacing.lg,
-                                vertical = PhotidySpacing.sm,
-                            ),
-                    )
                 }
             }
 
@@ -337,7 +353,11 @@ fun ReviewScreen(
 
     if (showDeleteDialog) {
         PhotidyConfirmDialog(
-            title = stringResource(LocR.string.review_delete_confirm_title),
+            title = if (deletingAll) {
+                stringResource(LocR.string.review_delete_all_confirm_title, state.items.size)
+            } else {
+                stringResource(LocR.string.review_delete_confirm_title)
+            },
             message = stringResource(LocR.string.review_delete_confirm_message),
             confirmLabel = stringResource(LocR.string.review_delete_action),
             dismissLabel = stringResource(LocR.string.common_cancel),
@@ -347,101 +367,6 @@ fun ReviewScreen(
             },
             onDismiss = { showDeleteDialog = false },
             destructive = true,
-        )
-    }
-}
-
-@Composable
-private fun ReviewActionBar(
-    hasSelection: Boolean,
-    canTrash: Boolean,
-    onRestore: () -> Unit,
-    onKeep: () -> Unit,
-    onTrash: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shape = RoundedCornerShape(32.dp)
-    PhotidySurface(
-        modifier = modifier,
-        shape = shape,
-        contentPadding = PaddingValues(horizontal = PhotidySpacing.sm, vertical = PhotidySpacing.sm),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
-        ) {
-            ReviewActionButton(
-                icon = Icons.Filled.Refresh,
-                label = stringResource(LocR.string.review_action_restore),
-                tint = Color(0xFF0A84FF),
-                enabled = hasSelection,
-                onClick = onRestore,
-                modifier = Modifier.weight(1f),
-            )
-            ReviewActionButton(
-                icon = Icons.Filled.Check,
-                label = stringResource(LocR.string.review_action_keep),
-                tint = Color(0xFF2FBF71),
-                enabled = hasSelection,
-                onClick = onKeep,
-                modifier = Modifier.weight(1f),
-            )
-            ReviewActionButton(
-                icon = Icons.Filled.Delete,
-                label = stringResource(LocR.string.review_action_trash),
-                tint = Color(0xFFFF3B30),
-                enabled = canTrash,
-                onClick = onTrash,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReviewActionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    tint: Color,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(vertical = PhotidySpacing.xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(
-                    if (enabled) tint.copy(alpha = 0.18f) else colors.backgroundSecondary,
-                )
-                .border(
-                    width = 1.5.dp,
-                    color = if (enabled) tint.copy(alpha = 0.78f) else colors.glassBorder,
-                    shape = CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (enabled) tint else colors.textTertiary,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (enabled) colors.textPrimary else colors.textTertiary,
-            maxLines = 1,
         )
     }
 }

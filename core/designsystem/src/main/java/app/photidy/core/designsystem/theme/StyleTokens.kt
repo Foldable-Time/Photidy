@@ -9,10 +9,10 @@ import androidx.compose.ui.unit.dp
 import app.photidy.core.model.VisualStyle
 
 /**
- * Complete visual recipe of a style. Following a restrained, Apple-like approach, every
- * style is a solid-colour system built from one neutral ramp, one accent and the two
- * semantic colours (danger / success); styles differ by accent, neutral temperature,
- * corner radius, border weight and typography rather than by decorative backgrounds.
+ * Complete visual recipe of a style. Every style is a restrained colour system built from a
+ * neutral ramp, one accent and semantic action colours (danger, success, favourite, album);
+ * styles differ by accent, neutral temperature, corner radius, border weight and typography
+ * rather than by decorative backgrounds.
  */
 @Immutable
 data class PhotidyStyleTokens(
@@ -101,6 +101,34 @@ fun photidyStyleTokens(style: VisualStyle, dark: Boolean): PhotidyStyleTokens = 
         glass = false,
         hardShadow = true,
     )
+
+    VisualStyle.DORAEMON -> PhotidyStyleTokens(
+        style = style,
+        colors = if (dark) DoraemonDarkColors else DoraemonLightColors,
+        displayFont = FontFamily.SansSerif,
+        bodyFont = FontFamily.SansSerif,
+        displayWeight = FontWeight.Bold,
+        cardCorner = 24.dp,
+        smallCorner = 16.dp,
+        borderWidth = 1.dp,
+        surfaceElevation = 0.dp,
+        glass = false,
+        hardShadow = false,
+    )
+
+    VisualStyle.CONAN -> PhotidyStyleTokens(
+        style = style,
+        colors = if (dark) ConanDarkColors else ConanLightColors,
+        displayFont = FontFamily.SansSerif,
+        bodyFont = FontFamily.SansSerif,
+        displayWeight = FontWeight.SemiBold,
+        cardCorner = 12.dp,
+        smallCorner = 10.dp,
+        borderWidth = 1.5.dp,
+        surfaceElevation = 0.dp,
+        glass = false,
+        hardShadow = false,
+    )
 }
 
 private val SwissLightColors = PhotidyColors(
@@ -119,6 +147,8 @@ private val SwissLightColors = PhotidyColors(
     danger = Color(0xFFDC2626),
     dangerSoft = Color(0xFFFEE2E2),
     success = Color(0xFF16A34A),
+    favorite = Color(0xFFDB2777),
+    album = Color(0xFF2563EB),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF111827),
 )
@@ -139,6 +169,8 @@ private val SwissDarkColors = PhotidyColors(
     danger = Color(0xFFF87171),
     dangerSoft = Color(0xFF3D1A1A),
     success = Color(0xFF4ADE80),
+    favorite = Color(0xFFFB7185),
+    album = Color(0xFF60A5FA),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -159,6 +191,8 @@ private val LiquidGlassLightColors = PhotidyColors(
     danger = Color(0xFFFF3B30),
     dangerSoft = Color(0xFFFFE0DD),
     success = Color(0xFF34C759),
+    favorite = Color(0xFFFF2D55),
+    album = Color(0xFF5856D6),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -179,6 +213,8 @@ private val LiquidGlassDarkColors = PhotidyColors(
     danger = Color(0xFFFF453A),
     dangerSoft = Color(0xFF3D1613),
     success = Color(0xFF30D158),
+    favorite = Color(0xFFFF6482),
+    album = Color(0xFF7D7AFF),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -199,6 +235,8 @@ private val FluidCloudLightColors = PhotidyColors(
     danger = Color(0xFFC25B52),
     dangerSoft = Color(0xFFF5DDDA),
     success = Color(0xFF3F8F75),
+    favorite = Color(0xFFD7688B),
+    album = Color(0xFF3B6FB5),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -219,6 +257,8 @@ private val FluidCloudDarkColors = PhotidyColors(
     danger = Color(0xFFE38B82),
     dangerSoft = Color(0xFF3A2523),
     success = Color(0xFF78C9A8),
+    favorite = Color(0xFFF08FAE),
+    album = Color(0xFF86B3EE),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -239,6 +279,8 @@ private val EditorialLightColors = PhotidyColors(
     danger = Color(0xFFA83A2E),
     dangerSoft = Color(0xFFF2D6D0),
     success = Color(0xFF4E7A56),
+    favorite = Color(0xFFB0446A),
+    album = Color(0xFF3F5E7A),
     scrim = Color(0xFF1A1410),
     shadow = Color(0xFF2E241A),
 )
@@ -259,6 +301,8 @@ private val EditorialDarkColors = PhotidyColors(
     danger = Color(0xFFE07362),
     dangerSoft = Color(0xFF3D201B),
     success = Color(0xFF7FA983),
+    favorite = Color(0xFFD9829F),
+    album = Color(0xFF86A7C4),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )
@@ -279,6 +323,8 @@ private val NeoBrutalistLightColors = PhotidyColors(
     danger = Color(0xFFFF4D4D),
     dangerSoft = Color(0xFFFFD1D1),
     success = Color(0xFF2BB673),
+    favorite = Color(0xFFFF5CA8),
+    album = Color(0xFF3D7BFF),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF111111),
 )
@@ -299,6 +345,96 @@ private val NeoBrutalistDarkColors = PhotidyColors(
     danger = Color(0xFFFF6B6B),
     dangerSoft = Color(0xFF3D1F1F),
     success = Color(0xFF45D18A),
+    favorite = Color(0xFFFF7DBB),
+    album = Color(0xFF6B9BFF),
+    scrim = Color(0xFF000000),
+    shadow = Color(0xFF000000),
+)
+
+private val DoraemonLightColors = PhotidyColors(
+    isDark = false,
+    background = Color(0xFFF2F8FF),
+    backgroundSecondary = Color(0xFFE1EFFC),
+    surface = Color(0xFFFFFFFF),
+    glassSurface = Color(0xE6FFFFFF),
+    glassBorder = Color(0x1F0095E8),
+    textPrimary = Color(0xFF0B2545),
+    textSecondary = Color(0xFF486581),
+    textTertiary = Color(0xFF829AB1),
+    accent = Color(0xFF0095E8),
+    accentSoft = Color(0xFFD4ECFF),
+    onAccent = Color(0xFFFFFFFF),
+    danger = Color(0xFFE53935),
+    dangerSoft = Color(0xFFFDE3E2),
+    success = Color(0xFF16A34A),
+    favorite = Color(0xFFFF5C8A),
+    album = Color(0xFF2563EB),
+    scrim = Color(0xFF000000),
+    shadow = Color(0xFF0B2545),
+)
+
+private val DoraemonDarkColors = PhotidyColors(
+    isDark = true,
+    background = Color(0xFF06182B),
+    backgroundSecondary = Color(0xFF0C2740),
+    surface = Color(0xFF0F2E4A),
+    glassSurface = Color(0x1FFFFFFF),
+    glassBorder = Color(0x2EFFFFFF),
+    textPrimary = Color(0xFFEAF5FF),
+    textSecondary = Color(0xFFA8C4DE),
+    textTertiary = Color(0xFF7590AB),
+    accent = Color(0xFF3DB8FF),
+    accentSoft = Color(0xFF0F3B5C),
+    onAccent = Color(0xFF041422),
+    danger = Color(0xFFFF6B6B),
+    dangerSoft = Color(0xFF3D1A1A),
+    success = Color(0xFF4ADE80),
+    favorite = Color(0xFFFF82A6),
+    album = Color(0xFF60A5FA),
+    scrim = Color(0xFF000000),
+    shadow = Color(0xFF000000),
+)
+
+private val ConanLightColors = PhotidyColors(
+    isDark = false,
+    background = Color(0xFFF4F6FA),
+    backgroundSecondary = Color(0xFFE7ECF4),
+    surface = Color(0xFFFFFFFF),
+    glassSurface = Color(0xE6FFFFFF),
+    glassBorder = Color(0x1F1D4E89),
+    textPrimary = Color(0xFF0B1B33),
+    textSecondary = Color(0xFF4E5F78),
+    textTertiary = Color(0xFF8B99AD),
+    accent = Color(0xFF1D4E89),
+    accentSoft = Color(0xFFDCE7F5),
+    onAccent = Color(0xFFFFFFFF),
+    danger = Color(0xFFC62828),
+    dangerSoft = Color(0xFFFBE0DF),
+    success = Color(0xFF2E7D32),
+    favorite = Color(0xFFD81B60),
+    album = Color(0xFF6D28D9),
+    scrim = Color(0xFF000000),
+    shadow = Color(0xFF0B1B33),
+)
+
+private val ConanDarkColors = PhotidyColors(
+    isDark = true,
+    background = Color(0xFF07111F),
+    backgroundSecondary = Color(0xFF0D1C30),
+    surface = Color(0xFF10223A),
+    glassSurface = Color(0x1FFFFFFF),
+    glassBorder = Color(0x2EFFFFFF),
+    textPrimary = Color(0xFFEAF1FA),
+    textSecondary = Color(0xFFA6B8CF),
+    textTertiary = Color(0xFF7286A1),
+    accent = Color(0xFF5B9BE0),
+    accentSoft = Color(0xFF16304F),
+    onAccent = Color(0xFF04101D),
+    danger = Color(0xFFFF6B6B),
+    dangerSoft = Color(0xFF3D1A1A),
+    success = Color(0xFF4ADE80),
+    favorite = Color(0xFFF06292),
+    album = Color(0xFFA78BFA),
     scrim = Color(0xFF000000),
     shadow = Color(0xFF000000),
 )

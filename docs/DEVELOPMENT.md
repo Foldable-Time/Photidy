@@ -75,11 +75,15 @@ feature/
 - **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射（`AiTagging`）与 9 语言搜索同义词（`AiTagKeywords`）是纯函数。可选 AI 默认关闭，默认档位为均衡。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表并映射为 36 个友好类别。切换档位或升级 `AiTagging.VERSION` 会丢弃旧标签并用新模型/新映射重新识别。
 - **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。搜索页进入时不自动聚焦输入框，不弹出输入法，点击搜索框后才获取焦点。
 - **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在后台为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
-- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色，柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异来自强调色、中性色温、圆角、描边与字体。
+- **视觉风格**：`photidyStyleTokens(style, dark)` 为七套风格提供完整令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan）；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色（`danger` / `success` / `favorite` / `album`），柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异来自配色、中性色温、圆角、描边与字体。
+- **动作配色**：`photidyActionColor` / `photidyActionIcon` / `PhotidySwipeActionOverlay` 位于 `core:designsystem`；删除 = 红（`danger`）、保留 = 绿（`success`）、收藏 = 粉（`favorite`）、相册 = 蓝/紫（`album`），四向滑动颜色互不相同。首页快捷卡片图标与手势设置行也按语义取色。
+- **主题头像（CC0）**：`PhotidyStyleAvatars.kt` 为 Doraemon / Conan 主题提供 DiceBear CC0 头像（`cats` / `jonna-kids`，PNG 放在 `core:designsystem/src/main/res/drawable-nodpi`），用于首页问候区与设置页风格预览；其余主题 `PhotidyStyleAvatar` 自动跳过。官方动漫角色与同人图不得内置。
 - **Liquid Glass**：已移除 Haze 实时模糊、AGSL 折射着色器、液滴指示器与所有拖动切换（见 ADR-014、ADR-016）；玻璃只是轻量半透明材质（半透明填充 + 顶边柔光 + 细描边），仅由 `PhotidyGlassSurface` 画两层平面色块。底部导航与分段控件选中态是静态色块，切换即时生效。
-- **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；一次滑动提交只触发一次单脉冲震动（不再有阈值 + 提交双重震动）；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
+- **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除、回弹与时间线滑块跨月的轻触（`tick`）；一次滑动提交只触发一次单脉冲震动（不再有阈值 + 提交双重震动）；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
-- **整理页手势**：照片下方不提供操作按钮，四个动作全部通过四向滑动完成。拖动时照片上只画彩色边框与居中动作图标（删除 / 保留 / 收藏 / 相册），松手后卡片以 260ms 沿滑动方向滑出；不再有揉纸团、印章、粒子或 3D 折叠。
+- **时间线**：可在「按月 / 按天」分组间切换（`TimelineGrouping`，持久化在 `AppSettings.timelineGrouping`）。右侧浮动滑块（`TimelineScrubber`）不画刻度，按住或拖动即时跳到对应月份或日期，并在拇指旁显示标签胶囊；拖动时细长拇指变为更大的圆形旋钮。映射由 `core:model` 的纯函数 `Timeline.sections` / `sectionAt` / `fractionOf` 完成并带单元测试。滑块在单个 `Canvas` 上绘制并直接消费指针事件，拖动时仅在绘制/布局阶段读取状态，网格不重组。
+- **整理页手势**：照片下方不提供操作按钮，四个动作全部通过四向滑动完成。拖动时照片上只画彩色边框与居中动作徽章（删除红 / 保留绿 / 收藏粉 / 相册蓝紫），松手后卡片以 260ms 沿滑动方向滑出；不再有揉纸团、印章、粒子或 3D 折叠。设置页的「手势测试」与整理页共用 `PhotidySwipeActionOverlay`、`photidyActionColor`、相同的阈值/速度判定与 260ms 滑出，提交后自动复位可反复试。
+- **外部链接**：设置页「关于」中的 GitHub 按钮（`https://github.com/Foldable-Time`）与「请我喝咖啡」按钮（`https://coff.ee/fdjiehuae`）都带图标，通过 `LocalUriHandler` 交由系统浏览器打开，应用本身不发起网络请求。
 - **动效**：按钮、底部标签、分段控件与页面切换均为即时状态切换，不做按压、滑动或淡入淡出动画；仅照片卡片退出、柱状图与卡片入场保留短过渡，并遵循 `PhotidyTheme.animationsEnabled` 与系统“减少动态效果”。
 - **渲染性能**：高频变化只在 `graphicsLayer` / 绘制阶段读取，避免逐帧重组；高频路径避免渐变 `Brush`、`Modifier.shadow` 与 RenderEffect/RuntimeShader，改用纯色、`drawBehind` 轻量阴影与单层静态渐变；文字/图标颜色不做逐帧插值。实测底部标签切换 jank 3.91%，p90 28ms（见 ADR-015、ADR-016）。
 - **视觉令牌**：颜色、间距、圆角、阴影、动效参数统一来自 `core:designsystem`，不在页面硬编码。
@@ -124,8 +128,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=16
-photidy.versionName=1.2.4
+photidy.versionCode=18
+photidy.versionName=1.2.6
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：
@@ -161,6 +165,7 @@ photidy.keystore.keyPassword=******
 ## 文档
 
 - `README.md`：面向使用者的英文说明（默认，功能、下载、隐私）
-- `README.zh-CN.md` / `README.zh-TW.md` / `README.de.md` / `README.ja.md` / `README.ko.md` / `README.es.md` / `README.fr.md` / `README.it.md`：对应语言的 README
+- `docs/README.zh-CN.md` / `docs/README.zh-TW.md` / `docs/README.de.md` / `docs/README.ja.md` / `docs/README.ko.md` / `docs/README.es.md` / `docs/README.fr.md` / `docs/README.it.md`：对应语言的 README（放在 `docs/` 下，根目录只保留默认英文 `README.md`）
 - `docs/DEVELOPMENT.md`：本文件，技术细节与发布流程
+- `LICENSE`：MIT + NO CLAUDE（MITNC-1.0），除 Anthropic / Claude 及其关联方外保持 MIT 许可
 - `CHANGELOG.md`：每个版本的变更

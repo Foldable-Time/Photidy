@@ -213,6 +213,7 @@
     <string name="review_clear_title">清空待刪除清單？</string>
     <string name="review_safety_note">在系統請你確認之前，不會刪除任何內容。</string>
     <string name="review_delete_confirm_title">移至垃圾桶？</string>
+    <string name="review_delete_all_confirm_title">將全部 %1$d 張相片移至垃圾桶？</string>
     <string name="review_delete_confirm_message">只有存放在這台裝置上的照片可以刪除。系統會請你再次確認，若裝置支援，項目會移至系統垃圾桶。</string>
     <string name="review_delete_action">移至垃圾桶</string>
     <string name="review_delete_unsupported">經系統確認的刪除功能需要 Android 11 或更新版本。</string>
@@ -243,6 +244,9 @@
     <string name="timeline_month_header">%2$d年%1$s</string>
     <string name="timeline_unknown_date">未知日期</string>
     <string name="timeline_subtitle">%1$s · %2$s</string>
+    <string name="timeline_scrubber_desc">時間軸快速定位條</string>
+    <string name="timeline_group_month">按月</string>
+    <string name="timeline_group_day">按天</string>
 
     <!-- 重複照片 -->
     <string name="duplicates_title">重複照片</string>
@@ -304,6 +308,10 @@
     <string name="settings_style_cloud_desc">純淨純色底與沉靜青藍強調色。</string>
     <string name="settings_style_editorial_desc">暖色紙張、襯線標題與雜誌排版。</string>
     <string name="settings_style_brutalist_desc">粗黑描邊、硬投影與醒目黃色強調。</string>
+    <string name="settings_style_doraemon">哆啦A夢</string>
+    <string name="settings_style_conan">名偵探柯南</string>
+    <string name="settings_style_doraemon_desc">天空藍、口袋白與鈴鐺黃點綴。</string>
+    <string name="settings_style_conan_desc">深海藍、領結紅與俐落的偵探檔案感。</string>
     <string name="settings_intensity">效果強度</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">動畫風格</string>
@@ -439,6 +447,9 @@
     </plurals>
     <plurals name="timeline_months">
         <item quantity="other">%1$d 個月</item>
+    </plurals>
+    <plurals name="timeline_days">
+        <item quantity="other">%1$d 天</item>
     </plurals>
     <plurals name="duplicate_groups">
         <item quantity="other">%1$d 組</item>

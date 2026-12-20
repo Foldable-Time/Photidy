@@ -33,6 +33,11 @@ object PhotidyHaptics {
         vibrate(context, longArrayOf(0L, 12L), intArrayOf(0, 90))
     }
 
+    /** Very light tick when the timeline scrubber crosses a month. */
+    fun tick(context: Context) {
+        vibrate(context, longArrayOf(0L, 8L), intArrayOf(0, 70))
+    }
+
     private fun vibrate(context: Context, timings: LongArray, amplitudes: IntArray) {
         val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java)?.defaultVibrator

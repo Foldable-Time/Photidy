@@ -63,12 +63,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.data.AiModelState
 import app.photidy.core.data.AiScanProgress
 import app.photidy.core.data.LibraryState
-import app.photidy.core.designsystem.components.PhotidyBadge
-import app.photidy.core.designsystem.components.PhotidyBadgeTone
+import app.photidy.core.designsystem.artwork.PhotidyIcons
 import app.photidy.core.designsystem.components.PhotidyChip
 import app.photidy.core.designsystem.components.PhotidyDivider
+import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyScreen
+import app.photidy.core.designsystem.components.PhotidySecondaryButton
 import app.photidy.core.designsystem.components.PhotidySectionHeader
 import app.photidy.core.designsystem.components.PhotidySegment
 import app.photidy.core.designsystem.components.PhotidySegmentedControl
@@ -78,7 +79,10 @@ import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidySwitch
 import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.components.PhotidyTopBar
+import app.photidy.core.designsystem.components.photidyActionColor
 import app.photidy.core.designsystem.theme.PhotidySpacing
+import app.photidy.core.designsystem.theme.PhotidyStyleAvatar
+import app.photidy.core.designsystem.theme.photidyStyleAvatarRes
 import app.photidy.core.designsystem.theme.photidyStyleTokens
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
@@ -674,6 +678,8 @@ private fun StyleOptionRow(
         VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud)
         VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial)
         VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist)
+        VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon)
+        VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan)
     }
     val description = when (style) {
         VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal_desc)
@@ -681,6 +687,8 @@ private fun StyleOptionRow(
         VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud_desc)
         VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial_desc)
         VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist_desc)
+        VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon_desc)
+        VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan_desc)
     }
 
     Row(
@@ -735,10 +743,13 @@ private fun StylePreview(
             VisualStyle.EDITORIAL -> 5.dp
             VisualStyle.LIQUID_GLASS -> 12.dp
             VisualStyle.FLUID_CLOUD -> 10.dp
+            VisualStyle.DORAEMON -> 12.dp
+            VisualStyle.CONAN -> 6.dp
         },
     )
     val glassPreview = style == VisualStyle.LIQUID_GLASS || style == VisualStyle.FLUID_CLOUD
-    Canvas(
+    val hasAvatar = photidyStyleAvatarRes(style) != null
+    Box(
         modifier = modifier
             .clip(shape)
             .border(
@@ -746,74 +757,82 @@ private fun StylePreview(
                 color = if (selected) colors.accent else colors.glassBorder,
                 shape = shape,
             ),
+        contentAlignment = Alignment.Center,
     ) {
-        drawRect(color = preview.background)
-        if (glassPreview) {
-            // Tiny warm/cool aura so the glass card preview reads as translucent glass.
-            val auraA = if (style == VisualStyle.LIQUID_GLASS) Color(0xFF8CC4FF) else Color(0xFF9FE7E0)
-            val auraB = if (style == VisualStyle.LIQUID_GLASS) Color(0xFFC9B4FF) else Color(0xFFBFD6FF)
-            val auraAlpha = if (preview.isDark) 0.42f else 0.65f
-            listOf(
-                Triple(auraA, Offset(size.width * 0.06f, size.height * 0.08f), size.width * 0.9f),
-                Triple(auraB, Offset(size.width * 0.94f, size.height * 0.22f), size.width * 0.8f),
-            ).forEach { (tint, center, radius) ->
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(tint.copy(alpha = auraAlpha), Color.Transparent),
-                        center = center,
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawRect(color = preview.background)
+            if (glassPreview) {
+                // Tiny warm/cool aura so the glass card preview reads as translucent glass.
+                val auraA = if (style == VisualStyle.LIQUID_GLASS) Color(0xFF8CC4FF) else Color(0xFF9FE7E0)
+                val auraB = if (style == VisualStyle.LIQUID_GLASS) Color(0xFFC9B4FF) else Color(0xFFBFD6FF)
+                val auraAlpha = if (preview.isDark) 0.42f else 0.65f
+                listOf(
+                    Triple(auraA, Offset(size.width * 0.06f, size.height * 0.08f), size.width * 0.9f),
+                    Triple(auraB, Offset(size.width * 0.94f, size.height * 0.22f), size.width * 0.8f),
+                ).forEach { (tint, center, radius) ->
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(tint.copy(alpha = auraAlpha), Color.Transparent),
+                            center = center,
+                            radius = radius,
+                        ),
                         radius = radius,
-                    ),
-                    radius = radius,
-                    center = center,
-                )
+                        center = center,
+                    )
+                }
             }
-        }
-        val cardLeft = size.width * 0.18f
-        val cardTop = size.height * 0.22f
-        val cardWidth = size.width * 0.64f
-        val cardHeight = size.height * 0.58f
-        val cardFill = if (glassPreview) preview.glassSurface else preview.surface
-        val cardRadius = androidx.compose.ui.geometry.CornerRadius(
-            when (style) {
-                VisualStyle.MINIMAL -> 7.dp.toPx()
-                VisualStyle.EDITORIAL -> 4.dp.toPx()
-                VisualStyle.LIQUID_GLASS -> 10.dp.toPx()
-                VisualStyle.FLUID_CLOUD -> 8.dp.toPx()
-                VisualStyle.NEO_BRUTALIST -> 0f
-            },
-        )
-        drawRoundRect(
-            color = cardFill,
-            topLeft = Offset(cardLeft, cardTop),
-            size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-            cornerRadius = cardRadius,
-        )
-        if (style == VisualStyle.NEO_BRUTALIST) {
-            drawRoundRect(
-                color = preview.glassBorder,
-                topLeft = Offset(cardLeft, cardTop),
-                size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+            val cardLeft = size.width * 0.18f
+            val cardTop = size.height * 0.22f
+            val cardWidth = size.width * 0.64f
+            val cardHeight = size.height * 0.58f
+            val cardFill = if (glassPreview) preview.glassSurface else preview.surface
+            val cardRadius = androidx.compose.ui.geometry.CornerRadius(
+                when (style) {
+                    VisualStyle.MINIMAL -> 7.dp.toPx()
+                    VisualStyle.EDITORIAL -> 4.dp.toPx()
+                    VisualStyle.LIQUID_GLASS -> 10.dp.toPx()
+                    VisualStyle.FLUID_CLOUD -> 8.dp.toPx()
+                    VisualStyle.NEO_BRUTALIST -> 0f
+                    VisualStyle.DORAEMON -> 10.dp.toPx()
+                    VisualStyle.CONAN -> 5.dp.toPx()
+                },
             )
-        } else if (glassPreview) {
             drawRoundRect(
-                color = Color.White.copy(alpha = if (preview.isDark) 0.22f else 0.75f),
+                color = cardFill,
                 topLeft = Offset(cardLeft, cardTop),
                 size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
                 cornerRadius = cardRadius,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
             )
+            if (style == VisualStyle.NEO_BRUTALIST) {
+                drawRoundRect(
+                    color = preview.glassBorder,
+                    topLeft = Offset(cardLeft, cardTop),
+                    size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+                )
+            } else if (glassPreview) {
+                drawRoundRect(
+                    color = Color.White.copy(alpha = if (preview.isDark) 0.22f else 0.75f),
+                    topLeft = Offset(cardLeft, cardTop),
+                    size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
+                    cornerRadius = cardRadius,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
+                )
+            }
+            if (!hasAvatar) {
+                drawCircle(
+                    color = preview.accent,
+                    radius = size.minDimension * 0.15f,
+                    center = Offset(size.width * 0.38f, size.height * 0.50f),
+                )
+                drawRect(
+                    color = preview.textPrimary.copy(alpha = 0.72f),
+                    topLeft = Offset(size.width * 0.50f, size.height * 0.42f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.22f, size.height * 0.08f),
+                )
+            }
         }
-        drawCircle(
-            color = preview.accent,
-            radius = size.minDimension * 0.15f,
-            center = Offset(size.width * 0.38f, size.height * 0.50f),
-        )
-        drawRect(
-            color = preview.textPrimary.copy(alpha = 0.72f),
-            topLeft = Offset(size.width * 0.50f, size.height * 0.42f),
-            size = androidx.compose.ui.geometry.Size(size.width * 0.22f, size.height * 0.08f),
-        )
+        PhotidyStyleAvatar(style = style, size = 26.dp)
     }
 }
 
@@ -892,6 +911,7 @@ private fun GestureEditorRow(
     var expanded by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        val actionColor = photidyActionColor(action, colors)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -904,13 +924,13 @@ private fun GestureEditorRow(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .background(colors.accentSoft.copy(alpha = 0.55f)),
+                    .background(actionColor.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = directionIcon(direction),
                     contentDescription = null,
-                    tint = colors.accent,
+                    tint = actionColor,
                     modifier = Modifier.size(17.dp),
                 )
             }
@@ -1087,11 +1107,14 @@ private fun AboutCard(appVersion: String) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.textSecondary,
         )
-        PhotidyTextButton(
-            text = stringResource(LocR.string.settings_org_link),
-            onClick = { uriHandler.openUri("https://github.com/Foldable-Time") },
-        )
         Spacer(Modifier.height(PhotidySpacing.xs))
+        PhotidySecondaryButton(
+            text = stringResource(LocR.string.settings_org_link),
+            leadingIcon = PhotidyIcons.GitHub,
+            onClick = { uriHandler.openUri("https://github.com/Foldable-Time") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(PhotidySpacing.sm))
         Text(
             text = stringResource(LocR.string.settings_developer_title),
             style = MaterialTheme.typography.titleSmall,
@@ -1103,24 +1126,23 @@ private fun AboutCard(appVersion: String) {
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(PhotidySpacing.sm))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(LocR.string.settings_support_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(LocR.string.settings_support_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            PhotidyBadge(
-                text = stringResource(LocR.string.common_coming_soon),
-                tone = PhotidyBadgeTone.ACCENT,
-            )
-        }
+        Text(
+            text = stringResource(LocR.string.settings_support_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textPrimary,
+        )
+        Text(
+            text = stringResource(LocR.string.settings_support_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+        Spacer(Modifier.height(PhotidySpacing.xs))
+        PhotidyPrimaryButton(
+            text = stringResource(LocR.string.settings_support_button),
+            leadingIcon = PhotidyIcons.Coffee,
+            onClick = { uriHandler.openUri("https://coff.ee/fdjiehuae") },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
