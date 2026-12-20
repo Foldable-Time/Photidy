@@ -3,9 +3,8 @@ package app.photidy
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
@@ -44,6 +43,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.photidy.core.data.PhotidyGraph
+import app.photidy.core.designsystem.components.PhotidyBackdropHost
 import app.photidy.core.designsystem.components.PhotidyBottomBar
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidyTabItem
@@ -145,11 +145,6 @@ fun PhotidyApp() {
 @Composable
 private fun PhotidyNavHost() {
     val navController = rememberNavController()
-    val animationsEnabled = PhotidyTheme.animationsEnabled
-    // Short, cheap route fades: long crossfades keep two heavy screens alive per frame and
-    // make tab switches feel sluggish.
-    val enter = fadeIn(animationSpec = tween(if (animationsEnabled) 140 else 0))
-    val exit = fadeOut(animationSpec = tween(if (animationsEnabled) 90 else 0))
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -165,11 +160,7 @@ private fun PhotidyNavHost() {
         ),
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PhotidyTheme.colors.background),
-    ) {
+    PhotidyBackdropHost(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -195,10 +186,10 @@ private fun PhotidyNavHost() {
                     navController = navController,
                     startDestination = Routes.HOME,
                     modifier = Modifier.padding(innerPadding),
-                    enterTransition = { enter },
-                    exitTransition = { exit },
-                    popEnterTransition = { enter },
-                    popExitTransition = { exit },
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { ExitTransition.None },
                 ) {
             composable(Routes.HOME) {
                 HomeRoute(

@@ -1,15 +1,12 @@
 package app.photidy.core.designsystem.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -18,49 +15,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.photidy.core.designsystem.theme.PhotidySizes
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
-
-/** Apple-like press feedback: a quick, shallow scale that respects the animation setting. */
-@Composable
-private fun rememberPressScale(
-    interactionSource: MutableInteractionSource,
-    pressedScale: Float,
-): Float {
-    val pressed by interactionSource.collectIsPressedAsState()
-    val animations = PhotidyTheme.animationsEnabled
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && animations) pressedScale else 1f,
-        animationSpec = tween(durationMillis = if (animations) 120 else 0),
-        label = "press-scale",
-    )
-    return scale
-}
 
 @Composable
 private fun Modifier.buttonHardShadow(enabled: Boolean): Modifier {
@@ -87,6 +64,33 @@ private fun Modifier.buttonHardShadow(enabled: Boolean): Modifier {
 }
 
 @Composable
+private fun ButtonContent(
+    text: String,
+    leadingIcon: ImageVector?,
+    tint: Color,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (leadingIcon != null) {
+            Icon(
+                leadingIcon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(PhotidySizes.iconSmall),
+            )
+            Spacer(Modifier.width(PhotidySpacing.sm))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = tint,
+        )
+    }
+}
+
+@Composable
 fun PhotidyPrimaryButton(
     text: String,
     onClick: () -> Unit,
@@ -96,48 +100,47 @@ fun PhotidyPrimaryButton(
 ) {
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
-    val animations = PhotidyTheme.animationsEnabled
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && animations) 0.96f else 1f,
-        animationSpec = tween(durationMillis = if (animations) 110 else 0),
-        label = "primary-press",
-    )
-    val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
-    val solidModifier = Modifier
-        .clip(shape)
-        .background(SolidColor(colors.accent), shape)
-        .border(
-            width = tokens.borderWidth,
-            color = when {
-                tokens.hardShadow -> colors.textPrimary
-                tokens.glass -> Color.White.copy(alpha = 0.24f)
-                else -> colors.glassBorder
-            },
-            shape = shape,
-        )
+    if (tokens.glass) {
+        PhotidyGlassSurface(
+            modifier = modifier
+                .heightIn(min = 52.dp)
+                .alpha(if (enabled) 1f else 0.42f)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
+            shape = CircleShape,
+            tint = colors.accent.copy(alpha = 0.86f),
+            borderColor = Color.White.copy(alpha = 0.32f),
+            borderWidth = 1.dp,
+            contentPadding = PaddingValues(
+                horizontal = PhotidySpacing.xxl,
+                vertical = PhotidySpacing.md,
+            ),
+        ) {
+            Box(Modifier.align(Alignment.Center)) {
+                ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.onAccent)
+            }
+        }
+        return
+    }
+    val shape = RoundedCornerShape(tokens.smallCorner)
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (enabled) 1f else 0.42f
-            }
+            .alpha(if (enabled) 1f else 0.42f)
             .buttonHardShadow(enabled)
-            .then(solidModifier)
-            .drawWithContent {
-                drawContent()
-                if (tokens.glass) {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.42f),
-                        start = Offset(size.height * 0.2f, 1.5f),
-                        end = Offset(size.width - size.height * 0.2f, 1.5f),
-                        strokeWidth = 1.5f,
-                    )
-                }
-            }
+            .clip(shape)
+            .background(SolidColor(colors.accent), shape)
+            .border(
+                width = tokens.borderWidth,
+                color = if (tokens.hardShadow) colors.textPrimary else colors.glassBorder,
+                shape = shape,
+            )
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -148,25 +151,7 @@ fun PhotidyPrimaryButton(
             .padding(horizontal = PhotidySpacing.xxl, vertical = PhotidySpacing.md),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (leadingIcon != null) {
-                Icon(
-                    leadingIcon,
-                    contentDescription = null,
-                    tint = colors.onAccent,
-                    modifier = Modifier.size(PhotidySizes.iconSmall),
-                )
-                Spacer(Modifier.width(PhotidySpacing.sm))
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onAccent,
-            )
-        }
+        ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.onAccent)
     }
 }
 
@@ -180,45 +165,47 @@ fun PhotidySecondaryButton(
 ) {
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
-    val animations = PhotidyTheme.animationsEnabled
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && animations) 0.96f else 1f,
-        animationSpec = tween(durationMillis = if (animations) 110 else 0),
-        label = "secondary-press",
-    )
-    val shape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
-    val fill = if (tokens.glass) colors.glass(1.05f) else colors.surface
-    val solidModifier = Modifier
-        .clip(shape)
-        .background(SolidColor(fill), shape)
-        .border(
-            width = tokens.borderWidth,
-            color = if (tokens.glass) Color.White.copy(alpha = 0.40f) else colors.glassBorder,
-            shape = shape,
-        )
+    if (tokens.glass) {
+        PhotidyGlassSurface(
+            modifier = modifier
+                .heightIn(min = 52.dp)
+                .alpha(if (enabled) 1f else 0.42f)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
+            shape = CircleShape,
+            tint = colors.glass(1.05f),
+            borderColor = Color.White.copy(alpha = 0.42f),
+            borderWidth = 1.dp,
+            contentPadding = PaddingValues(
+                horizontal = PhotidySpacing.xxl,
+                vertical = PhotidySpacing.md,
+            ),
+        ) {
+            Box(Modifier.align(Alignment.Center)) {
+                ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.textPrimary)
+            }
+        }
+        return
+    }
+    val shape = RoundedCornerShape(tokens.smallCorner)
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (enabled) 1f else 0.42f
-            }
+            .alpha(if (enabled) 1f else 0.42f)
             .buttonHardShadow(enabled)
-            .then(solidModifier)
-            .drawWithContent {
-                drawContent()
-                if (tokens.glass) {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.55f),
-                        start = Offset(size.height * 0.2f, 1.5f),
-                        end = Offset(size.width - size.height * 0.2f, 1.5f),
-                        strokeWidth = 1.5f,
-                    )
-                }
-            }
+            .clip(shape)
+            .background(SolidColor(colors.surface), shape)
+            .border(
+                width = tokens.borderWidth,
+                color = colors.glassBorder,
+                shape = shape,
+            )
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -229,25 +216,7 @@ fun PhotidySecondaryButton(
             .padding(horizontal = PhotidySpacing.xxl, vertical = PhotidySpacing.md),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (leadingIcon != null) {
-                Icon(
-                    leadingIcon,
-                    contentDescription = null,
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(PhotidySizes.iconSmall),
-                )
-                Spacer(Modifier.width(PhotidySpacing.sm))
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.textPrimary,
-            )
-        }
+        ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.textPrimary)
     }
 }
 
@@ -259,19 +228,11 @@ fun PhotidyTextButton(
     enabled: Boolean = true,
     tint: Color = PhotidyTheme.colors.textSecondary,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val scale = rememberPressScale(interactionSource, pressedScale = 0.97f)
     TextButton(
         onClick = onClick,
-        modifier = modifier
-            .heightIn(min = 44.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
+        modifier = modifier.heightIn(min = 44.dp),
         enabled = enabled,
         shape = CircleShape,
-        interactionSource = interactionSource,
         colors = ButtonDefaults.textButtonColors(
             contentColor = tint,
             disabledContentColor = tint.copy(alpha = 0.4f),
@@ -292,37 +253,15 @@ fun PhotidyIconButton(
     container: Boolean = false,
 ) {
     val colors = PhotidyTheme.colors
-    val animations = PhotidyTheme.animationsEnabled
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && animations) 0.9f else 1f,
-        animationSpec = tween(durationMillis = if (animations) 110 else 0),
-        label = "icon-press",
-    )
-    val background by animateColorAsState(
-        targetValue = when {
-            container -> colors.glassSurface
-            pressed -> colors.accentSoft.copy(alpha = 0.6f)
-            else -> Color.Transparent
-        },
-        animationSpec = tween(durationMillis = if (animations) 110 else 0),
-        label = "icon-background",
-    )
     Box(
         modifier = modifier
             .size(PhotidySizes.touchTarget)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .clip(CircleShape)
             .background(
-                color = background,
+                color = if (container) colors.glassSurface else Color.Transparent,
                 shape = CircleShape,
             )
             .clickable(
-                interactionSource = interactionSource,
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,

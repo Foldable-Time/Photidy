@@ -65,18 +65,20 @@ import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme
 
 /**
- * Screen container. Every style uses a clean solid background; glass surfaces are lightweight
- * translucent materials layered on top instead of expensive real-time backdrop blur.
+ * Screen container. Screens stay transparent so the shared ambient background (painted once
+ * by [PhotidyBackdropHost]) shows through and can be refracted by glass surfaces; previews and
+ * standalone hosts without a backdrop fall back to the solid style background.
  */
 @Composable
 fun PhotidyScreen(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val ambient = LocalRootBackgroundActive.current
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(PhotidyTheme.colors.background),
+            .then(if (ambient) Modifier else Modifier.background(PhotidyTheme.colors.background)),
     ) {
         content()
     }
@@ -84,8 +86,8 @@ fun PhotidyScreen(
 
 /**
  * The core surface primitive. Each style supplies its own fill, border weight, corner radius
- * and shadow treatment through [PhotidyTheme.style]; effect intensity scales glass tint and
- * elevation for the translucent styles.
+ * and shadow treatment through [PhotidyTheme.style]. Glass styles route through the flat
+ * translucent [PhotidyGlassSurface]; the modern minimal style uses a soft hand-drawn shadow.
  */
 @Composable
 fun PhotidySurface(
@@ -98,37 +100,16 @@ fun PhotidySurface(
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
     val intensity = PhotidyTheme.effectIntensity
-    val animations = PhotidyTheme.animationsEnabled
     val cornerShape = shape ?: RoundedCornerShape(tokens.cardCorner)
-
-    // Lightweight glass: a single translucent fill plus a hairline highlight. Flat colour
-    // avoids allocating a gradient shader for every card and keeps scrolling smooth.
-    val fill: Brush = SolidColor(
-        if (tokens.glass) colors.glass(1.05f) else colors.surface,
-    )
 
     val clickableModifier = if (onClick != null) {
         val interactionSource = remember { MutableInteractionSource() }
-        val pressed by interactionSource.collectIsPressedAsState()
-        val pressScale by animateFloatAsState(
-            targetValue = if (pressed && animations) {
-                if (tokens.glass) 0.975f else 0.99f
-            } else {
-                1f
-            },
-            animationSpec = tween(durationMillis = if (animations) 140 else 0),
-            label = "surface-press",
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Button,
+            onClick = onClick,
         )
-        Modifier
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            }
-            .clickable(
-                interactionSource = interactionSource,
-                role = Role.Button,
-                onClick = onClick,
-            )
     } else {
         Modifier
     }
@@ -156,14 +137,17 @@ fun PhotidySurface(
     }
 
     // A one-rect soft shadow instead of a RenderNode elevation shadow: far cheaper on
-    // mid/low-end GPUs while still giving translucent cards a gentle edge.
-    val softShadowModifier = if (tokens.glass) {
+    // mid/low-end GPUs while still giving cards a gentle modern lift.
+    val softShadowModifier = if (tokens.glass || tokens.style == app.photidy.core.model.VisualStyle.MINIMAL) {
+        val baseAlpha = if (tokens.glass) {
+            if (colors.isDark) 0.34f else 0.06f + 0.05f * intensity
+        } else {
+            if (colors.isDark) 0.30f else 0.045f
+        }
         Modifier.drawBehind {
             val offset = 2.dp.toPx()
             drawRoundRect(
-                color = colors.shadow.copy(
-                    alpha = if (colors.isDark) 0.34f else 0.06f + 0.05f * intensity,
-                ),
+                color = colors.shadow.copy(alpha = baseAlpha),
                 topLeft = Offset(0f, offset),
                 size = Size(size.width, size.height),
                 cornerRadius = CornerRadius(tokens.cardCorner.toPx() + 2.dp.toPx()),
@@ -173,24 +157,32 @@ fun PhotidySurface(
         Modifier
     }
 
+    if (tokens.glass) {
+        PhotidyGlassSurface(
+            modifier = modifier
+                .then(softShadowModifier)
+                .then(clickableModifier),
+            shape = cornerShape,
+            tint = colors.glass(1.0f),
+            borderColor = colors.glassBorder,
+            borderWidth = tokens.borderWidth,
+            contentPadding = contentPadding,
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
+                content = content,
+            )
+        }
+        return
+    }
+
     Column(
         modifier = modifier
             .then(hardShadowModifier)
             .then(softShadowModifier)
             .clip(cornerShape)
-            .background(fill, cornerShape)
+            .background(SolidColor(colors.surface), cornerShape)
             .border(tokens.borderWidth, colors.glassBorder, cornerShape)
-            .drawWithContent {
-                drawContent()
-                if (tokens.glass) {
-                    drawLine(
-                        color = Color.White.copy(alpha = if (colors.isDark) 0.14f else 0.70f),
-                        start = Offset(0f, 0.6f),
-                        end = Offset(size.width, 0.6f),
-                        strokeWidth = 1f,
-                    )
-                }
-            }
             .then(clickableModifier)
             .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),

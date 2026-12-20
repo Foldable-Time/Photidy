@@ -75,13 +75,13 @@ feature/
 - **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射（`AiTagging`）与 9 语言搜索同义词（`AiTagKeywords`）是纯函数。可选 AI 默认关闭，默认档位为均衡。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表并映射为 36 个友好类别。切换档位或升级 `AiTagging.VERSION` 会丢弃旧标签并用新模型/新映射重新识别。
 - **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。搜索页进入时不自动聚焦输入框，不弹出输入法，点击搜索框后才获取焦点。
 - **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在后台为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
-- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；所有风格统一使用**纯色背景**（无网格/纸纹/云团/光池等装饰背景与常驻动画），每套只保留中性灰阶、一个强调色与 danger/success 两个语义色，风格差异来自强调色、中性色温、圆角、描边与字体。
-- **Liquid Glass**：已移除 Haze 实时背景模糊（见 ADR-014）；玻璃改为轻量半透明材质（半透明填充 + 顶边高光 + 细描边 + 柔和阴影），只用于卡片、按钮、分段控件与浮动底栏。底部导航的液滴指示器（`LiquidDropletIndicator`）支持点击弹簧位移，以及 Liquid Glass / Fluid Cloud 下手指横向拖动实时跟随、松手从指尖位置回弹吸附到目标标签；关闭动画时立即到位。
+- **视觉风格**：`photidyStyleTokens(style, dark)` 为五套风格提供完整令牌；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色，柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异来自强调色、中性色温、圆角、描边与字体。
+- **Liquid Glass**：已移除 Haze 实时模糊、AGSL 折射着色器、液滴指示器与所有拖动切换（见 ADR-014、ADR-016）；玻璃只是轻量半透明材质（半透明填充 + 顶边柔光 + 细描边），仅由 `PhotidyGlassSurface` 画两层平面色块。底部导航与分段控件选中态是静态色块，切换即时生效。
 - **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除与回弹；一次滑动提交只触发一次单脉冲震动（不再有阈值 + 提交双重震动）；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
-- **整理页手势**：照片下方不提供操作按钮，四个动作全部通过四向滑动完成。退出动效由单一 `exitProgress` 时间线驱动：删除=模糊揉皱 → 纸团抛物飞散（纸团层画在卡片模糊与圆角裁剪之外），保留=印章 → 滑出，收藏=上浮 + 心形/星芒，相册=3D 折叠。
-- **动效**：按压缩放、卡片动效与底栏选中位移都遵循 `PhotidyTheme.animationsEnabled`，关闭动画时立即到位。
-- **渲染性能**：高频动画值只在 `graphicsLayer` / 绘制阶段读取，避免逐帧重组；独立动画元素用 `.graphicsLayer()` 隔离合成层；高频路径避免渐变 `Brush` 与 `Modifier.shadow`，改用纯色与 `drawBehind` 轻量阴影；文字/图标颜色不做逐帧插值。实测底部标签切换 jank 从 41.19% 降到 3.48%（见 ADR-015）。
+- **整理页手势**：照片下方不提供操作按钮，四个动作全部通过四向滑动完成。拖动时照片上只画彩色边框与居中动作图标（删除 / 保留 / 收藏 / 相册），松手后卡片以 260ms 沿滑动方向滑出；不再有揉纸团、印章、粒子或 3D 折叠。
+- **动效**：按钮、底部标签、分段控件与页面切换均为即时状态切换，不做按压、滑动或淡入淡出动画；仅照片卡片退出、柱状图与卡片入场保留短过渡，并遵循 `PhotidyTheme.animationsEnabled` 与系统“减少动态效果”。
+- **渲染性能**：高频变化只在 `graphicsLayer` / 绘制阶段读取，避免逐帧重组；高频路径避免渐变 `Brush`、`Modifier.shadow` 与 RenderEffect/RuntimeShader，改用纯色、`drawBehind` 轻量阴影与单层静态渐变；文字/图标颜色不做逐帧插值。实测底部标签切换 jank 3.91%，p90 28ms（见 ADR-015、ADR-016）。
 - **视觉令牌**：颜色、间距、圆角、阴影、动效参数统一来自 `core:designsystem`，不在页面硬编码。
 
 ## 架构决策记录（ADR）
@@ -102,6 +102,10 @@ feature/
 
 1.2.2 仍有明显卡顿（底部标签切换 jank 41.19%，p90 69ms，p99 650ms），原因是 `animateFloatAsState` 的 `by` 委托在每帧触发重组、卡片 `Modifier.shadow`/渐变 `Brush` 重新生成 RenderNode、以及多处颜色 `animateColorAsState` 扩散无效。决策：动画状态改为在 `graphicsLayer` / `Canvas` 绘制阶段读取（避免重组）；每个动画元素单独 `.graphicsLayer()` 隔离合成层；高频路径用纯色和 `drawBehind` 轻量阴影替代渐变与 elevation；文字/图标颜色不做补间。参考外部液态分段控件仅用 CSS `transform` 过渡的做法——液态感来自短促带回弹的 `transform`/绘制变化，而不是逐帧重算布局与颜色。改造后同机实测 jank 3.48%，p90 28ms，p99 97ms。
 
+### ADR-016：放弃着色器玻璃与按钮动效，回归极简现代材质
+
+曾评估并验证开源液态玻璃方案：PrismalAGSL 需 Kotlin 2.4+、Kyant0 Backdrop 2.x 需 Kotlin 2.5/Compose 1.12，与当前 Kotlin 2.3.21 不自洽；本地 AGSL 折射着色器（含全屏背景采样版本与分析式版本）在模拟器上将底部标签切换 jank 抬到 15.76%–27.74%。用户明确要求“极简、好看、不占用机器资源”，按钮与切换也不需要动效。决策：彻底删除 RuntimeShader / RenderEffect / 背景采样 / `LiquidDropletIndicator` / 拖拽切换 / 按压缩放 / 页面过渡；改用 Tailwind 式设计令牌（中性灰阶、单强调色、细描边、20dp 大圆角、单层轻阴影）与静态双色渐变背景；玻璃仅为两层平面半透明材质；底部导航与分段控件选中态为静态色块，切换即时生效；滑动反馈回归彩色边框 + 居中动作图标 + 260ms 滑出。改造后 Liquid Glass 下同机实测 jank 3.91%，p90 28ms。
+
 ## 测试要求
 
 - 会话状态机、筛选、统计、设备库映射、去重与时间线的修改必须补充或更新单元测试
@@ -120,8 +124,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=15
-photidy.versionName=1.2.3
+photidy.versionCode=16
+photidy.versionName=1.2.4
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

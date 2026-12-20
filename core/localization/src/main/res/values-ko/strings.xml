@@ -299,8 +299,8 @@
     <string name="settings_style_cloud">플루이드 클라우드</string>
     <string name="settings_style_editorial">에디토리얼</string>
     <string name="settings_style_brutalist">네오 브루탈리즘</string>
-    <string name="settings_style_minimal_desc">깔끔한 기하학, 굵은 글씨, 날카로운 모서리.</string>
-    <string name="settings_style_glass_desc">Apple 스타일의 가벼운 소재, 부드러운 깊이와 흐르는 하이라이트.</string>
+    <string name="settings_style_minimal_desc">깔끔한 모던 카드, 굵은 글씨, 하나의 레드 포인트.</string>
+    <string name="settings_style_glass_desc">부드러운 반투명 유리, 은은한 하이라이트와 차분한 깊이.</string>
     <string name="settings_style_cloud_desc">깨끗한 단색 배경과 차분한 청록색 강조.</string>
     <string name="settings_style_editorial_desc">따뜻한 종이, 세리프 제목, 잡지 같은 고요함.</string>
     <string name="settings_style_brutalist_desc">굵은 잉크 테두리, 단단한 그림자, 강렬한 노란색 강조.</string>

@@ -299,8 +299,8 @@
     <string name="settings_style_cloud">Fluid Cloud</string>
     <string name="settings_style_editorial">Editorial</string>
     <string name="settings_style_brutalist">Neo-brutalista</string>
-    <string name="settings_style_minimal_desc">Geometría limpia, tipografía audaz y esquinas rectas.</string>
-    <string name="settings_style_glass_desc">Material translúcido al estilo Apple, profundidad suave y brillos fluidos.</string>
+    <string name="settings_style_minimal_desc">Tarjetas modernas y limpias, tipografía audaz y un acento rojo.</string>
+    <string name="settings_style_glass_desc">Vidrio translúcido suave con brillos delicados y profundidad serena.</string>
     <string name="settings_style_cloud_desc">Acento verde azulado sereno sobre un fondo sólido.</string>
     <string name="settings_style_editorial_desc">Papel cálido, titulares con serifa y calma de revista.</string>
     <string name="settings_style_brutalist_desc">Bordes de tinta gruesos, sombras duras y acento amarillo intenso.</string>

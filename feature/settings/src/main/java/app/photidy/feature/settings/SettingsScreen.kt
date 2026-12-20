@@ -730,12 +730,14 @@ private fun StylePreview(
     val preview = photidyStyleTokens(style, Theme.colors.isDark).colors
     val shape = RoundedCornerShape(
         when (style) {
-            VisualStyle.MINIMAL, VisualStyle.NEO_BRUTALIST -> 2.dp
+            VisualStyle.MINIMAL -> 8.dp
+            VisualStyle.NEO_BRUTALIST -> 2.dp
             VisualStyle.EDITORIAL -> 5.dp
             VisualStyle.LIQUID_GLASS -> 12.dp
             VisualStyle.FLUID_CLOUD -> 10.dp
         },
     )
+    val glassPreview = style == VisualStyle.LIQUID_GLASS || style == VisualStyle.FLUID_CLOUD
     Canvas(
         modifier = modifier
             .clip(shape)
@@ -746,28 +748,45 @@ private fun StylePreview(
             ),
     ) {
         drawRect(color = preview.background)
+        if (glassPreview) {
+            // Tiny warm/cool aura so the glass card preview reads as translucent glass.
+            val auraA = if (style == VisualStyle.LIQUID_GLASS) Color(0xFF8CC4FF) else Color(0xFF9FE7E0)
+            val auraB = if (style == VisualStyle.LIQUID_GLASS) Color(0xFFC9B4FF) else Color(0xFFBFD6FF)
+            val auraAlpha = if (preview.isDark) 0.42f else 0.65f
+            listOf(
+                Triple(auraA, Offset(size.width * 0.06f, size.height * 0.08f), size.width * 0.9f),
+                Triple(auraB, Offset(size.width * 0.94f, size.height * 0.22f), size.width * 0.8f),
+            ).forEach { (tint, center, radius) ->
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(tint.copy(alpha = auraAlpha), Color.Transparent),
+                        center = center,
+                        radius = radius,
+                    ),
+                    radius = radius,
+                    center = center,
+                )
+            }
+        }
         val cardLeft = size.width * 0.18f
         val cardTop = size.height * 0.22f
         val cardWidth = size.width * 0.64f
         val cardHeight = size.height * 0.58f
-        val cardFill = if (style == VisualStyle.LIQUID_GLASS || style == VisualStyle.FLUID_CLOUD) {
-            preview.glassSurface
-        } else {
-            preview.surface
-        }
+        val cardFill = if (glassPreview) preview.glassSurface else preview.surface
+        val cardRadius = androidx.compose.ui.geometry.CornerRadius(
+            when (style) {
+                VisualStyle.MINIMAL -> 7.dp.toPx()
+                VisualStyle.EDITORIAL -> 4.dp.toPx()
+                VisualStyle.LIQUID_GLASS -> 10.dp.toPx()
+                VisualStyle.FLUID_CLOUD -> 8.dp.toPx()
+                VisualStyle.NEO_BRUTALIST -> 0f
+            },
+        )
         drawRoundRect(
             color = cardFill,
             topLeft = Offset(cardLeft, cardTop),
             size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(
-                when (style) {
-                    VisualStyle.MINIMAL -> 2.dp.toPx()
-                    VisualStyle.EDITORIAL -> 4.dp.toPx()
-                    VisualStyle.LIQUID_GLASS -> 10.dp.toPx()
-                    VisualStyle.FLUID_CLOUD -> 8.dp.toPx()
-                    VisualStyle.NEO_BRUTALIST -> 0f
-                },
-            ),
+            cornerRadius = cardRadius,
         )
         if (style == VisualStyle.NEO_BRUTALIST) {
             drawRoundRect(
@@ -775,6 +794,14 @@ private fun StylePreview(
                 topLeft = Offset(cardLeft, cardTop),
                 size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+            )
+        } else if (glassPreview) {
+            drawRoundRect(
+                color = Color.White.copy(alpha = if (preview.isDark) 0.22f else 0.75f),
+                topLeft = Offset(cardLeft, cardTop),
+                size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
+                cornerRadius = cardRadius,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
             )
         }
         drawCircle(

@@ -87,7 +87,7 @@ Installation :
 - ❤️ **Favoris** : parcourez ce que vous aimez ou triez uniquement les favoris.
 - 🔎 **Détail de la photo** : ouvrez n’importe quelle photo en plein écran avec zoom à deux doigts, double-tap et déplacement.
 - 🔁 **Bibliothèques interchangeables** : passez à tout moment de la bibliothèque de l’appareil à celle de démonstration ; le choix survit aux redémarrages.
-- 💫 **Sensation de balayage** : plus de grands badges de direction — la photo réagit elle-même (supprimer se floute, se froisse en boule de papier puis est lancée, garder reçoit un seul tampon à coche puis glisse, favori s’envole avec des cœurs de couleur d’accent, album se replie), avec une seule vibration courte par geste, désactivable dans Réglages.
+- 💫 **Sensation de balayage** : chaque direction affiche une bordure colorée et l’icône correspondante sur la photo (supprimer, garder, favori, album), puis la carte glisse proprement ; avec une seule vibration courte par geste, désactivable dans Réglages.
 
 ### 🧠 Tri intelligent
 
@@ -98,9 +98,9 @@ Installation :
 
 ### 🎨 Apparence et langue
 
-- 🌗 **Cinq styles visuels** : Swiss Minimal, Liquid Glass (matière translucide légère avec indicateurs de goutte glissants et déplaçables), Fluid Cloud, Editorial et Neo-Brutalist. Chaque style utilise un fond uni épuré et une seule couleur d’accent, et change instantanément.
+- 🌗 **Cinq styles visuels** : Swiss Minimal, Liquid Glass (matière translucide douce avec reflets légers), Fluid Cloud, Éditorial et Néo-brutaliste. Chaque style utilise un fond propre avec une seule couleur d’accent, sans animation décorative, et change instantanément.
 - 🌙 **Mode sombre** : suivre le système, clair ou sombre.
-- 🫧 **Mouvement sobre** : retour au toucher, entrée des cartes et barres qui poussent, en respectant le réglage système « réduire les animations ».
+- 🫧 **Calme par défaut** : aucun bouton, onglet ou effet décoratif animé — seulement de courtes transitions de barres et de cartes respectant « réduire les animations ».
 - 🌍 **9 langues** : chinois simplifié, chinois traditionnel, anglais, allemand, japonais, coréen, espagnol, français et italien. La langue de l’app peut différer de celle du système.
 
 ## 🔒 Confidentialité et autorisations

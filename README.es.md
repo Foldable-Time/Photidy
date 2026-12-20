@@ -87,7 +87,7 @@ Instalación:
 - ❤️ **Favoritos**: revisa lo que te gustó u ordena solo los favoritos.
 - 🔎 **Detalle de la foto**: abre cualquier foto a pantalla completa con zoom de pinza, doble toque y desplazamiento.
 - 🔁 **Bibliotecas intercambiables**: pasa en cualquier momento entre la biblioteca del dispositivo y la de demostración; la elección sobrevive a los reinicios.
-- 💫 **Sensación al deslizar**: sin insignias de dirección grandes: la foto reacciona (borrar se desenfoca, se arruga en una bola de papel y se lanza, conservar recibe un único sello de marca y se desliza fuera, favorito flota con corazones del color de acento, álbum se pliega), con una sola vibración breve por gesto que se puede apagar en Ajustes.
+- 💫 **Sensación al deslizar**: cada dirección muestra un borde de color y su icono sobre la foto (borrar, conservar, favorito, álbum) y luego la tarjeta se desliza fuera con limpieza; con una sola vibración breve por gesto que se puede apagar en Ajustes.
 
 ### 🧠 Orden inteligente
 
@@ -98,9 +98,9 @@ Instalación:
 
 ### 🎨 Aspecto e idioma
 
-- 🌗 **Cinco estilos visuales**: Swiss Minimal, Liquid Glass (material translúcido ligero con indicadores de gota deslizantes y arrastrables), Fluid Cloud, Editorial y Neo-Brutalist. Todos usan un fondo sólido limpio con un solo color de acento y cambian al instante.
+- 🌗 **Cinco estilos visuales**: Swiss Minimal, Liquid Glass (material translúcido suave con brillos delicados), Fluid Cloud, Editorial y Neo-Brutalista. Cada estilo usa un fondo limpio con un solo color de acento, sin movimiento decorativo, y cambia al instante.
 - 🌙 **Modo oscuro**: seguir al sistema, claro u oscuro.
-- 🫧 **Movimiento contenido**: respuesta al pulsar, entrada de tarjetas y barras que crecen, respetando el ajuste del sistema “reducir movimiento”.
+- 🫧 **Calma por defecto**: sin botones, pestañas ni efectos decorativos animados; solo transiciones breves de barras y tarjetas que respetan “reducir movimiento”.
 - 🌍 **9 idiomas**: chino simplificado, chino tradicional, inglés, alemán, japonés, coreano, español, francés e italiano. El idioma de la app puede ser distinto del sistema.
 
 ## 🔒 Privacidad y permisos

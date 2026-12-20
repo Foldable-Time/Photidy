@@ -87,7 +87,7 @@ Installation:
 - ❤️ **Favoriten**: Lieblingsfotos ansehen oder nur Favoriten aufräumen.
 - 🔎 **Foto-Detail**: jedes Foto im Vollbild mit Zwei-Finger-Zoom, Doppeltipp-Zoom und Verschieben.
 - 🔁 **Wechselbare Bibliotheken**: jederzeit zwischen Gerätebibliothek und Demo-Bibliothek wechseln; die Wahl bleibt nach Neustarts erhalten.
-- 💫 **Wischgefühl**: keine großen Richtungs-Badges mehr – das Foto selbst reagiert (Löschen wird unscharf, zerknüllt sich zu einem Papierball und wird weggeworfen, Behalten bekommt einen einzelnen Haken-Stempel und gleitet hinaus, Favorit schwebt mit Akzent-Herzen nach oben, Album klappt zusammen); eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
+- 💫 **Wischgefühl**: jede Richtung zeigt einen klaren farbigen Rahmen und das passende Symbol auf dem Foto (Löschen, Behalten, Favorit, Album), danach gleitet die Karte sauber hinaus; eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
 
 ### 🧠 Intelligentes Aufräumen
 
@@ -98,9 +98,9 @@ Installation:
 
 ### 🎨 Aussehen und Sprache
 
-- 🌗 **Fünf visuelle Stile**: Swiss Minimal, Liquid Glass (leichtes durchscheinendes Material mit gleitenden, ziehbaren Tropfen-Indikatoren), Fluid Cloud, Editorial und Neo-Brutalist. Jeder Stil nutzt einen klaren Volltonhintergrund mit einer Akzentfarbe und wechselt sofort.
+- 🌗 **Fünf visuelle Stile**: Swiss Minimal, Liquid Glass (weiches durchscheinendes Material mit sanften Glanzlichtern), Fluid Cloud, Editorial und Neo-Brutalist. Jeder Stil nutzt einen klaren Hintergrund mit einer Akzentfarbe, ganz ohne dekorative Bewegung, und wechselt sofort.
 - 🌙 **Dunkelmodus**: System, hell oder dunkel.
-- 🫧 **Zurückhaltende Bewegung**: Druckfeedback, Kartenauftritte und wachsende Balken, die die Systemeinstellung „Bewegung reduzieren“ respektieren.
+- 🫧 **Standardmäßig ruhig**: keine animierten Buttons, Tabs oder Dekoeffekte – nur kurze Balken- und Kartenübergänge, die „Bewegung reduzieren“ respektieren.
 - 🌍 **9 Sprachen**: Vereinfachtes Chinesisch, Traditionelles Chinesisch, Englisch, Deutsch, Japanisch, Koreanisch, Spanisch, Französisch, Italienisch. Die App-Sprache kann von der Systemsprache abweichen.
 
 ## 🔒 Datenschutz und Berechtigungen

@@ -10,7 +10,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,8 +51,8 @@ data class PhotidySegment<T>(
 )
 
 /**
- * Segmented control with a liquid droplet selection that stretches, leaves a trailing blob
- * and springs into place. The track is a lightweight translucent material, no real-time blur.
+ * Segmented control with a plain selected pill. Selection switches instantly; there is no
+ * sliding indicator and no per-frame animation.
  */
 @Composable
 fun <T> PhotidySegmentedControl(
@@ -62,40 +64,9 @@ fun <T> PhotidySegmentedControl(
     if (options.isEmpty()) return
     val colors = PhotidyTheme.colors
     val tokens = PhotidyTheme.style
-    val animations = PhotidyTheme.animationsEnabled
-    val intensity = PhotidyTheme.effectIntensity
-    val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
+    val pillShape = if (tokens.glass) CircleShape else RoundedCornerShape(tokens.smallCorner)
 
-    val containerModifier = Modifier
-        .clip(CircleShape)
-        .background(
-            if (tokens.glass) colors.glass(0.85f) else colors.backgroundSecondary.copy(alpha = 0.65f),
-            CircleShape,
-        )
-        .border(tokens.borderWidth, colors.glassBorder, CircleShape)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(containerModifier)
-            .padding(4.dp),
-    ) {
-        LiquidDropletIndicator(
-            itemCount = options.size,
-            selectedIndex = selectedIndex,
-            modifier = Modifier.matchParentSize(),
-            liquid = tokens.glass,
-            animated = animations,
-            highlightColor = Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.72f),
-            baseColor = colors.accentSoft,
-            rimColor = Color.White.copy(alpha = if (colors.isDark) 0.18f else 0.70f),
-            glowColor = if (tokens.glass) {
-                colors.accent.copy(alpha = 0.22f + 0.16f * intensity)
-            } else {
-                Color.Black.copy(alpha = 0.10f)
-            },
-            horizontalInsetFraction = 0.045f,
-        )
+    val row: @Composable BoxScope.() -> Unit = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -103,13 +74,15 @@ fun <T> PhotidySegmentedControl(
         ) {
             options.forEach { option ->
                 val isSelected = option.value == selected
-                // The droplet carries the motion; text colour switches immediately to avoid
-                // recomposing every segment on each animation frame.
-                val textColor = if (isSelected) colors.textPrimary else colors.textSecondary
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 38.dp)
+                        .clip(pillShape)
+                        .background(
+                            color = if (isSelected) colors.surface else Color.Transparent,
+                            shape = pillShape,
+                        )
                         .selectable(
                             selected = isSelected,
                             role = Role.RadioButton,
@@ -121,13 +94,36 @@ fun <T> PhotidySegmentedControl(
                     Text(
                         text = option.label,
                         style = MaterialTheme.typography.labelMedium,
-                        color = textColor,
+                        color = if (isSelected) colors.textPrimary else colors.textSecondary,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                     )
                 }
             }
         }
+    }
+
+    if (tokens.glass) {
+        PhotidyGlassSurface(
+            modifier = modifier.fillMaxWidth(),
+            shape = CircleShape,
+            tint = colors.glass(1.05f),
+            borderColor = colors.glassBorder,
+            borderWidth = tokens.borderWidth,
+            contentPadding = PaddingValues(4.dp),
+        ) {
+            Box(modifier = Modifier.fillMaxWidth(), content = row)
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(pillShape)
+                .background(colors.backgroundSecondary.copy(alpha = 0.8f), pillShape)
+                .border(tokens.borderWidth, colors.glassBorder, pillShape)
+                .padding(4.dp),
+            content = row,
+        )
     }
 }
 
@@ -140,18 +136,10 @@ fun PhotidyChip(
     enabled: Boolean = true,
 ) {
     val colors = PhotidyTheme.colors
-    val animations = PhotidyTheme.animationsEnabled
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && animations) 0.96f else 1f,
-        animationSpec = tween(durationMillis = if (animations) 110 else 0),
-        label = "chip-press",
-    )
     val background = when {
         !enabled -> colors.surface.copy(alpha = 0.18f)
         selected -> colors.accentSoft
-        else -> colors.surface.copy(alpha = 0.35f)
+        else -> colors.surface
     }
     val borderColor = if (selected && enabled) {
         colors.accent.copy(alpha = 0.35f)
@@ -161,10 +149,6 @@ fun PhotidyChip(
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .clip(CircleShape)
             .background(background, CircleShape)
             .border(1.dp, borderColor, CircleShape)
@@ -172,7 +156,6 @@ fun PhotidyChip(
                 selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,
-                interactionSource = interactionSource,
                 onClick = onClick,
             )
             .padding(horizontal = PhotidySpacing.lg, vertical = PhotidySpacing.xs),

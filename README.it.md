@@ -87,7 +87,7 @@ Installazione:
 - ❤️ **Preferiti**: sfoglia ciò che ami o riordina solo i preferiti.
 - 🔎 **Dettaglio foto**: apri qualsiasi foto a schermo intero con zoom a due dita, doppio tocco ed è possibile spostarla.
 - 🔁 **Librerie intercambiabili**: passa in qualsiasi momento tra libreria del dispositivo e libreria demo; la scelta sopravvive ai riavvii.
-- 💫 **Sensazione dello swipe**: niente più grandi badge di direzione: reagisce la foto stessa (elimina si sfoca, si accartoccia in una pallina di carta e viene lanciata via, tieni riceve un unico timbro con spunta e scivola via, preferito sale con cuori del colore d’accento, album si piega), con una sola breve vibrazione per gesto, disattivabile nelle Impostazioni.
+- 💫 **Sensazione dello swipe**: ogni direzione mostra un bordo colorato e l’icona corrispondente sulla foto (elimina, tieni, preferito, album), poi la scheda scorre via con pulizia; con una sola breve vibrazione per gesto, disattivabile nelle Impostazioni.
 
 ### 🧠 Riordino intelligente
 
@@ -98,9 +98,9 @@ Installazione:
 
 ### 🎨 Aspetto e lingua
 
-- 🌗 **Cinque stili visivi**: Swiss Minimal, Liquid Glass (materiale traslucido leggero con indicatori a goccia scorrevoli e trascinabili), Fluid Cloud, Editorial e Neo-Brutalist. Ogni stile usa uno sfondo tinta unita pulito e un solo colore d’accento, e cambia all’istante.
+- 🌗 **Cinque stili visivi**: Swiss Minimal, Liquid Glass (materiale traslucido morbido con riflessi delicati), Fluid Cloud, Editoriale e Neo-brutalista. Ogni stile usa uno sfondo pulito con un solo colore d’accento, senza animazioni decorative, e cambia all’istante.
 - 🌙 **Modalità scura**: segui il sistema, chiaro o scuro.
-- 🫧 **Movimento sobrio**: feedback alla pressione, ingresso delle card e barre che crescono, rispettando l’impostazione di sistema «riduci animazioni».
+- 🫧 **Calma di default**: nessun pulsante, scheda o effetto decorativo animato, solo brevi transizioni di barre e card che rispettano «riduci animazioni».
 - 🌍 **9 lingue**: cinese semplificato, cinese tradizionale, inglese, tedesco, giapponese, coreano, spagnolo, francese e italiano. La lingua dell’app può essere diversa da quella di sistema.
 
 ## 🔒 Privacy e autorizzazioni

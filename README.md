@@ -87,7 +87,7 @@ Installing:
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
 - 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
-- 💫 **Swipe feel**: no bulky direction badges — the photo itself reacts (delete blurs, crumples into a paper ball and is tossed away, keep gets a single check stamp and slides out, favourite floats up with accent hearts, album folds away), with one short vibration per swipe that can be turned off in Settings.
+- 💫 **Swipe feel**: each direction shows a clear coloured border and a matching action icon on the photo (delete, keep, favourite, album), then the card slides away cleanly — no gimmicks, with one short vibration per swipe that can be turned off in Settings.
 
 ### 🧠 Smart tidying
 
@@ -98,9 +98,9 @@ Installing:
 
 ### 🎨 Look and language
 
-- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (lightweight translucent material with sliding, draggable droplet indicators), Fluid Cloud, Editorial and Neo-Brutalist. Every style uses a clean solid background with one accent colour and switches instantly.
+- 🌗 **Five visual styles**: Swiss Minimal, Liquid Glass (soft translucent material with gentle highlights), Fluid Cloud, Editorial and Neo-Brutalist. Every style uses a clean background with one accent colour and switches instantly, with no decorative motion.
 - 🌙 **Dark mode**: follow system, light or dark.
-- 🫧 **Restrained motion**: press feedback, card entrances and growing bars that respect the system “reduce motion” setting.
+- 🫧 **Calm by default**: no animated buttons, tabs or decorative effects — only short bar and card transitions that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.
 
 ## 🔒 Privacy and permissions

@@ -299,8 +299,8 @@
     <string name="settings_style_cloud">フルイドクラウド</string>
     <string name="settings_style_editorial">エディトリアル</string>
     <string name="settings_style_brutalist">ネオ・ブルータリズム</string>
-    <string name="settings_style_minimal_desc">端正な幾何学、太い文字、鋭い角。</string>
-    <string name="settings_style_glass_desc">Apple 風の軽やかな素材、柔らかな奥行きと流れる光。</string>
+    <string name="settings_style_minimal_desc">端正なモダンカード、太い文字、赤のワンアクセント。</string>
+    <string name="settings_style_glass_desc">柔らかな半透明ガラス、控えめなハイライトと落ち着いた奥行き。</string>
     <string name="settings_style_cloud_desc">澄んだ単色背景と落ち着いた青緑のアクセント。</string>
     <string name="settings_style_editorial_desc">温かな紙、セリフ見出し、雑誌のような静けさ。</string>
     <string name="settings_style_brutalist_desc">太いインクの縁取り、硬い影、鮮やかな黄色。</string>

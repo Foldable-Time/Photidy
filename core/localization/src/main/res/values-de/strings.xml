@@ -299,8 +299,8 @@
     <string name="settings_style_cloud">Fluid Cloud</string>
     <string name="settings_style_editorial">Editorial</string>
     <string name="settings_style_brutalist">Neo-Brutalist</string>
-    <string name="settings_style_minimal_desc">Klare Geometrie, kräftige Schrift, scharfe Kanten.</string>
-    <string name="settings_style_glass_desc">Leichtes Material im Apple-Stil, weiche Tiefe, fließende Glanzlichter.</string>
+    <string name="settings_style_minimal_desc">Klare moderne Karten, kräftige Schrift, ein roter Akzent.</string>
+    <string name="settings_style_glass_desc">Weiches durchscheinendes Glas mit sanften Glanzlichtern und ruhiger Tiefe.</string>
     <string name="settings_style_cloud_desc">Ruhiger Petrol-Akzent auf klarer Volltonfläche.</string>
     <string name="settings_style_editorial_desc">Warmes Papier, Serifentitel, ruhiges Magazinlayout.</string>
     <string name="settings_style_brutalist_desc">Dicke Tuschekanten, harte Schatten, kräftiger gelber Akzent.</string>
