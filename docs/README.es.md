@@ -70,14 +70,14 @@ Consigue el último `Photidy-x.y.z.apk` en **[Releases](https://github.com/Folda
 | --- | --- |
 | 📱 Android | Android 10 (API 29) o superior |
 | 📦 Paquete | Un APK universal para arm64-v8a / armeabi-v7a / x86 / x86_64 |
-| 🚀 Primer inicio | Concede acceso a fotos o prueba primero la biblioteca de demostración incluida |
+| 🚀 Primer inicio | Concede acceso a las fotos y ordena las tuyas |
 | 💚 Precio | Gratis para siempre. Sin cuenta, anuncios ni compras dentro de la app |
 
 Instalación:
 
 1. Descarga el APK en tu teléfono.
 2. Si Android lo pide, permite que tu navegador o administrador de archivos instale apps de fuentes desconocidas.
-3. Inicia Photidy y sigue el aviso de permiso de fotos. Puedes rechazarlo y seguir usando la biblioteca de demostración; la fuente se puede cambiar después en Ajustes.
+3. Inicia Photidy y permite el acceso a las fotos cuando se solicite. Tus fotos permanecen por completo en tu dispositivo.
 
 > Las compilaciones oficiales están firmadas con la clave del proyecto. Si una compilación no tiene secretos de firma configurados, su nombre termina en `-debug-signed` y es solo para pruebas.
 
@@ -98,7 +98,7 @@ Instalación:
 - 🔍 **Búsqueda**: por nombre de archivo, nombre de álbum, fecha (como `2026-11`) o contenido de la imagen. Con la IA local opcional activada, palabras como “gato”, “playa” o “coche” encuentran fotos que coincidan, con sinónimos en 9 idiomas.
 - ❤️ **Favoritos**: revisa lo que te gustó u ordena solo los favoritos.
 - 🔎 **Detalle de la foto**: abre cualquier foto a pantalla completa con zoom de pinza, doble toque y desplazamiento.
-- 🔁 **Bibliotecas intercambiables**: pasa en cualquier momento entre la biblioteca del dispositivo y la de demostración; la elección sobrevive a los reinicios.
+- 🔁 **Elige tus álbumes**: elige en Ajustes qué álbumes del dispositivo ordena Photidy; tu selección se conserva tras reiniciar.
 - 💫 **Sensación al deslizar**: cada dirección muestra un borde de color y su icono sobre la foto (borrar, conservar, favorito, álbum) y luego la tarjeta se desliza fuera con limpieza; con una sola vibración breve por gesto que se puede apagar en Ajustes.
 
 ### 🧠 Orden inteligente
@@ -152,6 +152,13 @@ Sí, está desactivada por defecto. No se descarga nada hasta que la activas, y 
 
 **¿Por qué aparece “origen desconocido” al instalar?** ⚠️
 El APK viene directamente de GitHub Releases, no de una tienda de apps, así que Android pide una confirmación puntual.
+
+## ⚠️ Limitaciones conocidas
+
+- En Android 14+ con «seleccionar solo fotos», Photidy solo ve y ordena las fotos compartidas; el resto queda oculto en todas las pantallas.
+- La eliminación pasa por la papelera del sistema Android. Poder restaurar dentro del plazo depende de la versión de Android y de los ajustes del sistema.
+- El escaneo de la biblioteca admite hasta 20.000 fotos y 200 álbumes; lo que exceda no se carga.
+- Mover a un álbum requiere Android 11+ y un álbum del sistema escribible; en Android 10 el movimiento solo se guarda como plan.
 
 ## 🧑‍💻 Para desarrolladores
 

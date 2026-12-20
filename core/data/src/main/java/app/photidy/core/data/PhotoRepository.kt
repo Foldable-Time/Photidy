@@ -6,8 +6,8 @@ import app.photidy.core.model.Album
 import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AiTag
 import app.photidy.core.model.AiTagging
+import app.photidy.core.model.AppSettings
 import app.photidy.core.model.GestureAction
-import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.LibrarySnapshot
 import app.photidy.core.model.PhotoDecision
 import app.photidy.core.model.PhotoFilter
@@ -17,24 +17,29 @@ import app.photidy.core.model.PhotoState
 import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SessionEngine
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
  * Single source of truth for the photo list and the user's review decisions.
  *
- * Two catalogs are supported: the deterministic demo library used before device access is
- * granted, and the read-only MediaStore catalog. Every action still only writes local review
- * state; no file is ever modified or deleted in this phase.
+ * The catalog is read-only MediaStore data, narrowed to the albums the user chose to keep.
+ * Every action only writes local review state; no file is modified or deleted except through
+ * the system confirmation sheets triggered by the UI.
  */
 /** Snapshot of the active photo source, used by Home and Settings. */
 data class LibraryState(
-    val mode: LibraryMode = LibraryMode.DEMO,
     val hasAccess: Boolean = false,
     /** False when only the per-item "selected photos" grant is held. */
     val hasFullAccess: Boolean = false,
@@ -53,46 +58,73 @@ data class AlbumMove(
 )
 
 class PhotoRepository(
-    private val store: LibraryStore,
+    private val store: SnapshotStore,
     private val mediaLibrary: MediaLibrary,
     private val mediaEditor: MediaEditor,
+    settings: Flow<AppSettings>,
     private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
 
-    private val demoPhotos: List<PhotoItem> = DemoLibrary.createPhotos(now())
-
-    private val mode = MutableStateFlow(LibraryMode.DEMO)
     private val deviceLibrary = MutableStateFlow(DeviceLibrary())
     private val deviceScanning = MutableStateFlow(false)
     private val deviceAccess = MutableStateFlow(mediaLibrary.hasAccess())
     private val deviceFullAccess = MutableStateFlow(mediaLibrary.hasFullAccess())
     private val trash = MutableStateFlow(TrashSummary())
+    private var rescanJob: Job? = null
+
+    @Volatile
+    private var rescanPending = false
+
+    private val photosCacheLock = Any()
+    private var cachedCatalog: List<PhotoItem>? = null
+    private var cachedStates: Map<String, PhotoState>? = null
+    private var cachedPhotos: List<PhotoWithState> = emptyList()
+
+    /** Albums the user excluded; updated from settings without rescanning MediaStore. */
+    private val excludedAlbums: StateFlow<Set<String>> = settings
+        .map { it.excludedAlbumIds }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    private val visibleLibrary: StateFlow<DeviceLibrary> = combine(
+        deviceLibrary,
+        excludedAlbums,
+    ) { device, excluded ->
+        filterDeviceLibrary(device, excluded)
+    }.stateIn(scope, SharingStarted.Eagerly, DeviceLibrary())
 
     /** Deleted media still restorable from Android's own trash. */
     val trashed: StateFlow<TrashSummary> = trash
 
     val snapshot: Flow<LibrarySnapshot> = store.snapshot
 
-    val catalog: StateFlow<List<PhotoItem>> = combine(mode, deviceLibrary) { currentMode, device ->
-        if (currentMode == LibraryMode.DEVICE) device.photos else demoPhotos
-    }.stateIn(scope, SharingStarted.Eagerly, demoPhotos)
+    val catalog: StateFlow<List<PhotoItem>> = visibleLibrary
+        .map { it.photos }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val albums: StateFlow<List<Album>> = combine(mode, deviceLibrary) { currentMode, device ->
-        if (currentMode == LibraryMode.DEVICE) device.albums else DemoLibrary.albums
-    }.stateIn(scope, SharingStarted.Eagerly, DemoLibrary.albums)
+    /** Albums included in tidying, i.e. the ones the user did not leave out. */
+    val albums: StateFlow<List<Album>> = visibleLibrary
+        .map { it.albums }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val libraryMode: StateFlow<LibraryMode> = mode
+    /** Every device album, including excluded ones, for the album picker and move targets. */
+    val allAlbums: StateFlow<List<Album>> = deviceLibrary
+        .map { it.albums }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Fast lookup for screens that resolve individual queue entries. */
+    val photoIndex: StateFlow<Map<String, PhotoItem>> = catalog
+        .map { items -> items.associateBy { it.id } }
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     val libraryState: StateFlow<LibraryState> = combine(
-        mode,
         deviceLibrary,
         deviceScanning,
         deviceAccess,
         deviceFullAccess,
-    ) { currentMode, device, scanning, access, fullAccess ->
+    ) { device, scanning, access, fullAccess ->
         LibraryState(
-            mode = currentMode,
             hasAccess = access,
             hasFullAccess = fullAccess,
             devicePhotoCount = device.photos.size,
@@ -108,26 +140,83 @@ class PhotoRepository(
         ),
     )
 
-    val photos: Flow<List<PhotoWithState>> = combine(snapshot, catalog) { snapshot, photos ->
-        snapshot.toPhotoWithStates(photos)
+    /**
+     * One shared off-main list for every screen. Unchanged [PhotoWithState] entries are reused
+     * across snapshots, so one swipe only allocates the card whose state actually changed.
+     */
+    val photos: StateFlow<List<PhotoWithState>> = combine(snapshot, catalog) { snap, items ->
+        buildPhotoList(items, snap.states)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    init {
+        runCatching { mediaLibrary.registerMediaObserver { scheduleRescan() } }
+        scope.launch {
+            excludedAlbums.collect { excluded -> pruneSessionForExclusions(excluded) }
+        }
+        if (deviceAccess.value) refreshDeviceLibrary()
     }
 
-    fun hasDeviceAccess(): Boolean = mediaLibrary.hasAccess()
+    private suspend fun pruneSessionForExclusions(excluded: Set<String>) {
+        if (excluded.isEmpty()) return
+        val removed = deviceLibrary.value.photos
+            .asSequence()
+            .filter { it.albumId in excluded }
+            .mapTo(HashSet()) { it.id }
+        if (removed.isEmpty()) return
+        store.update { snapshot -> SessionEngine.removeFromQueue(snapshot, removed) }
+    }
 
-    fun hasFullDeviceAccess(): Boolean = mediaLibrary.hasFullAccess()
+    private suspend fun pruneSessionToCatalog() {
+        if (!deviceAccess.value) return
+        val excluded = excludedAlbums.value
+        val validIds = HashSet<String>(deviceLibrary.value.photos.size)
+        deviceLibrary.value.photos.forEach { photo ->
+            if (photo.albumId !in excluded) validIds += photo.id
+        }
+        store.update { snapshot ->
+            val session = snapshot.session ?: return@update snapshot
+            val missing = session.queue.filterTo(HashSet()) { it !in validIds }
+            if (missing.isEmpty()) snapshot else SessionEngine.removeFromQueue(snapshot, missing)
+        }
+    }
 
-    /**
-     * Applies the persisted library preference. The device catalog is re-queried when access
-     * is available, so a source switch or a permission grant is reflected immediately.
-     */
-    fun applyMode(newMode: LibraryMode) {
-        mode.value = newMode
-        deviceAccess.value = mediaLibrary.hasAccess()
-        deviceFullAccess.value = mediaLibrary.hasFullAccess()
-        if (newMode == LibraryMode.DEVICE && deviceAccess.value) {
+    private fun buildPhotoList(
+        items: List<PhotoItem>,
+        states: Map<String, PhotoState>,
+    ): List<PhotoWithState> = synchronized(photosCacheLock) {
+        if (cachedCatalog === items && cachedStates === states) return cachedPhotos
+        val sameCatalog = cachedCatalog === items
+        val previousPhotos = cachedPhotos
+        val previousStates = cachedStates
+        val next = ArrayList<PhotoWithState>(items.size)
+        for (index in items.indices) {
+            val photo = items[index]
+            val state = states[photo.id] ?: PhotoState.Initial
+            val previous = if (sameCatalog && index < previousPhotos.size) previousPhotos[index] else null
+            val reuse = previous != null &&
+                previous.photo === photo &&
+                (previousStates?.get(photo.id) ?: PhotoState.Initial) === state
+            next += if (reuse) previous!! else PhotoWithState(photo, state)
+        }
+        cachedCatalog = items
+        cachedStates = states
+        cachedPhotos = next
+        next
+    }
+
+    /** Writes pending session and review state while the app leaves the foreground. */
+    fun flush() {
+        store.flushAsync()
+    }
+
+    /** Called on resume: only re-reads MediaStore when the permission state changed. */
+    fun refreshIfAccessChanged() {
+        if (
+            mediaLibrary.hasAccess() != deviceAccess.value ||
+            mediaLibrary.hasFullAccess() != deviceFullAccess.value
+        ) {
             refreshDeviceLibrary()
-        } else if (newMode == LibraryMode.DEMO) {
-            trash.value = TrashSummary()
         }
     }
 
@@ -135,20 +224,41 @@ class PhotoRepository(
     fun refreshDeviceLibrary() {
         deviceAccess.value = mediaLibrary.hasAccess()
         deviceFullAccess.value = mediaLibrary.hasFullAccess()
-        if (!deviceAccess.value || deviceScanning.value) return
+        if (!deviceAccess.value) {
+            deviceLibrary.value = DeviceLibrary()
+            trash.value = TrashSummary()
+            return
+        }
+        if (deviceScanning.value) {
+            rescanPending = true
+            return
+        }
         scope.launch {
             deviceScanning.value = true
             try {
-                // Pages arrive while the cursor is still open, so the first photos show up
-                // long before a very large library finishes scanning.
-                deviceLibrary.value = mediaLibrary.load { partial ->
-                    deviceLibrary.value = partial
-                }
-                // Deletions land in Android's trash, so the count is refreshed with each scan.
-                trash.value = mediaLibrary.trashedSummary()
+                do {
+                    rescanPending = false
+                    // Pages arrive while the cursor is still open, so the first photos show up
+                    // long before a very large library finishes scanning.
+                    deviceLibrary.value = mediaLibrary.load { partial ->
+                        deviceLibrary.value = partial
+                    }
+                    // Deletions land in Android's trash, so the count is refreshed with each scan.
+                    trash.value = mediaLibrary.trashedSummary()
+                } while (rescanPending)
+                pruneSessionToCatalog()
             } finally {
                 deviceScanning.value = false
             }
+        }
+    }
+
+    private fun scheduleRescan() {
+        if (!deviceAccess.value) return
+        rescanJob?.cancel()
+        rescanJob = scope.launch {
+            delay(OBSERVER_DEBOUNCE_MS)
+            refreshDeviceLibrary()
         }
     }
 
@@ -163,6 +273,8 @@ class PhotoRepository(
     suspend fun completeDeletion(ids: Set<String>) {
         if (ids.isEmpty()) return
         store.update { snapshot -> SessionEngine.forgetPhotos(snapshot, ids) }
+        // Deletion is irreversible without the system trash, so persist it immediately.
+        store.flushAsync()
         refreshDeviceLibrary()
     }
 
@@ -173,7 +285,7 @@ class PhotoRepository(
     fun albumMoveRequest(photoId: String, albumId: String): AlbumMove? {
         val photo = catalog.value.firstOrNull { it.id == photoId } ?: return null
         val uri = photo.contentUri?.let(Uri::parse) ?: return null
-        val album = albums.value.firstOrNull { it.id == albumId } ?: return null
+        val album = allAlbums.value.firstOrNull { it.id == albumId } ?: return null
         val path = album.relativePath ?: return null
         val request = mediaEditor.writeRequest(listOf(uri))
         if (request !is MediaRequest.Confirmation) return null
@@ -197,6 +309,7 @@ class PhotoRepository(
                     snapshot
                 }
             }
+            store.flushAsync()
             refreshDeviceLibrary()
         }
         return moved
@@ -223,6 +336,7 @@ class PhotoRepository(
                 SessionEngine.startSession(snapshot, queue, filter, now())
             }
         }
+        if (count > 0) store.flushAsync()
         return count
     }
 
@@ -268,30 +382,24 @@ class PhotoRepository(
     /** Applies the deletion flag to several photos in one write. */
     suspend fun markManyForDeletion(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
-        store.update { snapshot ->
-            var states = snapshot.states
-            photoIds.forEach { id ->
-                val current = states[id] ?: PhotoState.Initial
-                if (current.decision != PhotoDecision.DELETE_CANDIDATE) {
-                    states = states + (id to current.copy(decision = PhotoDecision.DELETE_CANDIDATE))
-                }
+        updateStates(photoIds) { current ->
+            if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
+                current
+            } else {
+                current.copy(decision = PhotoDecision.DELETE_CANDIDATE)
             }
-            if (states == snapshot.states) snapshot else snapshot.copy(states = states)
         }
     }
 
     /** Clears the deletion flag without marking the photo as reviewed. */
     suspend fun clearDeleteFlags(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
-        store.update { snapshot ->
-            var states = snapshot.states
-            photoIds.forEach { id ->
-                val current = states[id] ?: return@forEach
-                if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
-                    states = states + (id to current.copy(decision = PhotoDecision.UNREVIEWED))
-                }
+        updateStates(photoIds) { current ->
+            if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
+                current.copy(decision = PhotoDecision.UNREVIEWED)
+            } else {
+                current
             }
-            if (states == snapshot.states) snapshot else snapshot.copy(states = states)
         }
     }
 
@@ -304,35 +412,24 @@ class PhotoRepository(
     /** Keeps the photos: removes them from the delete list and marks them reviewed as kept. */
     suspend fun markSelectedAsKept(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
-        store.update { snapshot ->
-            var states = snapshot.states
-            photoIds.forEach { id ->
-                val current = snapshot.states[id] ?: PhotoState.Initial
-                if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
-                    states = states + (id to current.copy(decision = PhotoDecision.KEPT))
-                }
+        updateStates(photoIds) { current ->
+            if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
+                current.copy(decision = PhotoDecision.KEPT)
+            } else {
+                current
             }
-            snapshot.copy(states = states)
         }
     }
 
     /** Restores photos to the untouched state so they can be reviewed again later. */
     suspend fun restorePhotos(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
-        store.update { snapshot ->
-            var states = snapshot.states
-            photoIds.forEach { id ->
-                val current = snapshot.states[id] ?: return@forEach
-                if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
-                    val next = current.copy(decision = PhotoDecision.UNREVIEWED)
-                    states = if (next == PhotoState.Initial) {
-                        states - id
-                    } else {
-                        states + (id to next)
-                    }
-                }
+        updateStates(photoIds) { current ->
+            if (current.decision == PhotoDecision.DELETE_CANDIDATE) {
+                current.copy(decision = PhotoDecision.UNREVIEWED)
+            } else {
+                current
             }
-            if (states == snapshot.states) snapshot else snapshot.copy(states = states)
         }
     }
 
@@ -347,18 +444,23 @@ class PhotoRepository(
     ) {
         if (analyzedIds.isEmpty()) return
         store.update { snapshot ->
-            var states = snapshot.states
+            val currentStates = snapshot.states
+            var mutable: MutableMap<String, PhotoState>? = null
             analyzedIds.forEach { id ->
-                val current = states[id] ?: PhotoState.Initial
+                val current = mutable?.get(id) ?: currentStates[id] ?: PhotoState.Initial
                 val tags = tagsByPhoto[id].orEmpty().distinct()
-                states = states + (id to current.copy(
+                val next = current.copy(
                     aiTags = tags,
                     aiAnalyzed = true,
                     aiModelTier = tier,
                     aiTagVersion = AiTagging.VERSION,
-                ))
+                )
+                if (next == current) return@forEach
+                val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
+                target[id] = next
             }
-            snapshot.copy(states = states)
+            val next = mutable ?: return@update snapshot
+            snapshot.copy(states = next)
         }
     }
 
@@ -366,14 +468,17 @@ class PhotoRepository(
     suspend fun savePerceptualHashes(hashes: Map<String, Long>) {
         if (hashes.isEmpty()) return
         store.update { snapshot ->
-            var states = snapshot.states
+            val currentStates = snapshot.states
+            var mutable: MutableMap<String, PhotoState>? = null
             hashes.forEach { (id, hash) ->
-                val current = states[id] ?: PhotoState.Initial
+                val current = mutable?.get(id) ?: currentStates[id] ?: PhotoState.Initial
                 if (current.perceptualHash != hash) {
-                    states = states + (id to current.copy(perceptualHash = hash))
+                    val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
+                    target[id] = current.copy(perceptualHash = hash)
                 }
             }
-            snapshot.copy(states = states)
+            val next = mutable ?: return@update snapshot
+            snapshot.copy(states = next)
         }
     }
 
@@ -381,22 +486,42 @@ class PhotoRepository(
     suspend fun resetAiTags(photoIds: Set<String>) {
         if (photoIds.isEmpty()) return
         store.update { snapshot ->
-            var states = snapshot.states
+            val currentStates = snapshot.states
+            var mutable: MutableMap<String, PhotoState>? = null
             photoIds.forEach { id ->
-                val current = states[id] ?: return@forEach
+                val current = mutable?.get(id) ?: currentStates[id] ?: return@forEach
                 val next = current.copy(
                     aiTags = emptyList(),
                     aiAnalyzed = false,
                     aiModelTier = null,
                     aiTagVersion = 0,
                 )
-                states = if (next == PhotoState.Initial) {
-                    states - id
-                } else {
-                    states + (id to next)
-                }
+                if (next == current) return@forEach
+                val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
+                if (next == PhotoState.Initial) target.remove(id) else target[id] = next
             }
-            snapshot.copy(states = states)
+            val next = mutable ?: return@update snapshot
+            snapshot.copy(states = next)
+        }
+    }
+
+    /** Applies [transform] to many photos with a single mutable map copy. */
+    private suspend fun updateStates(
+        photoIds: Set<String>,
+        transform: (PhotoState) -> PhotoState,
+    ) {
+        store.update { snapshot ->
+            val currentStates = snapshot.states
+            var mutable: MutableMap<String, PhotoState>? = null
+            photoIds.forEach { id ->
+                val current = mutable?.get(id) ?: currentStates[id] ?: PhotoState.Initial
+                val next = transform(current)
+                if (next == current) return@forEach
+                val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
+                if (next == PhotoState.Initial) target.remove(id) else target[id] = next
+            }
+            val next = mutable ?: return@update snapshot
+            snapshot.copy(states = next)
         }
     }
 
@@ -412,5 +537,10 @@ class PhotoRepository(
                 snapshot.copy(states = snapshot.states + (photoId to next))
             }
         }
+    }
+
+    private companion object {
+        const val OBSERVER_DEBOUNCE_MS = 600L
+        const val STOP_TIMEOUT_MS = 1_500L
     }
 }

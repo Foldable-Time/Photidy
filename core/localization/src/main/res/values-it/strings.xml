@@ -4,24 +4,13 @@
     <!-- Brand -->
     <string name="app_name">Photidy</string>
     <string name="brand_name">Photidy</string>
-    <string name="app_tagline">Un modo più tranquillo di organizzare le tue foto.</string>
 
     <!-- Common -->
-    <string name="common_back">Indietro</string>
-    <string name="common_close">Chiudi</string>
     <string name="common_cancel">Annulla</string>
     <string name="common_done">Fatto</string>
-    <string name="common_remove">Rimuovi</string>
-    <string name="common_clear">Cancella</string>
-    <string name="common_reset">Reimposta</string>
-    <string name="common_all">Tutto</string>
-    <string name="common_none">Nessuno</string>
     <string name="common_undo">Annulla</string>
-    <string name="common_settings">Impostazioni</string>
-    <string name="common_photos">foto</string>
-    <string name="common_selected">%1$d selezionate</string>
-    <string name="common_coming_soon">In arrivo</string>
-    <string name="common_demo">Libreria demo</string>
+    <string name="library_locked_title">Accesso alle foto necessario</string>
+    <string name="library_locked_message">Consenti l\'accesso alle foto nella scheda Riordina per vedere le foto qui.</string>
 
     <!-- Bottom navigation -->
     <string name="tab_tidy">Riordina</string>
@@ -45,16 +34,14 @@
     <string name="home_insights_title">Ricordi</string>
     <string name="home_insights_subtitle">%1$d di %2$d organizzate</string>
     <string name="home_library_label">La tua libreria</string>
-    <string name="home_library_source_demo">Foto demo</string>
+    <string name="home_library_source_none">Nessun accesso</string>
+    <string name="home_library_empty">Nessuna foto negli album selezionati.</string>
     <string name="home_library_source_device">Su questo dispositivo</string>
     <string name="home_library_prompt_title">Usa le tue foto</string>
     <string name="home_library_prompt_body">Photidy può riordinare le foto già presenti su questo telefono. Tutto resta sul tuo dispositivo.</string>
     <string name="home_library_prompt_action">Consenti accesso</string>
-    <string name="home_library_prompt_keep_demo">Mantieni le foto demo</string>
-    <string name="home_library_prompt_denied">L\'accesso non è stato concesso. Riprova o continua con le foto demo.</string>
-    <string name="home_stat_photos">Foto</string>
-    <string name="home_stat_organized">Organizzate</string>
-    <string name="home_stat_favorites">Preferiti</string>
+    <string name="home_library_prompt_open_settings">Apri impostazioni</string>
+    <string name="home_library_prompt_denied">L\'accesso non è stato concesso. Riprova o abilita l\'accesso alle foto nelle impostazioni di sistema.</string>
     <string name="home_primary_cta">Inizia</string>
     <string name="home_secondary_cta">Continua</string>
     <string name="home_session_complete_title">Hai completato il tuo ultimo riordino</string>
@@ -99,12 +86,6 @@
     <string name="organizer_batch_empty_message">Esci dalla modalità gruppo per continuare una foto alla volta.</string>
 
     <!-- Gesture action descriptions -->
-    <string name="action_delete_desc">Aggiungi alla lista di eliminazione</string>
-    <string name="action_keep_desc">Mantieni e contrassegna come organizzata</string>
-    <string name="action_favorite_desc">Aggiungi ai preferiti e mantieni</string>
-    <string name="action_album_desc">Aggiungi a un album</string>
-    <string name="action_skip_desc">Prosegui senza decidere</string>
-    <string name="action_none_desc">Non fare nulla</string>
 
     <!-- Gesture settings -->
     <string name="settings_gestures_title">Gesti</string>
@@ -118,7 +99,6 @@
     <string name="settings_gesture_demo_title">Prova dei gesti</string>
     <string name="settings_gesture_demo_hint">Scorri questa scheda per sentire l\'interazione.</string>
     <string name="settings_gesture_demo_result">Farebbe: %1$s</string>
-    <string name="settings_gesture_demo_none">Nessuna azione associata a questa direzione.</string>
 
     <!-- Filters -->
     <string name="filters_title">Scegli le foto</string>
@@ -204,13 +184,9 @@
     <string name="review_cancel_selection">Annulla</string>
     <string name="review_select_all">Seleziona tutto</string>
     <string name="review_deselect_all">Deseleziona tutto</string>
-    <string name="review_remove_selected">Rimuovi %1$d</string>
-    <string name="review_delete_selected">Elimina %1$d</string>
-    <string name="review_clear_all">Svuota la lista</string>
     <string name="review_empty_title">Niente da eliminare</string>
     <string name="review_empty_message">Le foto contrassegnate per l\'eliminazione si raccolgono qui. Nessun file viene eliminato.</string>
     <string name="review_empty_action">Inizia a riordinare</string>
-    <string name="review_clear_title">Svuotare la lista di eliminazione?</string>
     <string name="review_safety_note">Niente viene eliminato finché Android non ti chiede di confermare.</string>
     <string name="review_delete_confirm_title">Spostare nel cestino?</string>
     <string name="review_delete_all_confirm_title">Spostare tutte le %1$d foto nel cestino?</string>
@@ -218,7 +194,6 @@
     <string name="review_delete_action">Sposta nel cestino</string>
     <string name="review_delete_unsupported">L\'eliminazione con conferma di sistema richiede Android 11 o versioni successive.</string>
     <string name="review_delete_failed">Non è stato eliminato nulla.</string>
-    <string name="review_open_photo">Apri foto</string>
     <string name="review_selected">%1$d selezionate</string>
     <string name="review_selected_summary">%1$d selezionate · %2$s</string>
     <string name="review_action_restore">Ripristina</string>
@@ -275,14 +250,12 @@
     <string name="insights_session_favorites">%1$d preferite</string>
     <string name="insights_no_session">Inizia una sessione di riordino per vedere i tuoi progressi qui.</string>
     <string name="insights_chart_empty">Nessuna foto negli ultimi 12 mesi.</string>
-    <string name="insights_month_label">Mese</string>
     <string name="insights_composition">Equilibrio della libreria</string>
     <string name="insights_remaining">Non ancora esaminate</string>
     <string name="insights_monthly_peak">Più attivo: %1$s · %2$d foto</string>
     <string name="insights_storage">Archiviazione</string>
     <string name="insights_storage_albums">Album più grandi</string>
     <string name="insights_storage_empty">Nessun file da misurare per ora.</string>
-    <string name="insights_unknown_album">Altro</string>
     <string name="insights_reclaim_delete">Contrassegnate per l\'eliminazione</string>
     <string name="insights_duplicates">Duplicati</string>
     <string name="insights_duplicates_groups">%1$d gruppi · %2$s recuperabili</string>
@@ -333,14 +306,20 @@
     <string name="settings_language_es">Español</string>
     <string name="settings_language_fr">Français</string>
     <string name="settings_language_it">Italiano</string>
-    <string name="settings_library">Libreria</string>
+    <string name="settings_library">Libreria foto</string>
     <string name="settings_library_device">Questo dispositivo</string>
-    <string name="settings_library_demo">Libreria demo</string>
-    <string name="settings_library_demo_subtitle">Foto di esempio integrate per provare Photidy.</string>
     <string name="settings_library_no_access">Accesso alle foto disattivato</string>
     <string name="settings_library_scanning">Scansione…</string>
     <string name="settings_library_rescan">Ripeti scansione</string>
     <string name="settings_library_allow">Consenti accesso</string>
+    <string name="settings_library_albums">Album da riordinare</string>
+    <string name="settings_library_albums_all">Tutti gli album (%1$d)</string>
+    <plurals name="settings_library_albums_count">
+        <item quantity="one">%1$d di %2$d album</item>
+        <item quantity="other">%1$d di %2$d album</item>
+    </plurals>
+    <string name="settings_library_albums_title">Scegli album</string>
+    <string name="settings_library_albums_all_option">Tutti gli album</string>
     <string name="settings_ai">IA sul dispositivo</string>
     <string name="settings_ai_toggle">Attiva il riconoscimento IA</string>
     <string name="settings_ai_toggle_desc">Scarica una volta un piccolo modello, poi l\'etichettatura avviene interamente su questo dispositivo. Le foto non vengono mai caricate.</string>
@@ -372,11 +351,9 @@
     <string name="settings_support_title">Sostieni lo sviluppatore</string>
     <string name="settings_support_body">Una piccola offerta mantiene Photidy gratuito e tranquillo.</string>
     <string name="settings_support_button">Offrimi un caffè</string>
-    <string name="settings_support_coming_soon">In arrivo</string>
 
     <!-- Photo detail -->
     <string name="detail_title">Foto</string>
-    <string name="detail_meta">Dettagli</string>
     <string name="detail_date">Data</string>
     <string name="detail_resolution">Risoluzione</string>
     <string name="detail_size">Dimensione</string>
@@ -384,7 +361,6 @@
     <string name="detail_status">Stato</string>
     <string name="detail_duration">Durata</string>
     <string name="detail_favorite_on">Preferita</string>
-    <string name="detail_favorite_off">Non preferita</string>
     <string name="detail_status_unreviewed">Non esaminata</string>
     <string name="detail_status_kept">Mantenuta</string>
     <string name="detail_status_delete">Contrassegnata per l\'eliminazione</string>
@@ -493,21 +469,11 @@
     <string name="cd_clear_search">Cancella la ricerca</string>
     <string name="cd_change_scope">Scegli un\'altra cartella</string>
     <string name="cd_undo">Annulla l\'ultima azione</string>
-    <string name="cd_photo">Foto</string>
     <string name="cd_favorite">Preferita</string>
-    <string name="cd_delete">Contrassegna per l\'eliminazione</string>
-    <string name="cd_keep">Mantieni la foto</string>
-    <string name="cd_album">Aggiungi a un album</string>
-    <string name="cd_skip">Salta la foto</string>
     <string name="cd_close">Chiudi</string>
     <string name="cd_select">Seleziona la foto</string>
     <string name="cd_selected">Selezionata</string>
-    <string name="cd_unselected">Non selezionata</string>
-    <string name="cd_details">Mostra i dettagli della foto</string>
-    <string name="cd_start">Inizia a organizzare</string>
-    <string name="cd_gesture_demo">Scheda di prova dei gesti</string>
 
     <!-- Errors -->
-    <string name="error_generic">Qualcosa è andato storto.</string>
 
 </resources>

@@ -70,14 +70,14 @@ Grab the latest `Photidy-x.y.z.apk` from **[Releases](https://github.com/Foldabl
 | --- | --- |
 | 📱 Android | Android 10 (API 29) and above |
 | 📦 Package | One universal APK for arm64-v8a / armeabi-v7a / x86 / x86_64 |
-| 🚀 First launch | Grant photo access, or try the built-in demo library first |
+| 🚀 First launch | Grant photo access to tidy your own photos |
 | 💚 Price | Free forever. No account, ads or in-app purchases |
 
 Installing:
 
 1. Download the APK on your phone.
 2. If Android asks, allow your browser or file manager to install apps from unknown sources.
-3. Launch Photidy and follow the photo-permission prompt. You can decline and keep using the demo library; the source can be switched later in Settings.
+3. Launch Photidy and allow photo access when prompted. Your photos stay entirely on your device.
 
 > Official builds are signed with the project key. If a build has no signing secrets configured, its file name ends with `-debug-signed` and is meant for testing only.
 
@@ -98,7 +98,7 @@ Installing:
 - 🔍 **Search**: search by file name, album name, date (such as `2026-11`) or picture content. With the optional local AI on, words like “cat”, “beach” or “car” find matching photos, with synonyms in 9 languages.
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
-- 🔁 **Switchable libraries**: move between the device library and the demo library at any time; the choice survives restarts.
+- 🔁 **Choose your albums**: pick which device albums Photidy tidies in Settings; your selection survives restarts.
 - 💫 **Swipe feel**: each direction shows a clear coloured border and a matching action icon on the photo (delete, keep, favourite, album), then the card slides away cleanly — no gimmicks, with one short vibration per swipe that can be turned off in Settings.
 
 ### 🧠 Smart tidying
@@ -152,6 +152,13 @@ Yes, it is off by default. Nothing is downloaded until you enable it, and every 
 
 **Why “unknown source” when installing?** ⚠️
 The APK comes straight from GitHub Releases, not an app store, so Android asks for a one-time confirmation.
+
+## ⚠️ Known limitations
+
+- On Android 14+ with “select photos only”, Photidy can only see and tidy the photos you shared; the rest stay hidden from every screen.
+- Deletion goes through Android's system trash. Restoring within the system window depends on the Android version and system settings.
+- A library scan covers up to 20,000 photos and 200 albums; anything beyond that is not loaded.
+- Album moves need Android 11+ and a writable system album; on Android 10 the move is recorded as a plan only.
 
 ## 🧑‍💻 For developers
 

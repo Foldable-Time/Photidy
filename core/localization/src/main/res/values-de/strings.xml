@@ -4,24 +4,13 @@
     <!-- Brand -->
     <string name="app_name">Photidy</string>
     <string name="brand_name">Photidy</string>
-    <string name="app_tagline">Eine ruhigere Art, deine Fotos zu ordnen.</string>
 
     <!-- Common -->
-    <string name="common_back">Zurück</string>
-    <string name="common_close">Schließen</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_done">Fertig</string>
-    <string name="common_remove">Entfernen</string>
-    <string name="common_clear">Leeren</string>
-    <string name="common_reset">Zurücksetzen</string>
-    <string name="common_all">Alle</string>
-    <string name="common_none">Keine</string>
     <string name="common_undo">Rückgängig</string>
-    <string name="common_settings">Einstellungen</string>
-    <string name="common_photos">Fotos</string>
-    <string name="common_selected">%1$d ausgewählt</string>
-    <string name="common_coming_soon">Kommt bald</string>
-    <string name="common_demo">Demo-Mediathek</string>
+    <string name="library_locked_title">Fotozugriff erforderlich</string>
+    <string name="library_locked_message">Erlaube den Fotozugriff im Tab „Aufräumen“, um deine Fotos hier zu sehen.</string>
 
     <!-- Bottom navigation -->
     <string name="tab_tidy">Aufräumen</string>
@@ -45,16 +34,14 @@
     <string name="home_insights_title">Rückblick</string>
     <string name="home_insights_subtitle">%1$d von %2$d geordnet</string>
     <string name="home_library_label">Deine Mediathek</string>
-    <string name="home_library_source_demo">Demo-Fotos</string>
+    <string name="home_library_source_none">Kein Zugriff</string>
+    <string name="home_library_empty">Keine Fotos in den ausgewählten Alben.</string>
     <string name="home_library_source_device">Auf diesem Gerät</string>
     <string name="home_library_prompt_title">Eigene Fotos verwenden</string>
     <string name="home_library_prompt_body">Photidy kann Fotos ordnen, die schon auf diesem Smartphone sind. Alles bleibt auf deinem Gerät.</string>
     <string name="home_library_prompt_action">Zugriff erlauben</string>
-    <string name="home_library_prompt_keep_demo">Demo-Fotos behalten</string>
-    <string name="home_library_prompt_denied">Der Zugriff wurde nicht erteilt. Versuche es erneut oder nutze weiterhin Demo-Fotos.</string>
-    <string name="home_stat_photos">Fotos</string>
-    <string name="home_stat_organized">Geordnet</string>
-    <string name="home_stat_favorites">Favoriten</string>
+    <string name="home_library_prompt_open_settings">Einstellungen öffnen</string>
+    <string name="home_library_prompt_denied">Der Zugriff wurde nicht erteilt. Versuche es erneut oder aktiviere den Fotozugriff in den Systemeinstellungen.</string>
     <string name="home_primary_cta">Beginnen</string>
     <string name="home_secondary_cta">Fortsetzen</string>
     <string name="home_session_complete_title">Du hast deine letzte Aufräumrunde beendet</string>
@@ -99,12 +86,6 @@
     <string name="organizer_batch_empty_message">Verlasse den Stapelmodus, um Foto für Foto weiterzumachen.</string>
 
     <!-- Gesture action descriptions -->
-    <string name="action_delete_desc">Zur Löschliste hinzufügen</string>
-    <string name="action_keep_desc">Behalten und als geordnet markieren</string>
-    <string name="action_favorite_desc">Als Favorit markieren und behalten</string>
-    <string name="action_album_desc">Zu einem Album hinzufügen</string>
-    <string name="action_skip_desc">Weitergehen, ohne zu entscheiden</string>
-    <string name="action_none_desc">Nichts tun</string>
 
     <!-- Gesture settings -->
     <string name="settings_gestures_title">Gesten</string>
@@ -118,7 +99,6 @@
     <string name="settings_gesture_demo_title">Gesten-Test</string>
     <string name="settings_gesture_demo_hint">Wische über diese Karte, um die Interaktion zu spüren.</string>
     <string name="settings_gesture_demo_result">Das würde: %1$s</string>
-    <string name="settings_gesture_demo_none">Dieser Richtung ist keine Aktion zugewiesen.</string>
 
     <!-- Filters -->
     <string name="filters_title">Fotos auswählen</string>
@@ -204,13 +184,9 @@
     <string name="review_cancel_selection">Abbrechen</string>
     <string name="review_select_all">Alle auswählen</string>
     <string name="review_deselect_all">Auswahl aufheben</string>
-    <string name="review_remove_selected">%1$d entfernen</string>
-    <string name="review_delete_selected">%1$d löschen</string>
-    <string name="review_clear_all">Liste leeren</string>
     <string name="review_empty_title">Nichts zum Löschen markiert</string>
     <string name="review_empty_message">Fotos, die du zum Löschen markierst, sammeln sich hier. Es werden keine Dateien gelöscht.</string>
     <string name="review_empty_action">Aufräumen beginnen</string>
-    <string name="review_clear_title">Löschliste leeren?</string>
     <string name="review_safety_note">Nichts wird gelöscht, bevor Android dich um Bestätigung bittet.</string>
     <string name="review_delete_confirm_title">In den Papierkorb verschieben?</string>
     <string name="review_delete_all_confirm_title">Alle %1$d Fotos in den Papierkorb verschieben?</string>
@@ -218,7 +194,6 @@
     <string name="review_delete_action">In den Papierkorb</string>
     <string name="review_delete_unsupported">Vom System bestätigtes Löschen erfordert Android 11 oder neuer.</string>
     <string name="review_delete_failed">Es wurde nichts gelöscht.</string>
-    <string name="review_open_photo">Foto öffnen</string>
     <string name="review_selected">%1$d ausgewählt</string>
     <string name="review_selected_summary">%1$d ausgewählt · %2$s</string>
     <string name="review_action_restore">Wiederherstellen</string>
@@ -275,14 +250,12 @@
     <string name="insights_session_favorites">%1$d Favoriten</string>
     <string name="insights_no_session">Starte eine Aufräum-Sitzung, um deinen Fortschritt hier zu sehen.</string>
     <string name="insights_chart_empty">Keine Fotos in den letzten 12 Monaten.</string>
-    <string name="insights_month_label">Monat</string>
     <string name="insights_composition">Zusammensetzung der Mediathek</string>
     <string name="insights_remaining">Noch nicht geprüft</string>
     <string name="insights_monthly_peak">Meiste Fotos: %1$s · %2$d</string>
     <string name="insights_storage">Speicher</string>
     <string name="insights_storage_albums">Größte Alben</string>
     <string name="insights_storage_empty">Noch keine Dateien zum Messen.</string>
-    <string name="insights_unknown_album">Sonstige</string>
     <string name="insights_reclaim_delete">Zum Löschen markiert</string>
     <string name="insights_duplicates">Duplikate</string>
     <string name="insights_duplicates_groups">%1$d Gruppen · %2$s freigebbar</string>
@@ -333,14 +306,20 @@
     <string name="settings_language_es">Español</string>
     <string name="settings_language_fr">Français</string>
     <string name="settings_language_it">Italiano</string>
-    <string name="settings_library">Mediathek</string>
+    <string name="settings_library">Fotomediathek</string>
     <string name="settings_library_device">Dieses Gerät</string>
-    <string name="settings_library_demo">Demo-Mediathek</string>
-    <string name="settings_library_demo_subtitle">Mitgelieferte Beispielfotos, um Photidy auszuprobieren.</string>
     <string name="settings_library_no_access">Fotozugriff ist deaktiviert</string>
     <string name="settings_library_scanning">Scannen…</string>
     <string name="settings_library_rescan">Erneut scannen</string>
     <string name="settings_library_allow">Zugriff erlauben</string>
+    <string name="settings_library_albums">Aufzuräumende Alben</string>
+    <string name="settings_library_albums_all">Alle Alben (%1$d)</string>
+    <plurals name="settings_library_albums_count">
+        <item quantity="one">%1$d von %2$d Album</item>
+        <item quantity="other">%1$d von %2$d Alben</item>
+    </plurals>
+    <string name="settings_library_albums_title">Alben auswählen</string>
+    <string name="settings_library_albums_all_option">Alle Alben</string>
     <string name="settings_ai">KI auf dem Gerät</string>
     <string name="settings_ai_toggle">KI-Erkennung aktivieren</string>
     <string name="settings_ai_toggle_desc">Lädt einmalig ein kleines Modell; danach läuft die Verschlagwortung vollständig auf diesem Gerät. Fotos werden nie hochgeladen.</string>
@@ -372,11 +351,9 @@
     <string name="settings_support_title">Entwicklung unterstützen</string>
     <string name="settings_support_body">Ein kleiner Beitrag hält Photidy kostenlos und ruhig.</string>
     <string name="settings_support_button">Kauf mir einen Kaffee</string>
-    <string name="settings_support_coming_soon">Kommt bald</string>
 
     <!-- Photo detail -->
     <string name="detail_title">Foto</string>
-    <string name="detail_meta">Details</string>
     <string name="detail_date">Datum</string>
     <string name="detail_resolution">Auflösung</string>
     <string name="detail_size">Größe</string>
@@ -384,7 +361,6 @@
     <string name="detail_status">Status</string>
     <string name="detail_duration">Dauer</string>
     <string name="detail_favorite_on">Favorit</string>
-    <string name="detail_favorite_off">Kein Favorit</string>
     <string name="detail_status_unreviewed">Nicht geprüft</string>
     <string name="detail_status_kept">Behalten</string>
     <string name="detail_status_delete">Zum Löschen markiert</string>
@@ -493,21 +469,11 @@
     <string name="cd_clear_search">Suche zurücksetzen</string>
     <string name="cd_change_scope">Anderen Ordner wählen</string>
     <string name="cd_undo">Letzte Aktion rückgängig machen</string>
-    <string name="cd_photo">Foto</string>
     <string name="cd_favorite">Favorit</string>
-    <string name="cd_delete">Zum Löschen markieren</string>
-    <string name="cd_keep">Foto behalten</string>
-    <string name="cd_album">Zu Album hinzufügen</string>
-    <string name="cd_skip">Foto überspringen</string>
     <string name="cd_close">Schließen</string>
     <string name="cd_select">Foto auswählen</string>
     <string name="cd_selected">Ausgewählt</string>
-    <string name="cd_unselected">Nicht ausgewählt</string>
-    <string name="cd_details">Fotodetails anzeigen</string>
-    <string name="cd_start">Aufräumen starten</string>
-    <string name="cd_gesture_demo">Karte für den Gesten-Test</string>
 
     <!-- Errors -->
-    <string name="error_generic">Etwas ist schiefgelaufen.</string>
 
 </resources>

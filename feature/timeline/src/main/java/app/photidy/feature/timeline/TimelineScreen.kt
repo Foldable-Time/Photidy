@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyBadge
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidySegment
 import app.photidy.core.designsystem.components.PhotidySegmentedControl
@@ -89,39 +91,65 @@ fun TimelineScreen(
     modifier: Modifier = Modifier,
 ) {
     val locale: Locale = LocalConfiguration.current.locales[0]
+    val resources = LocalResources.current
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
 
-    // Item offsets let the scrubber jump straight to a section inside the grid.
-    val sectionOffsets = remember(state.sections) {
+    // Flatten headers and photos once so a large timeline registers a single lazy list instead
+    // of thousands of nested per-section item calls.
+    val (sectionOffsets, gridEntries) = remember(state.sections) {
+        val capacity = state.sections.sumOf { 1 + it.photos.size }
+        val offsets = ArrayList<Int>(state.sections.size)
+        val entries = ArrayList<TimelineGridEntry>(capacity)
         var index = 0
-        state.sections.map { section ->
-            val start = index
-            index += 1 + section.photos.size
-            start
+        state.sections.forEachIndexed { sectionIndex, section ->
+            offsets += index
+            entries += TimelineGridEntry.Header(
+                sectionIndex = sectionIndex,
+                key = "header-${section.year}-${section.month}-${section.day}",
+            )
+            index++
+            section.photos.forEach { photo ->
+                entries += TimelineGridEntry.Photo(photo)
+                index++
+            }
         }
+        offsets to entries
     }
     val activeSection by remember(sectionOffsets) {
         derivedStateOf {
-            sectionOffsets
-                .indexOfLast { it <= gridState.firstVisibleItemIndex }
-                .coerceAtLeast(0)
+            val target = gridState.firstVisibleItemIndex
+            var low = 0
+            var high = sectionOffsets.lastIndex
+            var result = 0
+            while (low <= high) {
+                val mid = (low + high) ushr 1
+                if (sectionOffsets[mid] <= target) {
+                    result = mid
+                    low = mid + 1
+                } else {
+                    high = mid - 1
+                }
+            }
+            result
         }
     }
-    val sectionLabels = state.sections.map { section ->
-        when {
-            !section.isDated -> stringResource(LocR.string.timeline_unknown_date)
-            section.isDay -> PhotidyFormatters.formatDate(
-                section.year,
-                section.month,
-                section.day,
-                locale,
-            )
-            else -> stringResource(
-                LocR.string.timeline_month_header,
-                PhotidyFormatters.formatMonthShort(section.year, section.month, locale),
-                section.year,
-            )
+    val sectionLabels = remember(state.sections, locale, resources) {
+        state.sections.map { section ->
+            when {
+                !section.isDated -> resources.getString(LocR.string.timeline_unknown_date)
+                section.isDay -> PhotidyFormatters.formatDate(
+                    section.year,
+                    section.month,
+                    section.day,
+                    locale,
+                )
+                else -> resources.getString(
+                    LocR.string.timeline_month_header,
+                    PhotidyFormatters.formatMonthShort(section.year, section.month, locale),
+                    section.year,
+                )
+            }
         }
     }
 
@@ -189,7 +217,16 @@ fun TimelineScreen(
                 }
             }
 
-            if (state.sections.isEmpty() && !state.isLoading) {
+            if (!state.hasAccess && !state.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PhotidyLockedState()
+                }
+            } else if (state.sections.isEmpty() && !state.isLoading) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -222,20 +259,32 @@ fun TimelineScreen(
                         horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
                         verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
                     ) {
-                        state.sections.forEachIndexed { index, section ->
-                            item(
-                                key = "header-${section.year}-${section.month}-${section.day}",
-                                span = { GridItemSpan(maxLineSpan) },
-                            ) {
-                                TimelineHeader(
-                                    label = sectionLabels[index],
-                                    count = section.photos.size,
-                                )
-                            }
-                            items(section.photos, key = { it.id }) { photo ->
-                                TimelineTile(
-                                    photo = photo,
-                                    onClick = { onOpenPhoto(photo.id) },
+                        items(
+                            items = gridEntries,
+                            key = { it.key },
+                            span = { entry ->
+                                if (entry is TimelineGridEntry.Header) {
+                                    GridItemSpan(maxLineSpan)
+                                } else {
+                                    GridItemSpan(1)
+                                }
+                            },
+                            contentType = { entry ->
+                                if (entry is TimelineGridEntry.Header) "header" else "photo"
+                            },
+                        ) { entry ->
+                            when (entry) {
+                                is TimelineGridEntry.Header -> {
+                                    val section = state.sections[entry.sectionIndex]
+                                    TimelineHeader(
+                                        label = sectionLabels[entry.sectionIndex],
+                                        count = section.photos.size,
+                                    )
+                                }
+
+                                is TimelineGridEntry.Photo -> TimelineTile(
+                                    photo = entry.photo,
+                                    onClick = { onOpenPhoto(entry.photo.id) },
                                 )
                             }
                         }
@@ -255,6 +304,16 @@ fun TimelineScreen(
                 }
             }
         }
+    }
+}
+
+private sealed interface TimelineGridEntry {
+    val key: String
+
+    class Header(val sectionIndex: Int, override val key: String) : TimelineGridEntry
+
+    class Photo(val photo: PhotoItem) : TimelineGridEntry {
+        override val key: String = photo.id
     }
 }
 

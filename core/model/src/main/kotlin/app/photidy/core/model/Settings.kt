@@ -54,13 +54,6 @@ enum class AppLanguage {
     ITALIAN,
 }
 
-/** Where the photo list comes from. Device access is permission-gated by the host app. */
-@Serializable
-enum class LibraryMode {
-    DEMO,
-    DEVICE,
-}
-
 @Serializable
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -72,9 +65,8 @@ data class AppSettings(
     val hapticsEnabled: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val gestures: GestureBindings = GestureBindings.Default,
-    val libraryMode: LibraryMode = LibraryMode.DEMO,
-    /** True once the user answered the first-run "use your photos" prompt. */
-    val libraryChoiceMade: Boolean = false,
+    /** Device albums left out of tidying; empty means every album is included. */
+    val excludedAlbumIds: Set<String> = emptySet(),
     /** Opt-in on-device model for coarse photo labels; the model is downloaded once. */
     val aiRecognitionEnabled: Boolean = false,
     /** Which model size to download and use. Balanced is the recommended default. */

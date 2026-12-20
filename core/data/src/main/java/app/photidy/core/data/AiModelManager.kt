@@ -41,7 +41,7 @@ sealed interface AiModelState {
 class AiModelManager(
     private val context: Context,
     private val settingsRepository: SettingsRepository,
-) {
+) : AiModelAvailability {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val directory = File(context.filesDir, "ai")
@@ -63,6 +63,8 @@ class AiModelManager(
                 .collect(::setTier)
         }
     }
+
+    override fun hasModel(tier: AiModelTier): Boolean = isReady(tier)
 
     fun isReady(tier: AiModelTier = this.tier): Boolean {
         val file = AiModelSpecs.of(tier).fileFor(directory)

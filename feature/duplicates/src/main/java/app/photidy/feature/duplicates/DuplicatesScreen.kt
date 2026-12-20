@@ -43,6 +43,7 @@ import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyBadge
 import app.photidy.core.designsystem.components.PhotidyBadgeTone
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidySurface
@@ -139,11 +140,15 @@ fun DuplicatesScreen(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PhotidyEmptyState(
-                        title = stringResource(LocR.string.duplicates_empty_title),
-                        message = stringResource(LocR.string.duplicates_empty_message),
-                        icon = Icons.AutoMirrored.Filled.List,
-                    )
+                    if (!state.hasAccess) {
+                        PhotidyLockedState()
+                    } else {
+                        PhotidyEmptyState(
+                            title = stringResource(LocR.string.duplicates_empty_title),
+                            message = stringResource(LocR.string.duplicates_empty_message),
+                            icon = Icons.AutoMirrored.Filled.List,
+                        )
+                    }
                 }
             } else {
                 LazyColumn(

@@ -2,8 +2,8 @@ package app.photidy.core.data
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Size
 import app.photidy.core.model.AiTag
 import app.photidy.core.model.AiTagging
 import app.photidy.core.model.PhotoItem
@@ -25,7 +25,7 @@ import java.nio.ByteOrder
 class AiTagger(
     private val context: Context,
     private val modelManager: AiModelManager,
-) {
+) : PhotoTagger {
 
     private val mutex = Mutex()
 
@@ -41,12 +41,13 @@ class AiTagger(
     @Volatile
     private var inputSize: Int = FALLBACK_INPUT_SIZE
 
-    suspend fun analyze(photo: PhotoItem): List<AiTag> = withContext(Dispatchers.Default) {
-        val uri = photo.contentUri ?: return@withContext emptyList()
-        if (!modelManager.isReady()) return@withContext emptyList()
-        val ready = ensureInterpreter() ?: return@withContext emptyList()
-        val bitmap = decode(uri, inputSize) ?: return@withContext emptyList()
-        try {
+    override suspend fun analyze(photo: PhotoItem): List<AiTag> {
+        val uri = photo.contentUri ?: return emptyList()
+        if (!modelManager.isReady()) return emptyList()
+        // The interpreter is created lazily once the model file is present on disk.
+        val ready = ensureInterpreter() ?: return emptyList()
+        val bitmap = decode(uri, inputSize) ?: return emptyList()
+        return try {
             runCatching { classify(ready, bitmap) }.getOrElse { emptyList() }
         } finally {
             bitmap.recycle()
@@ -136,23 +137,20 @@ class AiTagger(
         return AiTagging.tagsFor(topLabels)
     }
 
-    private fun decode(uriString: String, targetSize: Int): Bitmap? = runCatching {
-        val uri = Uri.parse(uriString)
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, bounds)
+    private suspend fun decode(uriString: String, targetSize: Int): Bitmap? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val uri = Uri.parse(uriString)
+                val thumbnail = context.contentResolver.loadThumbnail(
+                    uri,
+                    Size(targetSize, targetSize),
+                    null,
+                )
+                val cropped = centerCrop(thumbnail)
+                if (cropped !== thumbnail) thumbnail.recycle()
+                cropped
+            }.getOrNull()
         }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-        val sampleSize = maxOf(1, minOf(bounds.outWidth, bounds.outHeight) / targetSize)
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val bitmap = context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, options)
-        } ?: return null
-        val cropped = centerCrop(bitmap)
-        if (cropped !== bitmap) bitmap.recycle()
-        cropped
-    }.getOrNull()
 
     private fun centerCrop(bitmap: Bitmap): Bitmap {
         val size = minOf(bitmap.width, bitmap.height)

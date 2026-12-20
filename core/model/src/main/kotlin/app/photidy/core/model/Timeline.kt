@@ -39,6 +39,12 @@ object Timeline {
         items: List<PhotoWithState>,
         grouping: TimelineGrouping = TimelineGrouping.MONTH,
         zoneId: ZoneId = ZoneId.systemDefault(),
+    ): List<TimelineSection> = sectionsOfPhotos(items.map { it.photo }, grouping, zoneId)
+
+    fun sectionsOfPhotos(
+        items: List<PhotoItem>,
+        grouping: TimelineGrouping = TimelineGrouping.MONTH,
+        zoneId: ZoneId = ZoneId.systemDefault(),
     ): List<TimelineSection> {
         if (items.isEmpty()) return emptyList()
         return when (grouping) {
@@ -48,14 +54,13 @@ object Timeline {
     }
 
     private fun monthSections(
-        items: List<PhotoWithState>,
+        items: List<PhotoItem>,
         zoneId: ZoneId,
     ): List<TimelineSection> {
         val dated = LinkedHashMap<YearMonth, MutableList<PhotoItem>>()
         val undated = mutableListOf<PhotoItem>()
 
-        items.forEach { item ->
-            val photo = item.photo
+        items.forEach { photo ->
             if (photo.capturedAt <= 0L) {
                 undated += photo
             } else {
@@ -82,14 +87,13 @@ object Timeline {
     }
 
     private fun daySections(
-        items: List<PhotoWithState>,
+        items: List<PhotoItem>,
         zoneId: ZoneId,
     ): List<TimelineSection> {
         val dated = LinkedHashMap<LocalDate, MutableList<PhotoItem>>()
         val undated = mutableListOf<PhotoItem>()
 
-        items.forEach { item ->
-            val photo = item.photo
+        items.forEach { photo ->
             if (photo.capturedAt <= 0L) {
                 undated += photo
             } else {

@@ -58,17 +58,25 @@ data class LibraryStats(
 
 object LibraryStatsCalculator {
 
-    fun calculate(photos: List<PhotoWithState>): LibraryStats {
+    fun calculate(photos: List<PhotoWithState>): LibraryStats =
+        calculate(photos.map { it.photo }, photos.associate { it.photo.id to it.state })
+
+    /**
+     * Counts directly from the catalog and the state map so screens like Home do not have to
+     * join the whole library into [PhotoWithState] objects after every snapshot change.
+     */
+    fun calculate(photos: List<PhotoItem>, states: Map<String, PhotoState>): LibraryStats {
         var organized = 0
         var favorites = 0
         var deleteCount = 0
         var deleteBytes = 0L
-        photos.forEach { item ->
-            if (item.state.isReviewed) organized++
-            if (item.state.favorite) favorites++
-            if (item.state.decision == PhotoDecision.DELETE_CANDIDATE) {
+        photos.forEach { photo ->
+            val state = states[photo.id] ?: PhotoState.Initial
+            if (state.isReviewed) organized++
+            if (state.favorite) favorites++
+            if (state.decision == PhotoDecision.DELETE_CANDIDATE) {
                 deleteCount++
-                deleteBytes += item.photo.sizeBytes
+                deleteBytes += photo.sizeBytes
             }
         }
         return LibraryStats(

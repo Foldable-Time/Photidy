@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.PhotoDecision
 import app.photidy.core.model.PhotoWithState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,16 +24,19 @@ class PhotoDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val photoId: String = savedStateHandle.get<String>("photoId").orEmpty()
     private val photoRepository = PhotidyGraph.photoRepository
 
-    val uiState: StateFlow<PhotoDetailUiState> = photoRepository.photos
-        .map { photos ->
-            PhotoDetailUiState(
-                isLoading = false,
-                item = photos.firstOrNull { it.photo.id == photoId },
-            )
-        }
+    val uiState: StateFlow<PhotoDetailUiState> = combine(
+        photoRepository.photoIndex,
+        photoRepository.snapshot,
+    ) { index, snapshot ->
+        val photo = index[photoId]
+        PhotoDetailUiState(
+            isLoading = false,
+            item = photo?.let { PhotoWithState(it, snapshot.stateOf(it.id)) },
+        )
+    }.flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(1_500),
             initialValue = PhotoDetailUiState(),
         )
 

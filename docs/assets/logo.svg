@@ -1,21 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Photidy">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#87AE96"/>
-      <stop offset="1" stop-color="#4F7261"/>
+      <stop offset="0" stop-color="#9BC4A9"/>
+      <stop offset="0.55" stop-color="#5D8A73"/>
+      <stop offset="1" stop-color="#426756"/>
     </linearGradient>
     <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FAF8F2"/>
-      <stop offset="1" stop-color="#E7E0D1"/>
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#F6F0E2"/>
+      <stop offset="1" stop-color="#E4DBC6"/>
     </linearGradient>
+    <linearGradient id="mountain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8CB9A0"/>
+      <stop offset="1" stop-color="#4C7661"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8D58D"/>
+      <stop offset="1" stop-color="#E6A35C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.15" r="0.82">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#glow)"/>
   <rect x="8" y="8" width="112" height="112" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.16"/>
   <g transform="translate(64 70)">
-    <rect x="-36" y="-30" width="52" height="60" rx="9" fill="#FFFFFF" opacity="0.22" transform="rotate(-11)"/>
-    <rect x="-16" y="-34" width="52" height="60" rx="9" fill="#FFFFFF" opacity="0.42" transform="rotate(5)"/>
+    <rect x="-36" y="-30" width="52" height="60" rx="9" fill="#FFFFFF" opacity="0.4" transform="rotate(-11)"/>
+    <rect x="-16" y="-34" width="52" height="60" rx="9" fill="#FFFFFF" opacity="0.55" transform="rotate(5)"/>
     <rect x="-26" y="-26" width="52" height="60" rx="9" fill="url(#photo)"/>
-    <circle cx="-8" cy="-9" r="7" fill="#87AE96"/>
-    <path d="M-26 20 L-8 3 L4 12 L14 4 L26 20 Z" fill="#5F8873"/>
+    <circle cx="-8" cy="-9" r="7" fill="url(#sun)"/>
+    <path d="M-26 20 L-8 3 L4 12 L14 4 L26 20 Z" fill="url(#mountain)"/>
   </g>
 </svg>

@@ -4,24 +4,13 @@
     <!-- Brand -->
     <string name="app_name">Photidy</string>
     <string name="brand_name">Photidy</string>
-    <string name="app_tagline">写真整理に、静かな時間を。</string>
 
     <!-- Common -->
-    <string name="common_back">戻る</string>
-    <string name="common_close">閉じる</string>
     <string name="common_cancel">キャンセル</string>
     <string name="common_done">完了</string>
-    <string name="common_remove">外す</string>
-    <string name="common_clear">クリア</string>
-    <string name="common_reset">リセット</string>
-    <string name="common_all">すべて</string>
-    <string name="common_none">なし</string>
     <string name="common_undo">元に戻す</string>
-    <string name="common_settings">設定</string>
-    <string name="common_photos">写真</string>
-    <string name="common_selected">%1$d 枚を選択中</string>
-    <string name="common_coming_soon">近日公開</string>
-    <string name="common_demo">デモライブラリ</string>
+    <string name="library_locked_title">写真へのアクセスが必要です</string>
+    <string name="library_locked_message">「整理」タブで写真へのアクセスを許可すると、ここに写真が表示されます。</string>
 
     <!-- Bottom navigation -->
     <string name="tab_tidy">整理</string>
@@ -45,16 +34,14 @@
     <string name="home_insights_title">振り返り</string>
     <string name="home_insights_subtitle">%1$d / %2$d を整理済み</string>
     <string name="home_library_label">あなたのライブラリ</string>
-    <string name="home_library_source_demo">デモ写真</string>
+    <string name="home_library_source_none">アクセスなし</string>
+    <string name="home_library_empty">選択したアルバムに写真がありません。</string>
     <string name="home_library_source_device">この端末内</string>
     <string name="home_library_prompt_title">ご自身の写真を使う</string>
     <string name="home_library_prompt_body">Photidy は、このスマートフォンにある写真を整理できます。すべてのデータは端末内に留まります。</string>
     <string name="home_library_prompt_action">アクセスを許可</string>
-    <string name="home_library_prompt_keep_demo">デモ写真を使い続ける</string>
-    <string name="home_library_prompt_denied">アクセスが許可されませんでした。もう一度お試しいただくか、デモ写真をお使いください。</string>
-    <string name="home_stat_photos">写真</string>
-    <string name="home_stat_organized">整理済み</string>
-    <string name="home_stat_favorites">お気に入り</string>
+    <string name="home_library_prompt_open_settings">設定を開く</string>
+    <string name="home_library_prompt_denied">アクセスが許可されませんでした。もう一度お試しいただくか、システム設定で写真へのアクセスを有効にしてください。</string>
     <string name="home_primary_cta">はじめる</string>
     <string name="home_secondary_cta">続ける</string>
     <string name="home_session_complete_title">前回の整理が完了しました</string>
@@ -99,12 +86,6 @@
     <string name="organizer_batch_empty_message">まとめてモードを終了すると、1 枚ずつ続けられます。</string>
 
     <!-- Gesture action descriptions -->
-    <string name="action_delete_desc">削除リストに追加します</string>
-    <string name="action_keep_desc">残して整理済みにします</string>
-    <string name="action_favorite_desc">お気に入りにして残します</string>
-    <string name="action_album_desc">アルバムに追加します</string>
-    <string name="action_skip_desc">決めずに次へ進みます</string>
-    <string name="action_none_desc">何もしません</string>
 
     <!-- Gesture settings -->
     <string name="settings_gestures_title">ジェスチャー</string>
@@ -118,7 +99,6 @@
     <string name="settings_gesture_demo_title">ジェスチャーテスト</string>
     <string name="settings_gesture_demo_hint">このカードをスワイプして、動きをお試しください。</string>
     <string name="settings_gesture_demo_result">実行内容：%1$s</string>
-    <string name="settings_gesture_demo_none">この方向には動作が設定されていません。</string>
 
     <!-- Filters -->
     <string name="filters_title">写真を選ぶ</string>
@@ -204,13 +184,9 @@
     <string name="review_cancel_selection">キャンセル</string>
     <string name="review_select_all">すべて選択</string>
     <string name="review_deselect_all">選択を解除</string>
-    <string name="review_remove_selected">%1$d 枚を外す</string>
-    <string name="review_delete_selected">%1$d 枚を削除</string>
-    <string name="review_clear_all">リストをクリア</string>
     <string name="review_empty_title">削除候補はまだありません</string>
     <string name="review_empty_message">削除候補にした写真がここに集まります。ファイルは削除されません。</string>
     <string name="review_empty_action">整理を始める</string>
-    <string name="review_clear_title">削除リストをクリアしますか？</string>
     <string name="review_safety_note">Android の確認が終わるまで、何も削除されません。</string>
     <string name="review_delete_confirm_title">ゴミ箱へ移動しますか？</string>
     <string name="review_delete_all_confirm_title">全 %1$d 枚の写真をゴミ箱に移動しますか？</string>
@@ -218,7 +194,6 @@
     <string name="review_delete_action">ゴミ箱へ移動</string>
     <string name="review_delete_unsupported">システムの確認を伴う削除には Android 11 以降が必要です。</string>
     <string name="review_delete_failed">削除は行われませんでした。</string>
-    <string name="review_open_photo">写真を開く</string>
     <string name="review_selected">%1$d 枚を選択中</string>
     <string name="review_selected_summary">%1$d 枚を選択中 · %2$s</string>
     <string name="review_action_restore">元に戻す</string>
@@ -275,14 +250,12 @@
     <string name="insights_session_favorites">お気に入り %1$d 枚</string>
     <string name="insights_no_session">整理を始めると、ここに進捗が表示されます。</string>
     <string name="insights_chart_empty">過去 12 か月間に写真はありません。</string>
-    <string name="insights_month_label">月</string>
     <string name="insights_composition">ライブラリの構成</string>
     <string name="insights_remaining">未確認</string>
     <string name="insights_monthly_peak">最も多い月：%1$s · %2$d 枚</string>
     <string name="insights_storage">ストレージ</string>
     <string name="insights_storage_albums">容量の大きいアルバム</string>
     <string name="insights_storage_empty">計測できるファイルはまだありません。</string>
-    <string name="insights_unknown_album">その他</string>
     <string name="insights_reclaim_delete">削除候補</string>
     <string name="insights_duplicates">重複写真</string>
     <string name="insights_duplicates_groups">%1$d 組 · %2$s を回収可能</string>
@@ -333,14 +306,19 @@
     <string name="settings_language_es">Español</string>
     <string name="settings_language_fr">Français</string>
     <string name="settings_language_it">Italiano</string>
-    <string name="settings_library">ライブラリ</string>
+    <string name="settings_library">写真ライブラリ</string>
     <string name="settings_library_device">この端末</string>
-    <string name="settings_library_demo">デモライブラリ</string>
-    <string name="settings_library_demo_subtitle">Photidy を試すためのサンプル写真です。</string>
     <string name="settings_library_no_access">写真へのアクセスがオフです</string>
     <string name="settings_library_scanning">スキャン中…</string>
     <string name="settings_library_rescan">再スキャン</string>
     <string name="settings_library_allow">アクセスを許可</string>
+    <string name="settings_library_albums">整理するアルバム</string>
+    <string name="settings_library_albums_all">すべてのアルバム（%1$d）</string>
+    <plurals name="settings_library_albums_count">
+        <item quantity="other">%2$d 個中 %1$d 個のアルバム</item>
+    </plurals>
+    <string name="settings_library_albums_title">アルバムを選択</string>
+    <string name="settings_library_albums_all_option">すべてのアルバム</string>
     <string name="settings_ai">端末内 AI</string>
     <string name="settings_ai_toggle">AI 認識を有効にする</string>
     <string name="settings_ai_toggle_desc">小さなモデルを一度だけダウンロードし、その後はすべてこの端末内で処理します。写真がアップロードされることはありません。</string>
@@ -372,11 +350,9 @@
     <string name="settings_support_title">開発者を応援する</string>
     <string name="settings_support_body">小さなご支援が、Photidy を静かで無料のまま保ちます。</string>
     <string name="settings_support_button">コーヒーをごちそうする</string>
-    <string name="settings_support_coming_soon">近日公開</string>
 
     <!-- Photo detail -->
     <string name="detail_title">写真</string>
-    <string name="detail_meta">情報</string>
     <string name="detail_date">撮影日</string>
     <string name="detail_resolution">解像度</string>
     <string name="detail_size">サイズ</string>
@@ -384,7 +360,6 @@
     <string name="detail_status">状態</string>
     <string name="detail_duration">再生時間</string>
     <string name="detail_favorite_on">お気に入り</string>
-    <string name="detail_favorite_off">お気に入りではありません</string>
     <string name="detail_status_unreviewed">未確認</string>
     <string name="detail_status_kept">残した写真</string>
     <string name="detail_status_delete">削除候補</string>
@@ -493,21 +468,11 @@
     <string name="cd_clear_search">検索をクリア</string>
     <string name="cd_change_scope">別のフォルダを選ぶ</string>
     <string name="cd_undo">直前の操作を取り消す</string>
-    <string name="cd_photo">写真</string>
     <string name="cd_favorite">お気に入り</string>
-    <string name="cd_delete">削除候補にする</string>
-    <string name="cd_keep">写真を残す</string>
-    <string name="cd_album">アルバムに追加</string>
-    <string name="cd_skip">写真をスキップ</string>
     <string name="cd_close">閉じる</string>
     <string name="cd_select">写真を選択</string>
     <string name="cd_selected">選択済み</string>
-    <string name="cd_unselected">未選択</string>
-    <string name="cd_details">写真の詳細を表示</string>
-    <string name="cd_start">整理を始める</string>
-    <string name="cd_gesture_demo">ジェスチャーテストのカード</string>
 
     <!-- Errors -->
-    <string name="error_generic">問題が発生しました。</string>
 
 </resources>

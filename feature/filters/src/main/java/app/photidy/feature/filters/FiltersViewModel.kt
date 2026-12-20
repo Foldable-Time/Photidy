@@ -12,10 +12,12 @@ import app.photidy.core.model.MediaFilter
 import app.photidy.core.model.PhotoFilter
 import app.photidy.core.model.PhotoSort
 import app.photidy.core.model.SmartFilter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -35,6 +37,12 @@ data class FiltersUiState(
     val aiProgress: AiProgress = AiProgress(),
     val hasDevicePhotos: Boolean = false,
     val recentFilters: List<PhotoFilter> = emptyList(),
+    val hasAccess: Boolean = true,
+)
+
+private data class LibraryInfo(
+    val albums: List<Album>,
+    val hasAccess: Boolean,
 )
 
 private data class FiltersSettings(
@@ -48,6 +56,11 @@ class FiltersViewModel : ViewModel() {
     private val photoRepository = PhotidyGraph.photoRepository
     private val settingsRepository = PhotidyGraph.settingsRepository
     private val aiModelManager = PhotidyGraph.aiModelManager
+
+    init {
+        // Near-duplicate filtering needs perceptual hashes; start hashing on demand.
+        PhotidyGraph.hashAnalysis.ensureStarted()
+    }
 
     /** Reviewed photos stay out of the way by default, so a second pass resumes where it ended. */
     private val defaultFilter = PhotoFilter(unorganizedOnly = true)
@@ -67,30 +80,38 @@ class FiltersViewModel : ViewModel() {
         )
     }
 
+    private val libraryInfo = combine(
+        photoRepository.albums,
+        photoRepository.libraryState,
+    ) { albums, library -> LibraryInfo(albums = albums, hasAccess = library.hasAccess) }
+
     val uiState: StateFlow<FiltersUiState> = combine(
         filter,
         photoRepository.photos,
-        photoRepository.albums,
+        libraryInfo,
         aiInfo,
         aiProgress,
-    ) { current, photos, albums, info, progress ->
+    ) { current, photos, library, info, progress ->
         FiltersUiState(
             isLoading = false,
             filter = current,
-            matchCount = current.applyTo(photos, System.currentTimeMillis()).size,
-            albums = albums,
+            matchCount = current.countMatches(photos, System.currentTimeMillis()),
+            albums = library.albums,
             aiEnabled = info.aiEnabled,
             aiModel = info.model,
             aiProgress = progress,
             hasDevicePhotos = photos.any { it.photo.contentUri != null },
             recentFilters = info.recentFilters,
+            hasAccess = library.hasAccess,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = FiltersUiState(
             filter = defaultFilter,
             albums = photoRepository.albums.value,
+            hasAccess = photoRepository.libraryState.value.hasAccess,
         ),
     )
 

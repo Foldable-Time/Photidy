@@ -64,6 +64,7 @@ import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyConfirmDialog
 import app.photidy.core.designsystem.components.PhotidyDivider
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidyTextButton
@@ -227,13 +228,17 @@ fun ReviewScreen(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        PhotidyEmptyState(
-                            title = stringResource(LocR.string.review_empty_title),
-                            message = stringResource(LocR.string.review_empty_message),
-                            icon = Icons.Filled.Delete,
-                            actionLabel = stringResource(LocR.string.review_empty_action),
-                            onAction = onStartTidying,
-                        )
+                        if (!state.hasAccess && !state.isLoading) {
+                            PhotidyLockedState()
+                        } else {
+                            PhotidyEmptyState(
+                                title = stringResource(LocR.string.review_empty_title),
+                                message = stringResource(LocR.string.review_empty_message),
+                                icon = Icons.Filled.Delete,
+                                actionLabel = stringResource(LocR.string.review_empty_action),
+                                onAction = onStartTidying,
+                            )
+                        }
                     }
                 } else {
                     Column(

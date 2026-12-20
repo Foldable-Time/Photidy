@@ -3,39 +3,45 @@ package app.photidy.core.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.photidy.core.model.AppSettings
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.serialization.json.Json
 
 internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "photidy_settings",
 )
 
-class SettingsRepository(context: Context) {
+/**
+ * Settings are kept in memory and written back after a short pause. Dragging a slider or
+ * switching styles therefore updates the UI instantly without a disk write on every event.
+ */
+class SettingsRepository(
+    context: Context,
+    scope: CoroutineScope,
+) {
 
-    private val dataStore = context.applicationContext.settingsDataStore
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
-    private val settingsKey = stringPreferencesKey("app_settings")
+    private val document = JsonDocumentStore(
+        scope = scope,
+        dataStore = context.applicationContext.settingsDataStore,
+        keyName = "app_settings",
+        serializer = AppSettings.serializer(),
+        initial = AppSettings(),
+        debounceMs = PERSIST_DEBOUNCE_MS,
+    )
 
-    val settings: Flow<AppSettings> = dataStore.data.map { preferences ->
-        preferences[settingsKey]?.let { raw ->
-            runCatching { json.decodeFromString<AppSettings>(raw) }.getOrNull()
-        } ?: AppSettings()
-    }
+    val settings: Flow<AppSettings> = document.values
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        dataStore.edit { preferences ->
-            val current = preferences[settingsKey]?.let { raw ->
-                runCatching { json.decodeFromString<AppSettings>(raw) }.getOrNull()
-            } ?: AppSettings()
-            preferences[settingsKey] = json.encodeToString(transform(current))
-        }
+        document.update(transform)
+    }
+
+    /** Writes any pending change immediately; safe to call when the app goes to background. */
+    fun flushAsync() {
+        document.flushAsync()
+    }
+
+    private companion object {
+        const val PERSIST_DEBOUNCE_MS = 250L
     }
 }

@@ -6,10 +6,12 @@ import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.DuplicateFinder
 import app.photidy.core.model.DuplicateReason
 import app.photidy.core.model.PhotoItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,11 +41,16 @@ data class DuplicatesUiState(
     val skippedCount: Int = 0,
     /** Non-null right after a group is applied, so the screen can offer an undo. */
     val lastApplied: AppliedGroup? = null,
+    val hasAccess: Boolean = true,
 )
 
 class DuplicatesViewModel : ViewModel() {
 
     private val photoRepository = PhotidyGraph.photoRepository
+
+    init {
+        PhotidyGraph.hashAnalysis.ensureStarted()
+    }
 
     /** Explicit keeper per group; groups without an entry fall back to the suggestion. */
     private val selection = MutableStateFlow<Map<String, String>>(emptyMap())
@@ -55,7 +62,8 @@ class DuplicatesViewModel : ViewModel() {
         selection,
         skipped,
         lastApplied,
-    ) { photos, selections, skippedKeys, applied ->
+        photoRepository.libraryState,
+    ) { photos, selections, skippedKeys, applied, library ->
         val groups = DuplicateFinder.pendingGroups(photos).map { group ->
             val key = group.photos.joinToString("+") { it.id }
             val chosen = selections[key]?.takeIf { id -> group.photos.any { it.id == id } }
@@ -73,10 +81,12 @@ class DuplicatesViewModel : ViewModel() {
             reclaimableBytes = groups.sumOf { it.reclaimableBytes },
             skippedCount = skippedKeys.size,
             lastApplied = applied,
+            hasAccess = library.hasAccess,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = DuplicatesUiState(),
     )
 

@@ -70,14 +70,14 @@ Scarica l’ultimo `Photidy-x.y.z.apk` da **[Releases](https://github.com/Foldab
 | --- | --- |
 | 📱 Android | Android 10 (API 29) e successive |
 | 📦 Pacchetto | Un APK universale per arm64-v8a / armeabi-v7a / x86 / x86_64 |
-| 🚀 Primo avvio | Consenti l’accesso alle foto oppure prova prima la libreria demo integrata |
+| 🚀 Primo avvio | Consenti l’accesso alle foto e riordina le tue |
 | 💚 Prezzo | Gratis per sempre. Nessun account, pubblicità o acquisti in-app |
 
 Installazione:
 
 1. Scarica l’APK sul telefono.
 2. Se Android lo chiede, consenti al browser o al file manager di installare app da origini sconosciute.
-3. Avvia Photidy e segui la richiesta di autorizzazione alle foto. Puoi rifiutare e continuare con la libreria demo; la sorgente si cambia poi nelle Impostazioni.
+3. Avvia Photidy e consenti l’accesso alle foto quando richiesto. Le tue foto restano interamente sul tuo dispositivo.
 
 > Le build ufficiali sono firmate con la chiave del progetto. Se una build non ha segreti di firma configurati, il nome del file termina in `-debug-signed` ed è solo per i test.
 
@@ -98,7 +98,7 @@ Installazione:
 - 🔍 **Ricerca**: per nome file, nome album, data (come `2026-11`) o contenuto dell’immagine. Con l’IA locale opzionale attiva, parole come «gatto», «spiaggia» o «auto» trovano le foto corrispondenti, con sinonimi in 9 lingue.
 - ❤️ **Preferiti**: sfoglia ciò che ami o riordina solo i preferiti.
 - 🔎 **Dettaglio foto**: apri qualsiasi foto a schermo intero con zoom a due dita, doppio tocco ed è possibile spostarla.
-- 🔁 **Librerie intercambiabili**: passa in qualsiasi momento tra libreria del dispositivo e libreria demo; la scelta sopravvive ai riavvii.
+- 🔁 **Scegli i tuoi album**: scegli nelle Impostazioni quali album del dispositivo riordinare; la selezione si conserva dopo il riavvio.
 - 💫 **Sensazione dello swipe**: ogni direzione mostra un bordo colorato e l’icona corrispondente sulla foto (elimina, tieni, preferito, album), poi la scheda scorre via con pulizia; con una sola breve vibrazione per gesto, disattivabile nelle Impostazioni.
 
 ### 🧠 Riordino intelligente
@@ -152,6 +152,13 @@ Sì, è disattivata di default. Nulla viene scaricato finché non la attivi, e t
 
 **Perché compare «origini sconosciute» durante l’installazione?** ⚠️
 L’APK arriva direttamente da GitHub Releases, non da uno store, quindi Android chiede una conferma una tantum.
+
+## ⚠️ Limitazioni note
+
+- Su Android 14+ con «seleziona solo foto», Photidy vede e riordina solo le foto condivise; le altre restano nascoste in ogni schermata.
+- L'eliminazione passa dal cestino di Android. Il ripristino entro il periodo di sistema dipende dalla versione di Android e dalle impostazioni.
+- La scansione della libreria copre fino a 20.000 foto e 200 album; oltre questo limite nulla viene caricato.
+- Spostare in un album richiede Android 11+ e un album di sistema scrivibile; su Android 10 lo spostamento viene solo registrato come piano.
 
 ## 🧑‍💻 Per gli sviluppatori
 

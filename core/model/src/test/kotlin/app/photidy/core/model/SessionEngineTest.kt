@@ -221,4 +221,38 @@ class SessionEngineTest {
         assertEquals(PhotoDecision.KEPT, undone.stateOf("photo_1").decision)
         assertFalse(undone.states.containsKey("photo_2"))
     }
+
+    @Test
+    fun `removing photos from the queue keeps review states and fixes the cursor`() {
+        val snapshot = SessionEngine.commit(sessionSnapshot(), GestureAction.KEEP)
+
+        val result = SessionEngine.removeFromQueue(snapshot, setOf("photo_1", "photo_3"))
+
+        assertEquals(listOf("photo_2"), result.session?.queue)
+        assertEquals(0, result.session?.cursor)
+        assertEquals("photo_2", result.session?.currentPhotoId)
+        assertEquals(PhotoDecision.KEPT, result.stateOf("photo_1").decision)
+        assertTrue(result.undoStack.none { it.photoId == "photo_1" })
+    }
+
+    @Test
+    fun `removing every queued photo clears the session`() {
+        val result = SessionEngine.removeFromQueue(sessionSnapshot(), queue.toSet())
+
+        assertEquals(null, result.session)
+        assertTrue(result.undoStack.isEmpty())
+    }
+
+    @Test
+    fun `batch keep with all queued photos completes the session with a bounded undo stack`() {
+        val ids = (1..(SessionEngine.MAX_UNDO + 25)).map { "bulk_$it" }
+        val initial = SessionEngine.startSession(LibrarySnapshot(), ids, PhotoFilter(), now)
+
+        val result = SessionEngine.commitBatch(initial, ids.toSet(), GestureAction.KEEP)
+
+        assertTrue(result.session?.isComplete == true)
+        assertEquals(ids.size, result.states.size)
+        assertEquals(SessionEngine.MAX_UNDO, result.undoStack.size)
+        assertEquals("bulk_${ids.size}", result.undoStack.last().photoId)
+    }
 }

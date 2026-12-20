@@ -2,9 +2,12 @@ package app.photidy.core.data
 
 import android.content.ContentUris
 import android.content.Context
+import android.database.ContentObserver
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import app.photidy.core.model.Album
 import app.photidy.core.model.PhotoItem
@@ -40,28 +43,78 @@ data class TrashSummary(
     val earliestExpiryMillis: Long = 0L,
 )
 
-const val DEMO_ALBUM_UNKNOWN = "bucket:unknown"
+const val UNKNOWN_ALBUM_ID = "bucket:unknown"
 
-/** Queries the device photo library read-only through MediaStore. */
-class MediaLibrary(private val context: Context) {
+/** Read-only device photo library operations, abstracted so the repository stays testable. */
+interface MediaLibrary {
 
-    fun hasAccess(): Boolean = PhotoAccess.hasAnyAccess(context)
+    fun hasAccess(): Boolean
 
-    fun hasFullAccess(): Boolean = PhotoAccess.hasFullAccess(context)
+    fun hasFullAccess(): Boolean
+
+    /** Registers a listener for external media changes. Implementations may ignore this. */
+    fun registerMediaObserver(onChange: () -> Unit)
 
     suspend fun load(
-        limit: Int = MAX_PHOTOS,
+        limit: Int = MediaLibrary.MAX_PHOTOS,
         onPage: ((DeviceLibrary) -> Unit)? = null,
+    ): DeviceLibrary
+
+    suspend fun trashedSummary(): TrashSummary
+
+    companion object {
+        /** Rows published per page while a large device library is scanned. */
+        const val PAGE_SIZE = 600
+
+        /** After the first page, publish another partial catalog every N rows. */
+        const val PUBLISH_EVERY = 2_400
+        const val MAX_PHOTOS = 20_000
+        const val MAX_ALBUMS = 200
+    }
+}
+
+/** Queries the device photo library read-only through MediaStore. */
+class AndroidMediaLibrary(private val context: Context) : MediaLibrary {
+
+    override fun hasAccess(): Boolean = PhotoAccess.hasAnyAccess(context)
+
+    override fun hasFullAccess(): Boolean = PhotoAccess.hasFullAccess(context)
+
+    override fun registerMediaObserver(onChange: () -> Unit) {
+        val callback = onChange
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                callback()
+            }
+        }
+        runCatching {
+            context.contentResolver.registerContentObserver(
+                MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
+                true,
+                observer,
+            )
+        }
+    }
+
+    override suspend fun load(
+        limit: Int,
+        onPage: ((DeviceLibrary) -> Unit)?,
     ): DeviceLibrary = withContext(Dispatchers.IO) {
         if (!hasAccess()) return@withContext DeviceLibrary()
-        val rows = ArrayList<DeviceMediaRow>(minOf(limit, PAGE_SIZE))
+        val rows = ArrayList<DeviceMediaRow>(minOf(limit, MediaLibrary.PAGE_SIZE))
         runCatching {
             queryRows(limit) { row ->
                 rows += row
-                // Publishing every page keeps the first photos visible long before a large
-                // library has finished scanning.
-                if (onPage != null && rows.size % PAGE_SIZE == 0) {
-                    onPage(buildDeviceLibrary(rows, limit))
+                // The first page shows up quickly; later pages publish less often so a large
+                // library is not sorted and mapped over and over while scanning.
+                if (onPage != null) {
+                    val count = rows.size
+                    if (
+                        count == MediaLibrary.PAGE_SIZE ||
+                        (count > MediaLibrary.PAGE_SIZE && count % MediaLibrary.PUBLISH_EVERY == 0)
+                    ) {
+                        onPage(buildDeviceLibrary(rows, limit))
+                    }
                 }
             }
         }
@@ -72,7 +125,7 @@ class MediaLibrary(private val context: Context) {
      * Counts media in Android's own trash and returns the soonest expiry. Only available on
      * Android 11+, where system-confirmed deletion started moving files to the trash.
      */
-    suspend fun trashedSummary(): TrashSummary = withContext(Dispatchers.IO) {
+    override suspend fun trashedSummary(): TrashSummary = withContext(Dispatchers.IO) {
         if (!hasAccess() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return@withContext TrashSummary()
         }
@@ -192,13 +245,6 @@ class MediaLibrary(private val context: Context) {
             }
         }
     }
-
-    companion object {
-        /** Rows published per page while a large device library is scanned. */
-        const val PAGE_SIZE = 600
-        const val MAX_PHOTOS = 20_000
-        const val MAX_ALBUMS = 200
-    }
 }
 
 private fun mediaCollection(isVideo: Boolean): Uri = if (isVideo) {
@@ -213,12 +259,17 @@ private fun Cursor.getStringOrNull(index: Int): String? =
 /** Maps raw rows into the model layer. Pure so it can be unit-tested without Android. */
 fun buildDeviceLibrary(rows: List<DeviceMediaRow>, limit: Int = MediaLibrary.MAX_PHOTOS): DeviceLibrary {
     if (rows.isEmpty()) return DeviceLibrary()
-    val included = rows
-        .sortedByDescending { it.capturedAt }
-        .take(limit)
+    // MediaStore already returns rows by capture time; skip the sort when it is still ordered.
+    val included = if (rows.size <= limit && rows.isSortedByCapturedDesc()) {
+        rows
+    } else {
+        rows.sortedByDescending { it.capturedAt }.take(limit)
+    }
 
-    val photos = included.map { row ->
-        PhotoItem(
+    val photos = ArrayList<PhotoItem>(included.size)
+    val albumAccumulators = LinkedHashMap<Long, AlbumAccumulator>()
+    included.forEach { row ->
+        photos += PhotoItem(
             id = "media:${row.mediaId}",
             name = row.displayName?.takeIf { it.isNotBlank() } ?: "Media ${row.mediaId}",
             albumId = albumIdOf(row.bucketId),
@@ -231,23 +282,55 @@ fun buildDeviceLibrary(rows: List<DeviceMediaRow>, limit: Int = MediaLibrary.MAX
             contentUri = row.contentUri,
             albumTitle = row.bucketName,
         )
+        val accumulator = albumAccumulators.getOrPut(row.bucketId) { AlbumAccumulator() }
+        accumulator.count++
+        if (accumulator.title == null) accumulator.title = row.bucketName
+        if (accumulator.relativePath == null) accumulator.relativePath = row.relativePath
     }
 
-    val albums = included
-        .groupBy { it.bucketId }
-        .entries
-        .sortedByDescending { it.value.size }
+    val albums = albumAccumulators.entries
+        .sortedByDescending { it.value.count }
         .take(MediaLibrary.MAX_ALBUMS)
-        .map { (bucketId, bucketRows) ->
+        .map { (bucketId, accumulator) ->
             Album(
                 id = albumIdOf(bucketId),
-                title = bucketRows.firstNotNullOfOrNull { it.bucketName },
-                relativePath = bucketRows.firstNotNullOfOrNull { it.relativePath },
+                title = accumulator.title,
+                relativePath = accumulator.relativePath,
+                photoCount = accumulator.count,
             )
         }
 
     return DeviceLibrary(photos = photos, albums = albums)
 }
 
+/** Keeps only the albums the user wants Photidy to tidy. */
+fun filterDeviceLibrary(
+    library: DeviceLibrary,
+    excludedAlbumIds: Set<String>,
+): DeviceLibrary {
+    if (excludedAlbumIds.isEmpty() || (library.photos.isEmpty() && library.albums.isEmpty())) {
+        return library
+    }
+    val photos = library.photos.filter { it.albumId !in excludedAlbumIds }
+    val albums = library.albums.filter { it.id !in excludedAlbumIds }
+    if (photos.size == library.photos.size && albums.size == library.albums.size) {
+        return library
+    }
+    return DeviceLibrary(photos = photos, albums = albums)
+}
+
+private class AlbumAccumulator {
+    var count: Int = 0
+    var title: String? = null
+    var relativePath: String? = null
+}
+
+private fun List<DeviceMediaRow>.isSortedByCapturedDesc(): Boolean {
+    for (index in 1 until size) {
+        if (this[index - 1].capturedAt < this[index].capturedAt) return false
+    }
+    return true
+}
+
 fun albumIdOf(bucketId: Long): String =
-    if (bucketId <= 0L) DEMO_ALBUM_UNKNOWN else "bucket:$bucketId"
+    if (bucketId == 0L) UNKNOWN_ALBUM_ID else "bucket:$bucketId"

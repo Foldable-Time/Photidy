@@ -10,10 +10,10 @@ import app.photidy.core.localization.LocaleController
 import app.photidy.core.model.AnimationStyle
 import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AppLanguage
+import app.photidy.core.model.Album
 import app.photidy.core.model.AppSettings
 import app.photidy.core.model.GestureAction
 import app.photidy.core.model.GestureBindings
-import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.SwipeDirection
 import app.photidy.core.model.ThemeMode
 import app.photidy.core.model.VisualStyle
@@ -30,11 +30,14 @@ class SettingsViewModel : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = AppSettings(),
     )
 
     val library: StateFlow<LibraryState> = photoRepository.libraryState
+
+    /** Every album on the device, so excluded ones can be turned back on. */
+    val albums: StateFlow<List<Album>> = photoRepository.allAlbums
 
     val aiModel: StateFlow<AiModelState> = PhotidyGraph.aiModelManager.state
 
@@ -117,13 +120,35 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
-    fun selectLibraryMode(mode: LibraryMode) {
+    fun toggleAlbum(albumId: String) {
         viewModelScope.launch {
-            settingsRepository.update {
-                it.copy(libraryMode = mode, libraryChoiceMade = true)
+            settingsRepository.update { settings ->
+                val excluded = settings.excludedAlbumIds
+                settings.copy(
+                    excludedAlbumIds = if (albumId in excluded) {
+                        excluded - albumId
+                    } else {
+                        excluded + albumId
+                    },
+                )
             }
-            photoRepository.applyMode(mode)
         }
+    }
+
+    fun selectAllAlbums() {
+        viewModelScope.launch {
+            settingsRepository.update { it.copy(excludedAlbumIds = emptySet()) }
+        }
+    }
+
+    fun clearAlbums(albumIds: Set<String>) {
+        viewModelScope.launch {
+            settingsRepository.update { it.copy(excludedAlbumIds = albumIds) }
+        }
+    }
+
+    fun onAccessGranted() {
+        photoRepository.refreshDeviceLibrary()
     }
 
     fun refreshLibrary() {

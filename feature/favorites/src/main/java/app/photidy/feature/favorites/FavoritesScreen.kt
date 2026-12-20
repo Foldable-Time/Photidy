@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidySurface
@@ -119,11 +120,15 @@ fun FavoritesScreen(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PhotidyEmptyState(
-                        title = stringResource(LocR.string.favorites_empty_title),
-                        message = stringResource(LocR.string.favorites_empty_message),
-                        icon = Icons.Filled.Favorite,
-                    )
+                    if (!state.hasAccess && !state.isLoading) {
+                        PhotidyLockedState()
+                    } else {
+                        PhotidyEmptyState(
+                            title = stringResource(LocR.string.favorites_empty_title),
+                            message = stringResource(LocR.string.favorites_empty_message),
+                            icon = Icons.Filled.Favorite,
+                        )
+                    }
                 }
             } else {
                 Column(

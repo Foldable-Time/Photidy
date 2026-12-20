@@ -93,6 +93,56 @@ class MediaLibraryMappingTest {
 
         assertEquals(listOf("bucket:20", "bucket:10"), albums.map { it.id })
         assertEquals(listOf("Screenshots", "Camera"), albums.map { it.title })
+        assertEquals(listOf(3, 1), albums.map { it.photoCount })
+    }
+
+    @Test
+    fun `excluded albums are filtered out of photos and albums`() {
+        val library = buildDeviceLibrary(
+            listOf(
+                row(mediaId = 1, bucketId = 10, bucketName = "Camera", capturedAt = 300L),
+                row(mediaId = 2, bucketId = 20, bucketName = "Screenshots", capturedAt = 200L),
+                row(mediaId = 3, bucketId = 30, bucketName = "Trips", capturedAt = 100L),
+            ),
+        )
+
+        val filtered = filterDeviceLibrary(library, excludedAlbumIds = setOf("bucket:20"))
+
+        assertEquals(listOf("media:1", "media:3"), filtered.photos.map { it.id })
+        assertEquals(listOf("bucket:10", "bucket:30"), filtered.albums.map { it.id })
+    }
+
+    @Test
+    fun `empty exclusion keeps the scanned library unchanged`() {
+        val library = buildDeviceLibrary(
+            listOf(
+                row(mediaId = 1, bucketId = 10),
+                row(mediaId = 2, bucketId = 20),
+            ),
+        )
+
+        val filtered = filterDeviceLibrary(library, excludedAlbumIds = emptySet())
+
+        assertEquals(library, filtered)
+        assertEquals(2, filtered.photos.size)
+    }
+
+    @Test
+    fun `all albums excluded yields an empty catalog`() {
+        val library = buildDeviceLibrary(
+            listOf(
+                row(mediaId = 1, bucketId = 10),
+                row(mediaId = 2, bucketId = 20),
+            ),
+        )
+
+        val filtered = filterDeviceLibrary(
+            library,
+            excludedAlbumIds = setOf("bucket:10", "bucket:20"),
+        )
+
+        assertTrue(filtered.photos.isEmpty())
+        assertTrue(filtered.albums.isEmpty())
     }
 
     @Test
@@ -109,11 +159,27 @@ class MediaLibraryMappingTest {
     }
 
     @Test
+    fun `negative media store bucket hashes stay distinct albums`() {
+        val rows = listOf(
+            row(mediaId = 1, bucketId = -1739773001, bucketName = "Camera", capturedAt = 200L),
+            row(mediaId = 2, bucketId = -1962796818, bucketName = "Trips", capturedAt = 100L),
+        )
+
+        val library = buildDeviceLibrary(rows)
+
+        assertEquals(listOf("bucket:-1739773001", "bucket:-1962796818"), library.photos.map { it.albumId })
+        assertEquals(
+            listOf("bucket:-1739773001", "bucket:-1962796818"),
+            library.albums.map { it.id },
+        )
+    }
+
+    @Test
     fun `missing bucket ids use the shared unknown album`() {
         val library = buildDeviceLibrary(listOf(row(mediaId = 5, bucketId = 0L, bucketName = null)))
 
-        assertEquals(DEMO_ALBUM_UNKNOWN, library.photos.single().albumId)
-        assertEquals(DEMO_ALBUM_UNKNOWN, library.albums.single().id)
+        assertEquals(UNKNOWN_ALBUM_ID, library.photos.single().albumId)
+        assertEquals(UNKNOWN_ALBUM_ID, library.albums.single().id)
         assertNull(library.albums.single().title)
     }
 }

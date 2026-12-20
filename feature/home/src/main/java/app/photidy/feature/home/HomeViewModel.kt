@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.LibraryState
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.LibraryStatsCalculator
-import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.PhotoItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val isLoading: Boolean = true,
@@ -24,29 +24,27 @@ data class HomeUiState(
     val sessionCompleted: Boolean = false,
     val previewPhotos: List<PhotoItem> = emptyList(),
     val library: LibraryState = LibraryState(),
-    val showLibraryPrompt: Boolean = false,
 )
 
 class HomeViewModel : ViewModel() {
 
     private val photoRepository = PhotidyGraph.photoRepository
-    private val settingsRepository = PhotidyGraph.settingsRepository
 
     val uiState: StateFlow<HomeUiState> = combine(
-        photoRepository.photos,
+        photoRepository.catalog,
         photoRepository.snapshot,
-        settingsRepository.settings,
+        photoRepository.photoIndex,
         photoRepository.libraryState,
-    ) { photos, snapshot, settings, library ->
-        val stats = LibraryStatsCalculator.calculate(photos)
+    ) { catalog, snapshot, photoIndex, library ->
+        val stats = LibraryStatsCalculator.calculate(catalog, snapshot.states)
         val session = snapshot.session
-        val active = session?.takeUnless { it.isComplete }
+        // A session stays dormant while access is revoked; it resumes once access returns.
+        val active = session?.takeUnless { it.isComplete }?.takeIf { library.hasAccess }
 
         val previews = if (active != null) {
-            val byId = photos.associateBy { it.photo.id }
-            active.queue.drop(active.cursor).take(3).mapNotNull { byId[it]?.photo }
+            active.queue.drop(active.cursor).take(3).mapNotNull { photoIndex[it] }
         } else {
-            photos.sortedByDescending { it.photo.capturedAt }.take(3).map { it.photo }
+            catalog.take(3)
         }
 
         HomeUiState(
@@ -57,35 +55,19 @@ class HomeViewModel : ViewModel() {
             deleteCount = stats.deleteCount,
             deleteBytes = stats.deleteBytes,
             activeSessionRemaining = active?.remaining,
-            sessionCompleted = session?.isComplete == true,
+            sessionCompleted = session?.isComplete == true && library.hasAccess,
             previewPhotos = previews,
             library = library,
-            showLibraryPrompt = !settings.libraryChoiceMade,
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = HomeUiState(),
-    )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(1_500),
+            initialValue = HomeUiState(),
+        )
 
-    /** Called after the read permission request succeeds. */
-    fun useDeviceLibrary() {
-        viewModelScope.launch {
-            settingsRepository.update {
-                it.copy(libraryMode = LibraryMode.DEVICE, libraryChoiceMade = true)
-            }
-            photoRepository.applyMode(LibraryMode.DEVICE)
-            photoRepository.refreshDeviceLibrary()
-        }
-    }
-
-    /** Keeps the bundled demo library and stops asking on the home screen. */
-    fun keepDemoLibrary() {
-        viewModelScope.launch {
-            settingsRepository.update {
-                it.copy(libraryMode = LibraryMode.DEMO, libraryChoiceMade = true)
-            }
-            photoRepository.applyMode(LibraryMode.DEMO)
-        }
+    /** Called after the read permission request succeeds so the scan can start immediately. */
+    fun onAccessGranted() {
+        photoRepository.refreshDeviceLibrary()
     }
 }

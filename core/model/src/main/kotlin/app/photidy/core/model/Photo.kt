@@ -3,8 +3,8 @@ package app.photidy.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * Visual scene used by the procedural demo artwork. Real media will replace this
- * when MediaStore integration lands; the rest of the app already consumes PhotoItem.
+ * Visual scene for the procedural [PhotoArtwork] painter used by previews and gesture
+ * tests; real media from MediaStore renders through [PhotoImage] instead.
  */
 @Serializable
 enum class PhotoScene {
@@ -23,10 +23,12 @@ enum class PhotoScene {
 @Serializable
 data class Album(
     val id: String,
-    /** Bucket name reported by MediaStore; null for the bundled demo albums. */
+    /** Bucket name reported by MediaStore; null when only a localized fallback exists. */
     val title: String? = null,
     /** MediaStore RELATIVE_PATH of the bucket; null when it is not writable. */
     val relativePath: String? = null,
+    /** Number of photos in this album; 0 when unknown or empty. */
+    val photoCount: Int = 0,
 )
 
 @Serializable
@@ -43,7 +45,7 @@ data class PhotoItem(
     val artSeed: Int = 0,
     val scene: PhotoScene = PhotoScene.MOUNTAIN_DAWN,
     val paletteIndex: Int = 0,
-    /** Content URI of a real device photo or video; null for procedural demo artwork. */
+    /** Content URI of a real device photo or video; null for procedural artwork previews. */
     val contentUri: String? = null,
     /** MediaStore bucket name for real media, so album chips can show it verbatim. */
     val albumTitle: String? = null,

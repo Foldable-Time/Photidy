@@ -7,11 +7,13 @@ import app.photidy.core.data.MediaRequest
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.PhotoDecision
 import app.photidy.core.model.PhotoWithState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,6 +29,7 @@ data class ReviewUiState(
     val deletableCount: Int = 0,
     val trashCount: Int = 0,
     val trashExpiryMillis: Long = 0L,
+    val hasAccess: Boolean = true,
 )
 
 sealed interface ReviewEvent {
@@ -58,28 +61,39 @@ class ReviewViewModel : ViewModel() {
         photoRepository.photos,
         selection,
         photoRepository.trashed,
-    ) { photos, currentSelection, trash ->
+        photoRepository.libraryState,
+    ) { photos, currentSelection, trash, library ->
         val items = photos
             .filter { it.state.decision == PhotoDecision.DELETE_CANDIDATE }
             .sortedByDescending { it.photo.capturedAt }
         val existingIds = items.mapTo(HashSet()) { it.photo.id }
         val selected = currentSelection.ids.intersect(existingIds)
+        var selectedBytes = 0L
+        var totalBytes = 0L
+        var deletableCount = 0
+        items.forEach { item ->
+            totalBytes += item.photo.sizeBytes
+            if (item.photo.id in selected) {
+                selectedBytes += item.photo.sizeBytes
+                if (item.photo.contentUri != null) deletableCount++
+            }
+        }
         ReviewUiState(
             isLoading = false,
             items = items,
             selectionMode = currentSelection.active,
             selectedIds = selected,
-            selectedBytes = items
-                .filter { it.photo.id in selected }
-                .sumOf { it.photo.sizeBytes },
-            totalBytes = items.sumOf { it.photo.sizeBytes },
-            deletableCount = items.count { it.photo.id in selected && it.photo.contentUri != null },
+            selectedBytes = selectedBytes,
+            totalBytes = totalBytes,
+            deletableCount = deletableCount,
             trashCount = trash.count,
             trashExpiryMillis = trash.earliestExpiryMillis,
+            hasAccess = library.hasAccess,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = ReviewUiState(),
     )
 

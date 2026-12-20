@@ -10,13 +10,16 @@ import app.photidy.core.model.GestureBindings
 import app.photidy.core.model.PhotoDecision
 import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SwipeDirection
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SessionStatsUi(
@@ -46,6 +49,7 @@ data class OrganizerUiState(
     /** Photos still waiting in the queue, used by the batch picker. */
     val batchItems: List<PhotoWithState> = emptyList(),
     val batchIds: Set<String> = emptySet(),
+    val hasAccess: Boolean = true,
 ) {
     val progress: Float
         get() = if (total == 0) 0f else cursor.toFloat() / total
@@ -64,67 +68,97 @@ sealed interface OrganizerEvent {
 
 class OrganizerViewModel : ViewModel() {
 
-    private data class BatchSelection(
-        val active: Boolean = false,
-        val ids: Set<String> = emptySet(),
-    )
-
     private data class PanelState(
         val pendingAlbumPhotoId: String?,
-        val batch: BatchSelection,
+        val batchActive: Boolean,
+        val hasAccess: Boolean,
     )
 
     private val photoRepository = PhotidyGraph.photoRepository
     private val settingsRepository = PhotidyGraph.settingsRepository
     private val pendingAlbum = MutableStateFlow<String?>(null)
-    private val batch = MutableStateFlow(BatchSelection())
+    private val batchActive = MutableStateFlow(false)
+    private val batchSelection = MutableStateFlow<Set<String>>(emptySet())
     private val eventChannel = Channel<OrganizerEvent>(Channel.BUFFERED)
 
     val events = eventChannel.receiveAsFlow()
 
-    private val panels = combine(pendingAlbum, batch) { pendingAlbumPhotoId, selection ->
-        PanelState(pendingAlbumPhotoId, selection)
+    private val panels = combine(
+        pendingAlbum,
+        batchActive,
+        photoRepository.libraryState,
+    ) { pendingAlbumPhotoId, active, library ->
+        PanelState(
+            pendingAlbumPhotoId = pendingAlbumPhotoId,
+            batchActive = active,
+            hasAccess = library.hasAccess,
+        )
     }
 
-    val uiState: StateFlow<OrganizerUiState> = combine(
-        photoRepository.photos,
+    /**
+     * Resolves only the cards around the cursor from the shared photo index, so a swipe never
+     * maps or scans the whole library. Stats are computed once the session is complete and
+     * batch items only while the batch picker is open.
+     */
+    private val baseState: StateFlow<OrganizerUiState> = combine(
+        photoRepository.photoIndex,
         photoRepository.snapshot,
         settingsRepository.settings,
         panels,
-        photoRepository.albums,
-    ) { photos, snapshot, settings, panel, albums ->
-        val byId = photos.associateBy { it.photo.id }
+        photoRepository.allAlbums,
+    ) { index, snapshot, settings, panel, albums ->
         val session = snapshot.session
-        val queuePhotos = session?.queue.orEmpty().mapNotNull { byId[it] }
-        val current = session?.currentPhotoId?.let { byId[it] }
-        val next = session?.queue?.getOrNull(session.cursor + 1)?.let { byId[it] }
-        val upNext = session?.queue
-            ?.drop(session.cursor + 2)
-            .orEmpty()
-            .take(5)
-            .mapNotNull { byId[it] }
-        val batchItems = session?.queue
-            ?.drop(session.cursor)
-            .orEmpty()
-            .mapNotNull { byId[it] }
-            .filterNot { it.state.isReviewed }
-        val batchIds = panel.batch.ids.intersect(batchItems.mapTo(HashSet()) { it.photo.id })
+        fun itemAt(photoId: String): PhotoWithState? =
+            index[photoId]?.let { PhotoWithState(it, snapshot.stateOf(photoId)) }
 
-        val stats = session?.let {
+        val current = session?.currentPhotoId?.let(::itemAt)
+        val next = session?.queue?.getOrNull(session.cursor + 1)?.let(::itemAt)
+        val upNext = if (session != null) {
+            session.queue.asSequence()
+                .drop(session.cursor + 2)
+                .take(5)
+                .mapNotNull(::itemAt)
+                .toList()
+        } else {
+            emptyList()
+        }
+        val isComplete = session != null && session.isComplete && session.total > 0
+        val stats = if (session != null && isComplete) {
+            var reviewed = 0
+            var markedForDeletion = 0
+            var favorites = 0
+            session.queue.forEach { photoId ->
+                if (photoId !in index) return@forEach
+                val state = snapshot.stateOf(photoId)
+                if (state.isReviewed) reviewed++
+                if (state.decision == PhotoDecision.DELETE_CANDIDATE) markedForDeletion++
+                if (state.favorite) favorites++
+            }
             SessionStatsUi(
-                reviewed = queuePhotos.count { photo -> photo.state.isReviewed },
-                total = it.total,
-                markedForDeletion = queuePhotos.count { photo ->
-                    photo.state.decision == PhotoDecision.DELETE_CANDIDATE
-                },
-                favorites = queuePhotos.count { photo -> photo.state.favorite },
+                reviewed = reviewed,
+                total = session.total,
+                markedForDeletion = markedForDeletion,
+                favorites = favorites,
             )
+        } else {
+            null
+        }
+        val batchMode = panel.batchActive && session != null && !session.isComplete
+        val batchItems = if (batchMode && session != null) {
+            session.queue.asSequence()
+                .drop(session.cursor)
+                .filter { it in index }
+                .filterNot { snapshot.stateOf(it).isReviewed }
+                .map { PhotoWithState(index.getValue(it), snapshot.stateOf(it)) }
+                .toList()
+        } else {
+            emptyList()
         }
 
         OrganizerUiState(
             isLoading = false,
             hasSession = session != null,
-            isComplete = session?.isComplete == true && session.total > 0,
+            isComplete = isComplete,
             current = current,
             next = next,
             upNext = upNext,
@@ -137,14 +171,29 @@ class OrganizerViewModel : ViewModel() {
             pendingAlbumPhotoId = panel.pendingAlbumPhotoId,
             albums = albums,
             stats = stats,
-            batchMode = panel.batch.active && session != null && !session.isComplete,
+            batchMode = batchMode,
             batchItems = batchItems,
-            batchIds = batchIds,
+            hasAccess = panel.hasAccess,
         )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(1_500),
+            initialValue = OrganizerUiState(
+                albums = photoRepository.allAlbums.value,
+                hasAccess = photoRepository.libraryState.value.hasAccess,
+            ),
+        )
+
+    val uiState: StateFlow<OrganizerUiState> = combine(
+        baseState,
+        batchSelection,
+    ) { base, selected ->
+        base.copy(batchIds = if (base.batchMode) selected else emptySet())
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = OrganizerUiState(albums = photoRepository.albums.value),
+        started = SharingStarted.WhileSubscribed(1_500),
+        initialValue = baseState.value,
     )
 
     fun onDirection(direction: SwipeDirection) {
@@ -171,7 +220,7 @@ class OrganizerViewModel : ViewModel() {
         pendingAlbum.value = null
         val move = photoRepository.albumMoveRequest(photoId, albumId)
         if (move == null) {
-            // Demo photos, albums without a MediaStore path or Android 10 keep the plan-only flow.
+            // Sample photos, albums without a MediaStore path or Android 10 keep the plan-only flow.
             viewModelScope.launch {
                 photoRepository.commitAction(GestureAction.ADD_TO_ALBUM, albumId)
             }
@@ -191,7 +240,7 @@ class OrganizerViewModel : ViewModel() {
         viewModelScope.launch {
             val moved = photoRepository.completeAlbumMove(move)
             if (moved) {
-                val album = photoRepository.albums.value.firstOrNull { it.id == move.albumId }
+                val album = photoRepository.allAlbums.value.firstOrNull { it.id == move.albumId }
                 eventChannel.send(OrganizerEvent.MoveDone(move.albumId, album?.title))
             } else {
                 eventChannel.send(OrganizerEvent.MoveFailed)
@@ -204,39 +253,40 @@ class OrganizerViewModel : ViewModel() {
     }
 
     fun toggleBatchMode() {
-        batch.value = if (batch.value.active) {
-            BatchSelection()
-        } else {
-            BatchSelection(active = true)
-        }
+        val next = !batchActive.value
+        batchActive.value = next
+        if (!next) batchSelection.value = emptySet()
     }
 
     fun toggleBatchSelection(photoId: String) {
-        val current = batch.value
-        if (!current.active) return
-        val ids = if (photoId in current.ids) current.ids - photoId else current.ids + photoId
-        batch.value = current.copy(ids = ids)
+        if (!batchActive.value) return
+        batchSelection.update { ids ->
+            if (photoId in ids) ids - photoId else ids + photoId
+        }
     }
 
     fun selectAllBatch() {
-        batch.value = BatchSelection(
-            active = true,
-            ids = uiState.value.batchItems.mapTo(HashSet()) { it.photo.id },
-        )
+        batchActive.value = true
+        batchSelection.value = uiState.value.batchItems.mapTo(HashSet()) { it.photo.id }
     }
 
     fun clearBatchSelection() {
-        batch.value = batch.value.copy(ids = emptySet())
+        batchSelection.value = emptySet()
     }
 
     /** Applies one decision to the whole batch and clears the selection. */
     fun applyBatch(action: GestureAction) {
         if (action == GestureAction.NONE || action.requiresAlbum) return
-        val ids = batch.value.ids
-        if (ids.isEmpty()) return
+        val selected = batchSelection.value
+        if (selected.isEmpty()) return
+        val validIds = uiState.value.batchItems.asSequence()
+            .map { it.photo.id }
+            .filter { it in selected }
+            .toHashSet()
+        if (validIds.isEmpty()) return
         viewModelScope.launch {
-            photoRepository.commitBatch(action, ids)
-            batch.value = batch.value.copy(ids = emptySet())
+            photoRepository.commitBatch(action, validIds)
+            batchSelection.value = emptySet()
         }
     }
 

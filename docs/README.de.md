@@ -70,14 +70,14 @@ Lade die neueste `Photidy-x.y.z.apk` von **[Releases](https://github.com/Foldabl
 | --- | --- |
 | 📱 Android | Android 10 (API 29) und neuer |
 | 📦 Paket | Eine universelle APK für arm64-v8a / armeabi-v7a / x86 / x86_64 |
-| 🚀 Erster Start | Foto-Zugriff erlauben oder zuerst die eingebaute Demo-Bibliothek ausprobieren |
+| 🚀 Erster Start | Erteile den Fotozugriff, um deine eigenen Fotos zu ordnen |
 | 💚 Preis | Für immer kostenlos. Kein Konto, keine Werbung, keine In-App-Käufe |
 
 Installation:
 
 1. Lade die APK auf dein Smartphone herunter.
 2. Erlaubt Android es, lass Browser oder Dateimanager Apps aus unbekannten Quellen installieren.
-3. Starte Photidy und folge der Foto-Berechtigungsabfrage. Du kannst ablehnen und die Demo-Bibliothek weiter nutzen; die Quelle lässt sich später in den Einstellungen wechseln.
+3. Starte Photidy und erlaube den Fotozugriff, wenn du dazu aufgefordert wirst. Deine Fotos bleiben vollständig auf deinem Gerät.
 
 > Offizielle Builds sind mit dem Projekt-Schlüssel signiert. Fehlen Signatur-Secrets, endet der Dateiname auf `-debug-signed` und ist nur zum Testen gedacht.
 
@@ -98,7 +98,7 @@ Installation:
 - 🔍 **Suche**: nach Dateiname, Albumname, Datum (z. B. `2026-11`) oder Bildinhalt. Mit der optionalen lokalen KI finden Begriffe wie „Katze“, „Strand“ oder „Auto“ passende Fotos, mit Synonymen in 9 Sprachen.
 - ❤️ **Favoriten**: Lieblingsfotos ansehen oder nur Favoriten aufräumen.
 - 🔎 **Foto-Detail**: jedes Foto im Vollbild mit Zwei-Finger-Zoom, Doppeltipp-Zoom und Verschieben.
-- 🔁 **Wechselbare Bibliotheken**: jederzeit zwischen Gerätebibliothek und Demo-Bibliothek wechseln; die Wahl bleibt nach Neustarts erhalten.
+- 🔁 **Alben auswählen**: Lege in den Einstellungen fest, welche Gerätealben Photidy aufräumt; deine Auswahl bleibt nach Neustarts erhalten.
 - 💫 **Wischgefühl**: jede Richtung zeigt einen klaren farbigen Rahmen und das passende Symbol auf dem Foto (Löschen, Behalten, Favorit, Album), danach gleitet die Karte sauber hinaus; eine kurze Vibration pro Wisch, in den Einstellungen abschaltbar.
 
 ### 🧠 Intelligentes Aufräumen
@@ -152,6 +152,13 @@ Ja, sie ist standardmäßig aus. Nichts wird heruntergeladen, bis du sie aktivie
 
 **Warum „unbekannte Quelle“ bei der Installation?** ⚠️
 Die APK kommt direkt von GitHub Releases, nicht aus einem App-Store, daher fragt Android einmalig nach.
+
+## ⚠️ Bekannte Einschränkungen
+
+- Unter Android 14+ mit „Nur ausgewählte Fotos“ sieht und sortiert Photidy nur die freigegebenen Fotos; der Rest bleibt auf allen Seiten ausgeblendet.
+- Löschen erfolgt über den System-Papierkorb. Ob sich Fotos innerhalb der Systemfrist wiederherstellen lassen, hängt von Android-Version und Systemeinstellungen ab.
+- Ein Bibliotheksscan umfasst bis zu 20.000 Fotos und 200 Alben; alles darüber hinaus wird nicht geladen.
+- Verschieben in Alben erfordert Android 11+ und ein beschreibbares Systemalbum; unter Android 10 wird der Zug nur als Plan gespeichert.
 
 ## 🧑‍💻 Für Entwickler
 

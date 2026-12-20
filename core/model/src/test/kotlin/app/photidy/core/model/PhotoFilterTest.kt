@@ -128,4 +128,26 @@ class PhotoFilterTest {
 
         assertEquals(listOf("d"), ids)
     }
+
+    @Test
+    fun `countMatches agrees with applyTo for every filter shape`() {
+        val filters = listOf(
+            PhotoFilter(),
+            PhotoFilter(albumId = "travel"),
+            PhotoFilter(media = MediaFilter.PHOTOS),
+            PhotoFilter(dateRange = DateRangeFilter.LAST_30_DAYS),
+            PhotoFilter(unorganizedOnly = true),
+            PhotoFilter(sort = PhotoSort.LARGEST_FIRST),
+            PhotoFilter(albumId = "travel", smart = SmartFilter.LONG_VIDEOS),
+            PhotoFilter(smart = SmartFilter.LARGE_FILES),
+        )
+
+        filters.forEach { filter ->
+            assertEquals(
+                "count mismatch for $filter",
+                filter.applyTo(library, now).size,
+                filter.countMatches(library, now),
+            )
+        }
+    }
 }

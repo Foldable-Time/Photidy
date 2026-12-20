@@ -21,7 +21,7 @@
 ## 模块边界
 
 - `core:model`：纯 Kotlin，模型 / 会话状态机 / 筛选 / 统计，必须可 JVM 单测
-- `core:data`：DataStore、仓库、演示数据；是唯一写入口
+- `core:data`：DataStore、仓库、媒体扫描与系统确认式写入；是唯一写入口
 - `core:designsystem`：令牌、主题、组件、绘制
 - `core:localization`：全部用户可见字符串与格式化
 - `core:platform`：设备能力探测
@@ -40,7 +40,7 @@
 
 ## 设计系统约束
 
-- 三套视觉风格：Minimal / Liquid Glass / Fluid Cloud，由设置即时切换
+- 七套视觉风格：Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan，由设置即时切换
 - 颜色、字体、间距、圆角、阴影、动画参数全部来自 `core:designsystem`
 - 照片优先：整理页不得用大面积 UI 遮挡照片
 - 动画克制：卡片旋转不超过 ±8°；不使用果冻/夸张形变
@@ -70,9 +70,10 @@
 - 权限必须分级：API 33+ 用 `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO`，API 34+ 支持部分授权，API ≤32 用 `READ_EXTERNAL_STORAGE`
 - 权限判断统一走 `core:platform` 的 `PhotoAccess`，界面不得自行拼接权限数组
 - 权限被拒或部分授权时必须有明确状态与说明，不得显示为空相册或误报照片数量
-- 相册来源（演示 / 设备）必须持久化，冷启动要恢复，不得静默重置
+- 用户选择的相册范围必须持久化，冷启动要恢复，不得静默重置；用户流程不提供演示相册兜底，程序化插图 `PhotoArtwork` 仅用于预览与手势测试
+- 持久化写入必须防抖合并并在退后台时 flush；大型列表映射与派生计算不得在主线程执行；批量状态更新必须避免在循环中复制整张 Map；后台 AI / 哈希分析不得与 UI 计算争用同一调度器
 - 扫描与解码在后台线程执行；真实媒体渲染统一使用 `PhotoImage`
-- 删除类操作必须二次确认并明确说明影响范围；确认入口、深色与三种视觉风格下的确认框都要回归
+- 删除类操作必须二次确认并明确说明影响范围；确认入口、深色与各视觉风格下的确认框都要回归
 
 ## 测试与质量
 
@@ -84,7 +85,7 @@
 
 ## 文档
 
-- 新增架构决策更新 `ARCHITECTURE.md`
-- 新增视觉令牌 / 组件更新 `DESIGN_SYSTEM.md`
-- 每个版本更新 `ROADMAP.md` 与 `CHANGELOG.md`
-- README 面向使用者（功能、下载、隐私），构建命令与已知限制维护在 `docs/DEVELOPMENT.md`
+- 新增架构决策更新 `docs/DEVELOPMENT.md` 的「架构决策记录（ADR）」章节
+- 新增视觉令牌 / 组件更新 `docs/DEVELOPMENT.md` 的「架构约定 / 设计系统」说明
+- 每个版本更新 `CHANGELOG.md`
+- README 面向使用者（功能、下载、隐私、已知限制），构建命令与开发细节维护在 `docs/DEVELOPMENT.md`

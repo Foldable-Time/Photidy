@@ -4,24 +4,13 @@
     <!-- 品牌 -->
     <string name="app_name">相册轻理</string>
     <string name="brand_name">Photidy</string>
-    <string name="app_tagline">轻轻整理，留住美好。</string>
 
     <!-- 通用 -->
-    <string name="common_back">返回</string>
-    <string name="common_close">关闭</string>
     <string name="common_cancel">取消</string>
     <string name="common_done">完成</string>
-    <string name="common_remove">移出</string>
-    <string name="common_clear">清空</string>
-    <string name="common_reset">重置</string>
-    <string name="common_all">全部</string>
-    <string name="common_none">无</string>
     <string name="common_undo">撤销</string>
-    <string name="common_settings">设置</string>
-    <string name="common_photos">张照片</string>
-    <string name="common_selected">已选 %1$d 张</string>
-    <string name="common_coming_soon">即将推出</string>
-    <string name="common_demo">演示照片库</string>
+    <string name="library_locked_title">需要照片访问权限</string>
+    <string name="library_locked_message">请在「整理」页允许访问照片，这里就会显示你的照片。</string>
 
     <!-- 底部导航 -->
     <string name="tab_tidy">整理</string>
@@ -45,16 +34,14 @@
     <string name="home_insights_title">回顾</string>
     <string name="home_insights_subtitle">已整理 %1$d / %2$d</string>
     <string name="home_library_label">你的照片库</string>
-    <string name="home_library_source_demo">演示照片</string>
+    <string name="home_library_source_none">未授权</string>
+    <string name="home_library_empty">所选相册里还没有照片。</string>
     <string name="home_library_source_device">本机照片</string>
     <string name="home_library_prompt_title">使用你自己的照片</string>
     <string name="home_library_prompt_body">Photidy 可以整理这台手机上的照片，所有内容都留在本机。</string>
     <string name="home_library_prompt_action">允许访问</string>
-    <string name="home_library_prompt_keep_demo">继续使用演示照片</string>
-    <string name="home_library_prompt_denied">未获得访问权限。你可以重试，或继续使用演示照片。</string>
-    <string name="home_stat_photos">照片</string>
-    <string name="home_stat_organized">已整理</string>
-    <string name="home_stat_favorites">收藏</string>
+    <string name="home_library_prompt_open_settings">打开系统设置</string>
+    <string name="home_library_prompt_denied">未获得访问权限。请重试，或在系统设置中开启照片访问权限。</string>
     <string name="home_primary_cta">开始</string>
     <string name="home_secondary_cta">继续</string>
     <string name="home_session_complete_title">上一次整理完成了</string>
@@ -99,12 +86,6 @@
     <string name="organizer_batch_empty_message">退出批量模式，继续逐张整理。</string>
 
     <!-- 手势动作说明 -->
-    <string name="action_delete_desc">加入待删除清单</string>
-    <string name="action_keep_desc">保留并标记为已整理</string>
-    <string name="action_favorite_desc">收藏并保留</string>
-    <string name="action_album_desc">添加到指定相册</string>
-    <string name="action_skip_desc">不做决定，直接跳过</string>
-    <string name="action_none_desc">不执行任何操作</string>
 
     <!-- 手势设置 -->
     <string name="settings_gestures_title">手势</string>
@@ -118,7 +99,6 @@
     <string name="settings_gesture_demo_title">手势测试</string>
     <string name="settings_gesture_demo_hint">滑动这张卡片，感受交互。</string>
     <string name="settings_gesture_demo_result">将执行：%1$s</string>
-    <string name="settings_gesture_demo_none">此方向未绑定动作。</string>
 
     <!-- 筛选 -->
     <string name="filters_title">选择照片</string>
@@ -204,13 +184,9 @@
     <string name="review_cancel_selection">取消</string>
     <string name="review_select_all">全选</string>
     <string name="review_deselect_all">取消全选</string>
-    <string name="review_remove_selected">移出 %1$d 张</string>
-    <string name="review_delete_selected">删除 %1$d 张</string>
-    <string name="review_clear_all">清空清单</string>
     <string name="review_empty_title">待删除清单是空的</string>
     <string name="review_empty_message">标记为待删除的照片会出现在这里。不会真正删除任何文件。</string>
     <string name="review_empty_action">开始整理</string>
-    <string name="review_clear_title">清空待删除清单？</string>
     <string name="review_safety_note">在系统确认之前，不会删除任何文件。</string>
     <string name="review_delete_confirm_title">移到回收站？</string>
     <string name="review_delete_all_confirm_title">将全部 %1$d 张照片移到回收站？</string>
@@ -218,7 +194,6 @@
     <string name="review_delete_action">移到回收站</string>
     <string name="review_delete_unsupported">系统确认删除需要 Android 11 或更高版本。</string>
     <string name="review_delete_failed">未删除任何照片。</string>
-    <string name="review_open_photo">查看照片</string>
     <string name="review_selected">已选 %1$d 张</string>
     <string name="review_selected_summary">已选 %1$d 张 · %2$s</string>
     <string name="review_action_restore">还原</string>
@@ -275,14 +250,12 @@
     <string name="insights_session_favorites">收藏 %1$d 张</string>
     <string name="insights_no_session">开始一次整理后，这里会出现你的进度。</string>
     <string name="insights_chart_empty">最近 12 个月没有照片。</string>
-    <string name="insights_month_label">月份</string>
     <string name="insights_composition">照片构成</string>
     <string name="insights_remaining">待查看</string>
     <string name="insights_monthly_peak">最多：%1$s · %2$d 张</string>
     <string name="insights_storage">存储</string>
     <string name="insights_storage_albums">最占空间的相册</string>
     <string name="insights_storage_empty">还没有可统计的文件。</string>
-    <string name="insights_unknown_album">其他</string>
     <string name="insights_reclaim_delete">已标记待删除</string>
     <string name="insights_duplicates">重复照片</string>
     <string name="insights_duplicates_groups">%1$d 组 · 可回收 %2$s</string>
@@ -333,14 +306,19 @@
     <string name="settings_language_es">Español</string>
     <string name="settings_language_fr">Français</string>
     <string name="settings_language_it">Italiano</string>
-    <string name="settings_library">照片来源</string>
+    <string name="settings_library">照片库</string>
     <string name="settings_library_device">本机照片</string>
-    <string name="settings_library_demo">演示照片库</string>
-    <string name="settings_library_demo_subtitle">内置示例照片，用来体验 Photidy。</string>
     <string name="settings_library_no_access">未获得照片访问权限</string>
     <string name="settings_library_scanning">正在扫描…</string>
     <string name="settings_library_rescan">重新扫描</string>
     <string name="settings_library_allow">允许访问</string>
+    <string name="settings_library_albums">要整理的相册</string>
+    <string name="settings_library_albums_all">全部相册（%1$d）</string>
+    <plurals name="settings_library_albums_count">
+        <item quantity="other">已选 %1$d / %2$d 个相册</item>
+    </plurals>
+    <string name="settings_library_albums_title">选择相册</string>
+    <string name="settings_library_albums_all_option">全部相册</string>
     <string name="settings_ai">本地 AI 识别</string>
     <string name="settings_ai_toggle">启用 AI 识别</string>
     <string name="settings_ai_toggle_desc">首次开启会下载一个小模型，之后识别完全在本机完成，照片不会上传。</string>
@@ -372,11 +350,9 @@
     <string name="settings_support_title">支持开发者</string>
     <string name="settings_support_body">一点小小的心意，让 Photidy 保持安静与免费。</string>
     <string name="settings_support_button">请我喝杯咖啡</string>
-    <string name="settings_support_coming_soon">即将推出</string>
 
     <!-- 照片详情 -->
     <string name="detail_title">照片</string>
-    <string name="detail_meta">信息</string>
     <string name="detail_date">拍摄时间</string>
     <string name="detail_resolution">分辨率</string>
     <string name="detail_size">文件大小</string>
@@ -384,7 +360,6 @@
     <string name="detail_status">状态</string>
     <string name="detail_duration">时长</string>
     <string name="detail_favorite_on">已收藏</string>
-    <string name="detail_favorite_off">未收藏</string>
     <string name="detail_status_unreviewed">未整理</string>
     <string name="detail_status_kept">已保留</string>
     <string name="detail_status_delete">待删除</string>
@@ -474,21 +449,11 @@
     <string name="cd_clear_search">清空搜索</string>
     <string name="cd_change_scope">重新选择文件夹</string>
     <string name="cd_undo">撤销上一步操作</string>
-    <string name="cd_photo">照片</string>
     <string name="cd_favorite">收藏</string>
-    <string name="cd_delete">标记待删除</string>
-    <string name="cd_keep">保留照片</string>
-    <string name="cd_album">添加到相册</string>
-    <string name="cd_skip">跳过照片</string>
     <string name="cd_close">关闭</string>
     <string name="cd_select">选择照片</string>
     <string name="cd_selected">已选中</string>
-    <string name="cd_unselected">未选中</string>
-    <string name="cd_details">查看照片详情</string>
-    <string name="cd_start">开始整理</string>
-    <string name="cd_gesture_demo">手势测试卡片</string>
 
     <!-- 错误 -->
-    <string name="error_generic">出了点问题，请稍后再试。</string>
 
 </resources>

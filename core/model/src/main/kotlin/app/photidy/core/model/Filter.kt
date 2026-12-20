@@ -55,20 +55,7 @@ data class PhotoFilter(
 
     fun applyTo(items: List<PhotoWithState>, now: Long): List<PhotoWithState> {
         var filtered = items.filter { matches(it, now) }
-        filtered = when (smart) {
-            SmartFilter.NONE -> filtered
-            SmartFilter.SCREENSHOTS -> filtered.filter { SmartInsights.isScreenshot(it.photo) }
-            SmartFilter.POSSIBLE_DUPLICATES -> {
-                val ids = SmartInsights.duplicateIds(filtered.map { it.photo })
-                filtered.filter { it.photo.id in ids }
-            }
-            SmartFilter.BURST_SHOTS -> {
-                val ids = SmartInsights.burstIds(filtered.map { it.photo })
-                filtered.filter { it.photo.id in ids }
-            }
-            SmartFilter.LONG_VIDEOS -> filtered.filter { SmartInsights.isLongVideo(it.photo) }
-            SmartFilter.LARGE_FILES -> filtered.filter { SmartInsights.isLargeFile(it.photo) }
-        }
+        filtered = applySmart(filtered)
         return when (sort) {
             PhotoSort.NEWEST_FIRST -> filtered.sortedByDescending { it.photo.capturedAt }
             PhotoSort.OLDEST_FIRST -> filtered.sortedBy { it.photo.capturedAt }
@@ -76,6 +63,27 @@ data class PhotoFilter(
             // Shuffling happens once when the session starts, so the preview stays stable.
             PhotoSort.RANDOM -> filtered
         }
+    }
+
+    /** Counts matching photos without sorting or allocating the final session queue. */
+    fun countMatches(items: List<PhotoWithState>, now: Long): Int {
+        if (smart == SmartFilter.NONE) return items.count { matches(it, now) }
+        return applySmart(items.filter { matches(it, now) }).size
+    }
+
+    private fun applySmart(filtered: List<PhotoWithState>): List<PhotoWithState> = when (smart) {
+        SmartFilter.NONE -> filtered
+        SmartFilter.SCREENSHOTS -> filtered.filter { SmartInsights.isScreenshot(it.photo) }
+        SmartFilter.POSSIBLE_DUPLICATES -> {
+            val ids = SmartInsights.duplicateIds(filtered.map { it.photo })
+            filtered.filter { it.photo.id in ids }
+        }
+        SmartFilter.BURST_SHOTS -> {
+            val ids = SmartInsights.burstIds(filtered.map { it.photo })
+            filtered.filter { it.photo.id in ids }
+        }
+        SmartFilter.LONG_VIDEOS -> filtered.filter { SmartInsights.isLongVideo(it.photo) }
+        SmartFilter.LARGE_FILES -> filtered.filter { SmartInsights.isLargeFile(it.photo) }
     }
 
     private fun isWithinDateRange(capturedAt: Long, now: Long): Boolean {

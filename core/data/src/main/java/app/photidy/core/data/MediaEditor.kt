@@ -24,13 +24,23 @@ sealed interface MediaRequest {
  * them into a new album folder. Every call results in an explicit system confirmation; the app
  * never deletes or moves anything silently.
  */
-class MediaEditor(private val context: Context) {
+interface MediaEditor {
+    fun deleteRequest(uris: List<Uri>): MediaRequest
+
+    fun writeRequest(uris: List<Uri>): MediaRequest
+
+    /** Moves already-approved media into [relativePath], e.g. `Pictures/Photidy/Family`. */
+    suspend fun moveToAlbum(uris: List<Uri>, relativePath: String): Int
+}
+
+/** Android implementation backed by MediaStore confirmation sheets. */
+class AndroidMediaEditor(private val context: Context) : MediaEditor {
 
     private companion object {
         const val TAG = "MediaEditor"
     }
 
-    fun deleteRequest(uris: List<Uri>): MediaRequest {
+    override fun deleteRequest(uris: List<Uri>): MediaRequest {
         if (uris.isEmpty() || !MediaWriteAccess.supportsSystemConfirmation()) {
             return MediaRequest.Unsupported
         }
@@ -43,7 +53,7 @@ class MediaEditor(private val context: Context) {
         }
     }
 
-    fun writeRequest(uris: List<Uri>): MediaRequest {
+    override fun writeRequest(uris: List<Uri>): MediaRequest {
         if (uris.isEmpty() || !MediaWriteAccess.supportsSystemConfirmation()) {
             return MediaRequest.Unsupported
         }
@@ -56,23 +66,22 @@ class MediaEditor(private val context: Context) {
         }
     }
 
-    /** Moves already-approved media into [relativePath], e.g. `Pictures/Photidy/Family`. */
-    suspend fun moveToAlbum(uris: List<Uri>, relativePath: String): Int = withContext(Dispatchers.IO) {
-        if (uris.isEmpty() || !MediaWriteAccess.supportsSystemConfirmation()) return@withContext 0
-        val target = relativePath.trimEnd('/') + "/"
-        uris.count { uri ->
-            val pending = ContentValues().apply {
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val moved = runCatching {
-                context.contentResolver.update(uri, pending, null, null)
-                val values = ContentValues().apply {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, target)
-                    put(MediaStore.MediaColumns.IS_PENDING, 0)
+    override suspend fun moveToAlbum(uris: List<Uri>, relativePath: String): Int =
+        withContext(Dispatchers.IO) {
+            if (uris.isEmpty() || !MediaWriteAccess.supportsSystemConfirmation()) return@withContext 0
+            val target = relativePath.trimEnd('/') + "/"
+            uris.count { uri ->
+                val pending = ContentValues().apply {
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
-                context.contentResolver.update(uri, values, null, null) > 0
-            }.getOrDefault(false)
-            moved
+                runCatching {
+                    context.contentResolver.update(uri, pending, null, null)
+                    val values = ContentValues().apply {
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, target)
+                        put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    }
+                    context.contentResolver.update(uri, values, null, null) > 0
+                }.getOrDefault(false)
+            }
         }
-    }
 }

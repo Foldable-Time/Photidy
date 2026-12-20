@@ -1,6 +1,7 @@
 package app.photidy.feature.filters
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.data.AiModelState
 import app.photidy.core.designsystem.components.PhotidyChip
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyScreen
@@ -113,22 +116,41 @@ fun FiltersScreen(
                 .fillMaxSize()
                 .safeDrawingPadding(),
         ) {
+            val locked = !state.hasAccess && !state.isLoading
             PhotidyTopBar(
                 title = stringResource(LocR.string.filters_title),
-                subtitle = pluralStringResource(
-                    LocR.plurals.photo_count,
-                    state.matchCount,
-                    state.matchCount,
-                ),
-                onBack = onBack,
-                actions = {
-                    PhotidyTextButton(
-                        text = stringResource(LocR.string.filters_reset),
-                        onClick = onReset,
-                        tint = colors.accent,
+                subtitle = if (locked) {
+                    null
+                } else {
+                    pluralStringResource(
+                        LocR.plurals.photo_count,
+                        state.matchCount,
+                        state.matchCount,
                     )
                 },
+                onBack = onBack,
+                actions = {
+                    if (!locked) {
+                        PhotidyTextButton(
+                            text = stringResource(LocR.string.filters_reset),
+                            onClick = onReset,
+                            tint = colors.accent,
+                        )
+                    }
+                },
             )
+
+            if (locked) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PhotidyLockedState()
+                }
+                return@Column
+            }
 
             Column(
                 modifier = Modifier

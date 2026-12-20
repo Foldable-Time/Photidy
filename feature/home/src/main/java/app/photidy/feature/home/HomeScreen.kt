@@ -1,5 +1,8 @@
 package app.photidy.feature.home
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
@@ -33,9 +36,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +73,6 @@ import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.localization.PhotidyFormatters
 import app.photidy.core.localization.R as LocR
-import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.PhotoItem
 import app.photidy.core.platform.PhotoAccess
 import java.time.LocalTime
@@ -89,15 +93,24 @@ fun HomeRoute(
     val viewModel: HomeViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var accessDenied by remember { mutableStateOf(false) }
+    var accessDenied by rememberSaveable { mutableStateOf(false) }
+    var autoAsked by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         if (PhotoAccess.hasAnyAccess(context)) {
             accessDenied = false
-            viewModel.useDeviceLibrary()
+            viewModel.onAccessGranted()
         } else {
             accessDenied = true
+        }
+    }
+
+    // First launch goes straight to the system photo access prompt; there is no demo fallback.
+    LaunchedEffect(state.isLoading, state.library.hasAccess) {
+        if (!state.isLoading && !state.library.hasAccess && !autoAsked) {
+            autoAsked = true
+            permissionLauncher.launch(PhotoAccess.requestPermissions())
         }
     }
 
@@ -105,7 +118,13 @@ fun HomeRoute(
         state = state,
         accessDenied = accessDenied,
         onRequestAccess = { permissionLauncher.launch(PhotoAccess.requestPermissions()) },
-        onKeepDemo = viewModel::keepDemoLibrary,
+        onOpenSystemSettings = {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", context.packageName, null)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        },
         onStartOrganizer = onStartOrganizer,
         onContinueOrganizer = onContinueOrganizer,
         onOpenReview = onOpenReview,
@@ -123,7 +142,7 @@ fun HomeScreen(
     state: HomeUiState,
     accessDenied: Boolean,
     onRequestAccess: () -> Unit,
-    onKeepDemo: () -> Unit,
+    onOpenSystemSettings: () -> Unit,
     onStartOrganizer: () -> Unit,
     onContinueOrganizer: () -> Unit,
     onOpenReview: () -> Unit,
@@ -196,11 +215,11 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(PhotidySpacing.lg),
                         ) {
                             GreetingBlock(greeting)
-                            if (state.showLibraryPrompt) {
+                            if (!state.library.hasAccess) {
                                 LibraryPromptCard(
                                     accessDenied = accessDenied,
                                     onRequestAccess = onRequestAccess,
-                                    onKeepDemo = onKeepDemo,
+                                    onOpenSystemSettings = onOpenSystemSettings,
                                 )
                             }
                             PrimaryActionCard(
@@ -208,6 +227,7 @@ fun HomeScreen(
                                 activeSession = activeSession,
                                 onStartOrganizer = onStartOrganizer,
                                 onContinueOrganizer = onContinueOrganizer,
+                                onOpenSettings = onOpenSettings,
                             )
                         }
                         Column(
@@ -229,11 +249,11 @@ fun HomeScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(PhotidySpacing.lg)) {
                         GreetingBlock(greeting)
-                        if (state.showLibraryPrompt) {
+                        if (!state.library.hasAccess) {
                             LibraryPromptCard(
                                 accessDenied = accessDenied,
                                 onRequestAccess = onRequestAccess,
-                                onKeepDemo = onKeepDemo,
+                                onOpenSystemSettings = onOpenSystemSettings,
                             )
                         }
                         PrimaryActionCard(
@@ -241,6 +261,7 @@ fun HomeScreen(
                             activeSession = activeSession,
                             onStartOrganizer = onStartOrganizer,
                             onContinueOrganizer = onContinueOrganizer,
+                            onOpenSettings = onOpenSettings,
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -313,7 +334,7 @@ private fun GreetingBlock(greeting: String) {
 private fun LibraryPromptCard(
     accessDenied: Boolean,
     onRequestAccess: () -> Unit,
-    onKeepDemo: () -> Unit,
+    onOpenSystemSettings: () -> Unit,
 ) {
     val colors = Theme.colors
     PhotidySurface(
@@ -345,10 +366,12 @@ private fun LibraryPromptCard(
                 text = stringResource(LocR.string.home_library_prompt_action),
                 onClick = onRequestAccess,
             )
-            PhotidyTextButton(
-                text = stringResource(LocR.string.home_library_prompt_keep_demo),
-                onClick = onKeepDemo,
-            )
+            if (accessDenied) {
+                PhotidyTextButton(
+                    text = stringResource(LocR.string.home_library_prompt_open_settings),
+                    onClick = onOpenSystemSettings,
+                )
+            }
         }
     }
 }
@@ -359,6 +382,7 @@ private fun PrimaryActionCard(
     activeSession: Boolean,
     onStartOrganizer: () -> Unit,
     onContinueOrganizer: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val title = if (activeSession) {
         stringResource(LocR.string.home_continue_title)
@@ -370,9 +394,12 @@ private fun PrimaryActionCard(
         pluralStringResource(LocR.plurals.photos_left, remaining, remaining)
     } else if (state.sessionCompleted) {
         stringResource(LocR.string.home_session_complete_subtitle)
+    } else if (state.library.hasAccess && state.totalPhotos == 0) {
+        stringResource(LocR.string.home_library_empty)
     } else {
         stringResource(LocR.string.home_start_subtitle)
     }
+    val canStart = !state.isLoading && state.library.hasAccess && state.totalPhotos > 0
     val cta = if (activeSession) {
         stringResource(LocR.string.home_secondary_cta)
     } else {
@@ -406,11 +433,18 @@ private fun PrimaryActionCard(
                     color = Theme.colors.textSecondary,
                 )
                 Spacer(Modifier.height(PhotidySpacing.sm))
-                PhotidyPrimaryButton(
-                    text = cta,
-                    onClick = if (activeSession) onContinueOrganizer else onStartOrganizer,
-                    enabled = !state.isLoading,
-                )
+                if (!state.isLoading && state.library.hasAccess && state.totalPhotos == 0) {
+                    PhotidyPrimaryButton(
+                        text = stringResource(LocR.string.settings_library_albums_title),
+                        onClick = onOpenSettings,
+                    )
+                } else {
+                    PhotidyPrimaryButton(
+                        text = cta,
+                        onClick = if (activeSession) onContinueOrganizer else onStartOrganizer,
+                        enabled = canStart,
+                    )
+                }
             }
             if (state.previewPhotos.isNotEmpty()) {
                 Spacer(Modifier.size(PhotidySpacing.sm))
@@ -604,10 +638,10 @@ private fun LibrarySummary(state: HomeUiState, locale: Locale) {
             Spacer(Modifier.width(PhotidySpacing.sm))
             PhotidyBadge(
                 text = stringResource(
-                    if (state.library.mode == LibraryMode.DEVICE) {
+                    if (state.library.hasAccess) {
                         LocR.string.home_library_source_device
                     } else {
-                        LocR.string.home_library_source_demo
+                        LocR.string.home_library_source_none
                     },
                 ),
             )
@@ -646,7 +680,7 @@ private fun HomeScreenPreview() {
             ),
             accessDenied = false,
             onRequestAccess = {},
-            onKeepDemo = {},
+            onOpenSystemSettings = {},
             onStartOrganizer = {},
             onContinueOrganizer = {},
             onOpenReview = {},

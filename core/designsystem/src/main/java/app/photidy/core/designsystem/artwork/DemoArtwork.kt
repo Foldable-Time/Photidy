@@ -20,10 +20,10 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /**
- * Procedural demo artwork. Real thumbnails will be supplied by Coil once MediaStore
- * integration lands; until then this keeps the prototype fully offline and stable.
- * Drawing is GPU-friendly (gradients and simple paths) and never blocks the main thread
- * with bitmap decoding.
+ * Procedural artwork used for previews, gesture tests and any item without a content URI.
+ * Real thumbnails are loaded by Coil through [PhotoImage]; this painter keeps previews
+ * fully offline and stable. Drawing is GPU-friendly (gradients and simple paths) and
+ * never blocks the main thread with bitmap decoding.
  */
 @Composable
 fun PhotoArtwork(
@@ -680,7 +680,7 @@ private fun DrawScope.drawDune(baseY: Float, color: Color, offset: Float) {
 
 private fun DrawScope.drawGrain(seed: Int) {
     val random = Random(seed + 404)
-    repeat(42) {
+    repeat(18) {
         drawCircle(
             color = Color.White.copy(alpha = 0.025f + random.nextFloat() * 0.03f),
             radius = 0.5f + random.nextFloat() * 1.1f,

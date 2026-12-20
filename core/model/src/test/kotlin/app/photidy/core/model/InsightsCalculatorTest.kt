@@ -92,6 +92,30 @@ class InsightsCalculatorTest {
     }
 
     @Test
+    fun `library stats from catalog and states match the joined calculation`() {
+        val photos = listOf(
+            photo("a"),
+            photo("b", size = 5_000_000),
+            photo("c"),
+            photo("d"),
+        )
+        val states = mapOf(
+            "a" to PhotoState(decision = PhotoDecision.KEPT),
+            "b" to PhotoState(decision = PhotoDecision.DELETE_CANDIDATE),
+            "c" to PhotoState(favorite = true, decision = PhotoDecision.KEPT),
+        )
+
+        val joined = LibraryStatsCalculator.calculate(
+            photos.map { PhotoWithState(it, states[it.id] ?: PhotoState.Initial) },
+        )
+        val direct = LibraryStatsCalculator.calculate(photos, states)
+
+        assertEquals(joined, direct)
+        assertEquals(4, direct.total)
+        assertEquals(5_000_000L, direct.deleteBytes)
+    }
+
+    @Test
     fun `session statistics use only the session queue`() {
         val photos = listOf(
             PhotoWithState(photo("a"), PhotoState(decision = PhotoDecision.KEPT)),

@@ -5,18 +5,21 @@ import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.PhotoSearch
 import app.photidy.core.model.SearchHit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 data class SearchUiState(
     val isLoading: Boolean = true,
     val query: String = "",
     val results: List<SearchHit> = emptyList(),
+    val hasAccess: Boolean = true,
 )
 
 @OptIn(FlowPreview::class)
@@ -34,17 +37,23 @@ class SearchViewModel : ViewModel() {
         query.debounce(DEBOUNCE_MS),
     ) { photos, currentQuery ->
         if (currentQuery.isBlank()) emptyList() else PhotoSearch.searchHits(photos, currentQuery)
-    }
+    }.flowOn(Dispatchers.Default)
 
-    val uiState: StateFlow<SearchUiState> = combine(query, results) { currentQuery, hits ->
+    val uiState: StateFlow<SearchUiState> = combine(
+        query,
+        results,
+        photoRepository.libraryState,
+    ) { currentQuery, hits, library ->
         SearchUiState(
             isLoading = false,
             query = currentQuery,
             results = if (currentQuery.isBlank()) emptyList() else hits,
+            hasAccess = library.hasAccess,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = SearchUiState(),
     )
 

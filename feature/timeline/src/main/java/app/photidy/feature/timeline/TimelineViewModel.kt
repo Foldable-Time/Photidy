@@ -6,9 +6,11 @@ import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.Timeline
 import app.photidy.core.model.TimelineGrouping
 import app.photidy.core.model.TimelineSection
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -18,6 +20,7 @@ data class TimelineUiState(
     val totalPhotos: Int = 0,
     val hapticsEnabled: Boolean = true,
     val grouping: TimelineGrouping = TimelineGrouping.MONTH,
+    val hasAccess: Boolean = true,
 )
 
 class TimelineViewModel : ViewModel() {
@@ -26,20 +29,23 @@ class TimelineViewModel : ViewModel() {
     private val settingsRepository = PhotidyGraph.settingsRepository
 
     val uiState: StateFlow<TimelineUiState> = combine(
-        photoRepository.photos,
+        photoRepository.catalog,
         settingsRepository.settings,
-    ) { photos, settings ->
-        val sections = Timeline.sections(photos, settings.timelineGrouping)
+        photoRepository.libraryState,
+    ) { photos, settings, library ->
+        val sections = Timeline.sectionsOfPhotos(photos, settings.timelineGrouping)
         TimelineUiState(
             isLoading = false,
             sections = sections,
             totalPhotos = photos.size,
             hapticsEnabled = settings.hapticsEnabled,
             grouping = settings.timelineGrouping,
+            hasAccess = library.hasAccess,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(1_500),
         initialValue = TimelineUiState(),
     )
 

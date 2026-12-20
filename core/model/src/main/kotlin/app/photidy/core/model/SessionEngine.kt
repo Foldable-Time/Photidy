@@ -79,26 +79,30 @@ object SessionEngine {
         val targets = photoIds.filter { it in queued }
         if (targets.isEmpty()) return snapshot
 
-        var states = snapshot.states
-        var undoStack = snapshot.undoStack
+        var states: MutableMap<String, PhotoState>? = null
+        val undoEntries = ArrayDeque<UndoEntry>(MAX_UNDO)
         targets.forEach { photoId ->
-            val previous = states[photoId] ?: PhotoState.Initial
+            val previous = states?.get(photoId) ?: snapshot.states[photoId] ?: PhotoState.Initial
             val next = resolveState(previous, action, null)
             if (next != previous) {
-                states = states + (photoId to next)
-                undoStack = (undoStack + UndoEntry(photoId, previous, session.cursor))
-                    .takeLast(MAX_UNDO)
+                val target = states ?: snapshot.states.toMutableMap().also { states = it }
+                target[photoId] = next
+                undoEntries.addLast(UndoEntry(photoId, previous, session.cursor))
+                if (undoEntries.size > MAX_UNDO) undoEntries.removeFirst()
             }
         }
-
-        var cursor = session.cursor
-        while (cursor < session.queue.size && states[session.queue[cursor]]?.isReviewed == true) {
-            cursor++
+        val updatedStates = states ?: return snapshot.copy(
+            session = session.copy(cursor = advanceCursor(session, snapshot.states)),
+        )
+        val undoStack = if (undoEntries.isEmpty()) {
+            snapshot.undoStack
+        } else {
+            (snapshot.undoStack + undoEntries).takeLast(MAX_UNDO)
         }
 
         return snapshot.copy(
-            states = states,
-            session = session.copy(cursor = cursor),
+            states = updatedStates,
+            session = session.copy(cursor = advanceCursor(session, updatedStates)),
             undoStack = undoStack,
         )
     }
@@ -133,6 +137,39 @@ object SessionEngine {
             albumOverrideId = albumId ?: current.albumOverrideId,
         )
         GestureAction.SKIP, GestureAction.NONE -> current
+    }
+
+    private fun advanceCursor(
+        session: OrganizeSession,
+        states: Map<String, PhotoState>,
+    ): Int {
+        var cursor = session.cursor
+        while (cursor < session.queue.size && states[session.queue[cursor]]?.isReviewed == true) {
+            cursor++
+        }
+        return cursor
+    }
+
+    /**
+     * Removes photos from the active queue without touching review states, e.g. when the user
+     * excludes an album from tidying. Drops the session entirely when no photos remain.
+     */
+    fun removeFromQueue(snapshot: LibrarySnapshot, ids: Set<String>): LibrarySnapshot {
+        if (ids.isEmpty()) return snapshot
+        val session = snapshot.session ?: return snapshot
+        val queue = session.queue.filterNot { it in ids }
+        if (queue.size == session.queue.size) return snapshot
+        if (queue.isEmpty()) {
+            return snapshot.copy(session = null, undoStack = emptyList())
+        }
+        val removedBeforeCursor = session.queue.take(session.cursor).count { it in ids }
+        return snapshot.copy(
+            session = session.copy(
+                queue = queue,
+                cursor = (session.cursor - removedBeforeCursor).coerceIn(0, queue.size),
+            ),
+            undoStack = snapshot.undoStack.filterNot { it.photoId in ids },
+        )
     }
 
     /**

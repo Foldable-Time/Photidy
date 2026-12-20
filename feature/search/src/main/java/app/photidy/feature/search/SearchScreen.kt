@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyIconButton
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.theme.PhotidySpacing
@@ -131,6 +132,15 @@ fun SearchScreen(
             }
 
             when {
+                !state.hasAccess && !state.isLoading -> Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PhotidyLockedState()
+                }
+
                 state.query.isBlank() -> Box(
                     modifier = Modifier
                         .weight(1f)

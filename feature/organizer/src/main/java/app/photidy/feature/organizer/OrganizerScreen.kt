@@ -4,43 +4,23 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -53,13 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,15 +42,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.photidy.core.designsystem.artwork.PhotoImage
 import app.photidy.core.designsystem.components.PhotidyEmptyState
+import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyIconButton
-import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyScreen
-import app.photidy.core.designsystem.components.PhotidySecondaryButton
-import app.photidy.core.designsystem.components.PhotidySectionHeader
-import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
@@ -83,17 +54,13 @@ import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.data.AlbumMove
 import app.photidy.core.localization.AlbumNames
-import app.photidy.core.localization.PhotidyFormatters
 import app.photidy.core.localization.R as LocR
-import app.photidy.core.model.Album
 import app.photidy.core.model.GestureAction
-import app.photidy.core.model.GestureBindings
 import app.photidy.core.model.PhotoScene
 import app.photidy.core.model.PhotoState
 import app.photidy.core.model.PhotoWithState
 import app.photidy.core.model.SwipeDirection
 import app.photidy.core.platform.PhotidyHaptics
-import java.util.Locale
 
 @Composable
 fun OrganizerRoute(
@@ -234,7 +201,7 @@ fun OrganizerScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (state.hasSession) {
+                        if (state.hasSession && state.hasAccess) {
                             Text(
                                 text = stringResource(
                                     LocR.string.organizer_progress,
@@ -246,7 +213,7 @@ fun OrganizerScreen(
                             )
                         }
                     }
-                    if (state.hasSession) {
+                    if (state.hasSession && state.hasAccess) {
                         PhotidyTextButton(
                             text = stringResource(
                                 if (state.batchMode) {
@@ -274,7 +241,7 @@ fun OrganizerScreen(
                     }
                 }
 
-                if (state.hasSession) {
+                if (state.hasSession && state.hasAccess) {
                     PhotidyProgressLine(
                         progress = state.progress,
                         modifier = Modifier.padding(horizontal = PhotidySpacing.xxl),
@@ -283,6 +250,15 @@ fun OrganizerScreen(
 
                 when {
                     state.isLoading -> Spacer(Modifier.weight(1f))
+
+                    !state.hasAccess -> Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PhotidyLockedState()
+                    }
 
                     !state.hasSession -> Box(
                         modifier = Modifier
@@ -349,6 +325,20 @@ fun OrganizerScreen(
                             )
                         }
                     }
+
+                    else -> Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PhotidyEmptyState(
+                            title = stringResource(LocR.string.organizer_empty_title),
+                            message = stringResource(LocR.string.organizer_empty_message),
+                            actionLabel = stringResource(LocR.string.organizer_empty_action),
+                            onAction = onChoosePhotos,
+                        )
+                    }
                 }
             }
 
@@ -394,35 +384,28 @@ private fun OrganizerCardArea(
     modifier: Modifier = Modifier,
 ) {
     val colors = Theme.colors
-    val animations = Theme.animationsEnabled
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Crossfade(
-            targetState = current,
-            animationSpec = tween(durationMillis = if (animations) 200 else 0),
-            label = "photo-card",
+        // The swipe card animates its own exit and resets per photo id; a Crossfade around the
+        // whole card would add an extra full-card layer on every swipe.
+        PhotoCardStack(
+            current = current,
+            next = state.next,
+            bindings = state.gestureBindings,
+            onOpenDetail = { onOpenPhoto(current.photo.id) },
+            onSwipe = onDirection,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-        ) { item ->
-            PhotoCardStack(
-                current = item,
-                next = state.next,
-                bindings = state.gestureBindings,
-                onOpenDetail = { onOpenPhoto(item.photo.id) },
-                onSwipe = onDirection,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = PhotidySpacing.lg,
-                        end = PhotidySpacing.lg,
-                        top = PhotidySpacing.sm,
-                        bottom = PhotidySpacing.sm,
-                    ),
-            )
-        }
+                .fillMaxWidth()
+                .padding(
+                    start = PhotidySpacing.lg,
+                    end = PhotidySpacing.lg,
+                    top = PhotidySpacing.sm,
+                    bottom = PhotidySpacing.sm,
+                ),
+        )
 
         Text(
             text = stringResource(LocR.string.organizer_swipe_hint),
@@ -436,455 +419,6 @@ private fun OrganizerCardArea(
                 bottom = PhotidySpacing.xl,
             ),
         )
-    }
-}
-
-@Composable
-private fun OrganizerBatchArea(
-    state: OrganizerUiState,
-    onToggleSelection: (String) -> Unit,
-    onSelectAll: () -> Unit,
-    onClearSelection: () -> Unit,
-    onApply: (GestureAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    val allSelected = state.batchItems.isNotEmpty() && state.batchIds.size == state.batchItems.size
-
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (state.batchItems.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                PhotidyEmptyState(
-                    title = stringResource(LocR.string.organizer_batch_empty),
-                    message = stringResource(LocR.string.organizer_batch_empty_message),
-                )
-            }
-        } else {
-            Text(
-                text = stringResource(LocR.string.organizer_batch_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textTertiary,
-                modifier = Modifier.padding(vertical = PhotidySpacing.xs),
-            )
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(104.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(max = 900.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = PhotidySpacing.lg),
-                contentPadding = PaddingValues(vertical = PhotidySpacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-            ) {
-                items(state.batchItems, key = { it.photo.id }) { item ->
-                    BatchTile(
-                        item = item,
-                        selected = item.photo.id in state.batchIds,
-                        onClick = { onToggleSelection(item.photo.id) },
-                    )
-                }
-            }
-        }
-
-        Text(
-            text = stringResource(LocR.string.review_selected, state.batchIds.size),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-            modifier = Modifier.padding(vertical = PhotidySpacing.xs),
-        )
-
-        Row(
-            modifier = Modifier
-                .widthIn(max = 640.dp)
-                .fillMaxWidth()
-                .padding(horizontal = PhotidySpacing.lg, vertical = PhotidySpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PhotidyTextButton(
-                text = stringResource(
-                    if (allSelected) {
-                        LocR.string.review_deselect_all
-                    } else {
-                        LocR.string.review_select_all
-                    },
-                ),
-                onClick = if (allSelected) onClearSelection else onSelectAll,
-                enabled = state.batchItems.isNotEmpty(),
-            )
-            Spacer(Modifier.weight(1f))
-            PhotidyTextButton(
-                text = stringResource(LocR.string.organizer_batch_delete, state.batchIds.size),
-                onClick = { onApply(GestureAction.ADD_TO_DELETE_LIST) },
-                enabled = state.batchIds.isNotEmpty(),
-                tint = colors.danger,
-            )
-            Spacer(Modifier.width(PhotidySpacing.xs))
-            PhotidyTextButton(
-                text = stringResource(LocR.string.organizer_batch_keep, state.batchIds.size),
-                onClick = { onApply(GestureAction.KEEP) },
-                enabled = state.batchIds.isNotEmpty(),
-                tint = colors.accent,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BatchTile(
-    item: PhotoWithState,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = Theme.colors
-    val corner = RoundedCornerShape(16.dp)
-    Box(
-        modifier = Modifier
-            .aspectRatio(1f)
-            .clip(corner)
-            .background(colors.surface)
-            .clickable(onClick = onClick),
-    ) {
-        PhotoImage(photo = item.photo, modifier = Modifier.fillMaxSize(), thumbnail = true)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, colors.scrim.copy(alpha = 0.24f)),
-                    ),
-                ),
-        )
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(colors.accent.copy(alpha = 0.18f)),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .padding(PhotidySpacing.sm)
-                .align(Alignment.TopEnd)
-                .size(23.dp)
-                .clip(CircleShape)
-                .background(if (selected) colors.accent else colors.scrim.copy(alpha = 0.35f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = stringResource(LocR.string.cd_selected),
-                    tint = colors.onAccent,
-                    modifier = Modifier.size(14.dp),
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.18f)),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun UpNextPanel(
-    state: OrganizerUiState,
-    locale: Locale,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    Column(
-        modifier = modifier.padding(vertical = PhotidySpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
-    ) {
-        PhotidySurface(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(PhotidySpacing.lg),
-        ) {
-            PhotidySectionHeader(title = stringResource(LocR.string.organizer_up_next))
-            if (state.upNext.isEmpty()) {
-                Text(
-                    text = stringResource(LocR.string.organizer_session_remaining, state.remaining),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            } else {
-                state.upNext.forEach { item ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                        ) {
-                            app.photidy.core.designsystem.artwork.PhotoImage(
-                                photo = item.photo,
-                                modifier = Modifier.fillMaxSize(),
-                                thumbnail = true,
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.photo.name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = PhotidyFormatters.formatDate(item.photo.capturedAt, locale),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textTertiary,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        val stats = state.stats
-        if (stats != null) {
-            PhotidySurface(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(PhotidySpacing.lg),
-            ) {
-                PhotidySectionHeader(title = stringResource(LocR.string.organizer_session_stats))
-                StatLine(
-                    label = stringResource(
-                        LocR.string.organizer_session_acted,
-                        stats.reviewed,
-                    ),
-                )
-                StatLine(
-                    label = stringResource(
-                        LocR.string.organizer_complete_delete,
-                        stats.markedForDeletion,
-                    ),
-                )
-                StatLine(
-                    label = stringResource(
-                        LocR.string.organizer_complete_favorites,
-                        stats.favorites,
-                    ),
-                )
-                StatLine(
-                    label = stringResource(
-                        LocR.string.organizer_session_remaining,
-                        state.remaining,
-                    ),
-                    emphasized = true,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatLine(label: String, emphasized: Boolean = false) {
-    val colors = Theme.colors
-    Text(
-        text = label,
-        style = if (emphasized) {
-            MaterialTheme.typography.titleSmall
-        } else {
-            MaterialTheme.typography.bodySmall
-        },
-        color = if (emphasized) colors.textPrimary else colors.textSecondary,
-    )
-}
-
-@Composable
-private fun OrganizerCompletion(
-    state: OrganizerUiState,
-    onOpenReview: () -> Unit,
-    onBackHome: () -> Unit,
-    onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    val stats = state.stats
-    val kept = ((stats?.reviewed ?: 0) - (stats?.markedForDeletion ?: 0)).coerceAtLeast(0)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .fillMaxHeight(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 460.dp)
-                .padding(PhotidySpacing.xxl),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .background(colors.accentSoft.copy(alpha = 0.7f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-            Text(
-                text = stringResource(LocR.string.organizer_complete_title),
-                style = MaterialTheme.typography.displaySmall,
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = pluralStringResource(
-                    LocR.plurals.reviewed_photos_message,
-                    state.total,
-                    state.total,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(PhotidySpacing.xs))
-            if (stats != null) {
-                PhotidySurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(PhotidySpacing.lg),
-                ) {
-                    StatLine(
-                        label = stringResource(LocR.string.organizer_complete_kept, kept),
-                    )
-                    StatLine(
-                        label = stringResource(
-                            LocR.string.organizer_complete_delete,
-                            stats.markedForDeletion,
-                        ),
-                    )
-                    StatLine(
-                        label = stringResource(
-                            LocR.string.organizer_complete_favorites,
-                            stats.favorites,
-                        ),
-                    )
-                }
-            }
-            Spacer(Modifier.height(PhotidySpacing.xs))
-            PhotidyPrimaryButton(
-                text = stringResource(LocR.string.organizer_complete_review),
-                onClick = onOpenReview,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            PhotidySecondaryButton(
-                text = stringResource(LocR.string.organizer_complete_home),
-                onClick = onBackHome,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (state.canUndo) {
-                PhotidyTextButton(
-                    text = stringResource(LocR.string.organizer_complete_undo),
-                    onClick = onUndo,
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AlbumPickerSheet(
-    albums: List<Album>,
-    onChoose: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val colors = Theme.colors
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.background,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = PhotidySpacing.md)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(CircleShape)
-                    .background(colors.glassBorder),
-            )
-        },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = PhotidySpacing.xxl,
-                    end = PhotidySpacing.xxl,
-                    bottom = PhotidySpacing.xxxl,
-                ),
-            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
-        ) {
-            Text(
-                text = stringResource(LocR.string.organizer_album_picker_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(LocR.string.organizer_album_picker_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-            Spacer(Modifier.height(PhotidySpacing.sm))
-            albums.forEach { album ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onChoose(album.id) }
-                        .padding(vertical = PhotidySpacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(colors.accentSoft.copy(alpha = 0.7f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.List,
-                            contentDescription = null,
-                            tint = colors.accent,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    Text(
-                        text = album.title ?: stringResource(AlbumNames.nameRes(album.id)),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.textPrimary,
-                    )
-                }
-            }
-        }
     }
 }
 

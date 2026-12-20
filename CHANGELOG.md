@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.7 — 2026-12-20
+
+### Changed
+
+- **相册来源重做**：移除用户流程中的「演示照片库」与来源切换；首次启动直接请求照片访问权限，拒绝后可在首页或设置页重试并跳转系统设置
+- **设置页自选相册**：新增「要整理的相册」选择弹窗（全部相册 / 逐个勾选并显示张数），选择结果持久化到 `AppSettings.excludedAlbumIds`，时间线、搜索、筛选、整理队列、收藏、待删除清单与洞察统一按所选相册生效
+- **权限状态更明确**：未授权时时间线、搜索、收藏、待删除清单、洞察、筛选、重复与整理页统一显示「需要照片访问权限」提示，不再误显示为空相册；所有相册都被取消勾选时，首页提供「选择相册」入口
+- **性能优化**：
+  - 整理快照与设置改为内存 `StateFlow` + 防抖写盘，整理页滑动不再逐次重写整份 JSON；开始会话、删除、移动等关键操作立即落盘，切后台时立即回写；序列化省略默认值
+  - `PhotoRepository.photos` 改为共享的 `StateFlow` 并在 `Dispatchers.Default` 计算，未变化的 `PhotoWithState` 跨快照复用；整理页只解析当前 / 下一张 / 后续 5 张卡片与完成页统计，批量列表仅在批量模式生成
+  - 时间线分组、筛选匹配数（新增 `PhotoFilter.countMatches`）、收藏、待删除清单、洞察、重复照片、搜索与照片详情计算移出主线程并复用索引；订阅超时缩短为 1.5 秒
+  - MediaStore 扫描减少重复排序与分页重建；外部照片变化改用 `ContentObserver` 防抖刷新；`onResume` 仅在权限变化时重扫
+  - `HashCoordinator` / `AiAnalysisCoordinator` 只在目录变化时增量处理新增照片
+  - `PhotoImage` 缩略图按实际布局尺寸解码、详情图限制为屏幕像素两倍；网格缩略图关闭 crossfade；示例绘制减少噪点负担
+  - 整理页移除整卡 `Crossfade`，时间线网格改为扁平列表，设置页风格预览改用 `drawWithCache`；相册选项支持无障碍 `toggleable`、相册数量使用复数资源
+  - 批量审阅 / AI 标签 / 感知哈希写入改为单次可变 Map 复制，修复两万张照片场景下的 O(n²) 复制；分析批次提高到 32 张
+  - 整理状态拆分为会话、审阅状态、分析状态三个独立 JSON 文档（旧数据自动迁移），滑动不再重写 AI / 哈希结果；`LibraryStore` 与 `SettingsRepository` 共享 `JsonDocumentStore`
+  - AI 与哈希分析使用独立单线程调度器，哈希改为在筛选 / 重复 / 洞察页按需启动；AI 缩略图解码改用 `loadThumbnail`
+  - 排除相册或重新扫描后自动裁剪活动会话队列并修正进度；首页统计与时间线不再构建全量 `PhotoWithState` 列表，直接使用 `catalog` + `snapshot.states`
+  - 清理 43 个无引用字符串（9 语言同步），新增语言键对齐单测；设置页仅对 Liquid Glass / Fluid Cloud 显示效果强度；新增模型稳定性配置
+- **代码整理**：`MediaLibrary` / `MediaEditor` / `SnapshotStore` 抽为接口并补充 `PhotoRepository`、`HashCoordinator`、`AiAnalysisCoordinator`、`LibraryChunks` 单元测试；抽取 `PhotidyLockedState` 与分段持久化；拆分设置、整理与洞察页面文件；删除遗留的 `DemoLibrary`，清理过时注释与无用 API
+- **应用图标重绘**：绿色渐变背景 + 三张叠放照片（暖色渐变相纸、金色太阳与绿色山峦、玻璃细边）+ 独立 `ic_launcher_monochrome` 主题图标（镂空太阳与山形）；新增深色模式图标背景
+- 9 种语言文案、README 与开发文档同步更新
+
+### Fixed
+
+- **负值 bucket hash 相册被误判**：MediaStore 的 `BUCKET_ID` 允许负值，原先 `<= 0` 一律映射为未知相册，导致多个相册重名；现在仅 `0` 视为未知相册，并在相册选择弹窗中使用唯一的相册 ID
+- **排除全部相册时照片数量显示为 0**：`LibraryState` 改用设备扫描结果统计本机照片与相册数量，不再受「要整理的相册」筛选影响
+- **过期整理会话仍显示「继续整理」**：排除相册或照片从设备消失后会裁剪会话队列；全部排除或未授权时首页不再显示旧进度
+
 ## 1.2.6 — 2026-12-20
 
 ### Added

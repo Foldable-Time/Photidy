@@ -4,24 +4,13 @@
     <!-- Brand -->
     <string name="app_name">Photidy</string>
     <string name="brand_name">Photidy</string>
-    <string name="app_tagline">사진 정리를 위한, 한결 조용한 방법.</string>
 
     <!-- Common -->
-    <string name="common_back">뒤로</string>
-    <string name="common_close">닫기</string>
     <string name="common_cancel">취소</string>
     <string name="common_done">완료</string>
-    <string name="common_remove">빼기</string>
-    <string name="common_clear">비우기</string>
-    <string name="common_reset">초기화</string>
-    <string name="common_all">전체</string>
-    <string name="common_none">없음</string>
     <string name="common_undo">실행 취소</string>
-    <string name="common_settings">설정</string>
-    <string name="common_photos">사진</string>
-    <string name="common_selected">%1$d장 선택됨</string>
-    <string name="common_coming_soon">곧 제공됩니다</string>
-    <string name="common_demo">데모 보관함</string>
+    <string name="library_locked_title">사진 접근 권한이 필요합니다</string>
+    <string name="library_locked_message">\'정리\' 탭에서 사진 접근을 허용하면 여기에 사진이 표시됩니다.</string>
 
     <!-- Bottom navigation -->
     <string name="tab_tidy">정리</string>
@@ -45,16 +34,14 @@
     <string name="home_insights_title">돌아보기</string>
     <string name="home_insights_subtitle">%1$d / %2$d 정리됨</string>
     <string name="home_library_label">내 보관함</string>
-    <string name="home_library_source_demo">데모 사진</string>
+    <string name="home_library_source_none">접근 권한 없음</string>
+    <string name="home_library_empty">선택한 앨범에 사진이 없습니다.</string>
     <string name="home_library_source_device">이 기기</string>
     <string name="home_library_prompt_title">내 사진 사용하기</string>
     <string name="home_library_prompt_body">Photidy는 이 휴대폰에 있는 사진을 정리할 수 있습니다. 모든 데이터는 기기에 그대로 남습니다.</string>
     <string name="home_library_prompt_action">접근 허용</string>
-    <string name="home_library_prompt_keep_demo">데모 사진 계속 사용하기</string>
-    <string name="home_library_prompt_denied">접근이 허용되지 않았습니다. 다시 시도하시거나 데모 사진을 계속 사용해 주세요.</string>
-    <string name="home_stat_photos">사진</string>
-    <string name="home_stat_organized">정리됨</string>
-    <string name="home_stat_favorites">즐겨찾기</string>
+    <string name="home_library_prompt_open_settings">설정 열기</string>
+    <string name="home_library_prompt_denied">접근이 허용되지 않았습니다. 다시 시도하거나 시스템 설정에서 사진 접근을 허용해 주세요.</string>
     <string name="home_primary_cta">시작하기</string>
     <string name="home_secondary_cta">계속하기</string>
     <string name="home_session_complete_title">지난 정리를 마쳤습니다</string>
@@ -99,12 +86,6 @@
     <string name="organizer_batch_empty_message">묶음 모드를 나가면 한 장씩 계속할 수 있습니다.</string>
 
     <!-- Gesture action descriptions -->
-    <string name="action_delete_desc">삭제 목록에 추가합니다</string>
-    <string name="action_keep_desc">남기고 정리됨으로 표시합니다</string>
-    <string name="action_favorite_desc">즐겨찾기하고 남깁니다</string>
-    <string name="action_album_desc">앨범에 추가합니다</string>
-    <string name="action_skip_desc">결정하지 않고 넘어갑니다</string>
-    <string name="action_none_desc">아무것도 하지 않습니다</string>
 
     <!-- Gesture settings -->
     <string name="settings_gestures_title">제스처</string>
@@ -118,7 +99,6 @@
     <string name="settings_gesture_demo_title">제스처 테스트</string>
     <string name="settings_gesture_demo_hint">이 카드를 스와이프해 동작을 느껴 보세요.</string>
     <string name="settings_gesture_demo_result">실행할 동작: %1$s</string>
-    <string name="settings_gesture_demo_none">이 방향에는 지정된 동작이 없습니다.</string>
 
     <!-- Filters -->
     <string name="filters_title">사진 선택</string>
@@ -204,13 +184,9 @@
     <string name="review_cancel_selection">취소</string>
     <string name="review_select_all">전체 선택</string>
     <string name="review_deselect_all">선택 해제</string>
-    <string name="review_remove_selected">%1$d장 빼기</string>
-    <string name="review_delete_selected">%1$d장 삭제</string>
-    <string name="review_clear_all">목록 비우기</string>
     <string name="review_empty_title">삭제 예정인 사진이 없습니다</string>
     <string name="review_empty_message">삭제 예정으로 표시한 사진이 여기에 모입니다. 파일은 삭제되지 않습니다.</string>
     <string name="review_empty_action">정리 시작하기</string>
-    <string name="review_clear_title">삭제 목록을 비울까요?</string>
     <string name="review_safety_note">Android가 확인을 요청하기 전까지는 아무것도 삭제되지 않습니다.</string>
     <string name="review_delete_confirm_title">휴지통으로 이동할까요?</string>
     <string name="review_delete_all_confirm_title">사진 %1$d장을 모두 휴지통으로 이동할까요?</string>
@@ -218,7 +194,6 @@
     <string name="review_delete_action">휴지통으로 이동</string>
     <string name="review_delete_unsupported">시스템 확인을 거치는 삭제는 Android 11 이상에서 지원됩니다.</string>
     <string name="review_delete_failed">삭제된 사진이 없습니다.</string>
-    <string name="review_open_photo">사진 열기</string>
     <string name="review_selected">%1$d장 선택됨</string>
     <string name="review_selected_summary">%1$d장 선택됨 · %2$s</string>
     <string name="review_action_restore">되돌리기</string>
@@ -275,14 +250,12 @@
     <string name="insights_session_favorites">즐겨찾기 %1$d장</string>
     <string name="insights_no_session">정리를 시작하면 이곳에서 진행 상황을 볼 수 있습니다.</string>
     <string name="insights_chart_empty">최근 12개월 동안 사진이 없습니다.</string>
-    <string name="insights_month_label">월</string>
     <string name="insights_composition">보관함 구성</string>
     <string name="insights_remaining">아직 확인하지 않음</string>
     <string name="insights_monthly_peak">가장 많음: %1$s · %2$d장</string>
     <string name="insights_storage">저장 공간</string>
     <string name="insights_storage_albums">용량이 큰 앨범</string>
     <string name="insights_storage_empty">아직 측정할 파일이 없습니다.</string>
-    <string name="insights_unknown_album">기타</string>
     <string name="insights_reclaim_delete">삭제 예정</string>
     <string name="insights_duplicates">중복 사진</string>
     <string name="insights_duplicates_groups">%1$d개 그룹 · %2$s 정리 가능</string>
@@ -333,14 +306,19 @@
     <string name="settings_language_es">Español</string>
     <string name="settings_language_fr">Français</string>
     <string name="settings_language_it">Italiano</string>
-    <string name="settings_library">보관함</string>
+    <string name="settings_library">사진 보관함</string>
     <string name="settings_library_device">이 기기</string>
-    <string name="settings_library_demo">데모 보관함</string>
-    <string name="settings_library_demo_subtitle">Photidy를 체험할 수 있는 기본 예시 사진입니다.</string>
     <string name="settings_library_no_access">사진 접근이 꺼져 있습니다</string>
     <string name="settings_library_scanning">검사 중…</string>
     <string name="settings_library_rescan">다시 검사</string>
     <string name="settings_library_allow">접근 허용</string>
+    <string name="settings_library_albums">정리할 앨범</string>
+    <string name="settings_library_albums_all">모든 앨범(%1$d개)</string>
+    <plurals name="settings_library_albums_count">
+        <item quantity="other">%2$d개 중 %1$d개 앨범</item>
+    </plurals>
+    <string name="settings_library_albums_title">앨범 선택</string>
+    <string name="settings_library_albums_all_option">모든 앨범</string>
     <string name="settings_ai">기기 내 AI</string>
     <string name="settings_ai_toggle">AI 인식 사용</string>
     <string name="settings_ai_toggle_desc">작은 모델을 한 번만 내려받고, 이후 분류는 전부 이 기기에서 실행됩니다. 사진은 절대 업로드되지 않습니다.</string>
@@ -372,11 +350,9 @@
     <string name="settings_support_title">개발자 응원하기</string>
     <string name="settings_support_body">작은 후원이 Photidy를 무료하고 조용하게 지켜 줍니다.</string>
     <string name="settings_support_button">커피 한 잔 사주기</string>
-    <string name="settings_support_coming_soon">곧 제공됩니다</string>
 
     <!-- Photo detail -->
     <string name="detail_title">사진</string>
-    <string name="detail_meta">정보</string>
     <string name="detail_date">촬영일</string>
     <string name="detail_resolution">해상도</string>
     <string name="detail_size">크기</string>
@@ -384,7 +360,6 @@
     <string name="detail_status">상태</string>
     <string name="detail_duration">재생 시간</string>
     <string name="detail_favorite_on">즐겨찾기</string>
-    <string name="detail_favorite_off">즐겨찾기 아님</string>
     <string name="detail_status_unreviewed">확인하지 않음</string>
     <string name="detail_status_kept">남긴 사진</string>
     <string name="detail_status_delete">삭제 예정</string>
@@ -493,21 +468,11 @@
     <string name="cd_clear_search">검색어 지우기</string>
     <string name="cd_change_scope">다른 폴더 선택</string>
     <string name="cd_undo">마지막 동작 되돌리기</string>
-    <string name="cd_photo">사진</string>
     <string name="cd_favorite">즐겨찾기</string>
-    <string name="cd_delete">삭제 예정으로 표시</string>
-    <string name="cd_keep">사진 남기기</string>
-    <string name="cd_album">앨범에 추가</string>
-    <string name="cd_skip">사진 건너뛰기</string>
     <string name="cd_close">닫기</string>
     <string name="cd_select">사진 선택</string>
     <string name="cd_selected">선택됨</string>
-    <string name="cd_unselected">선택 안 됨</string>
-    <string name="cd_details">사진 정보 보기</string>
-    <string name="cd_start">정리 시작하기</string>
-    <string name="cd_gesture_demo">제스처 테스트 카드</string>
 
     <!-- Errors -->
-    <string name="error_generic">문제가 발생했습니다.</string>
 
 </resources>

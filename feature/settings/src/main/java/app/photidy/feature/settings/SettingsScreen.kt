@@ -2,17 +2,8 @@ package app.photidy.feature.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,42 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,43 +27,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.data.AiModelState
 import app.photidy.core.data.AiScanProgress
 import app.photidy.core.data.LibraryState
-import app.photidy.core.designsystem.artwork.PhotidyIcons
-import app.photidy.core.designsystem.components.PhotidyChip
-import app.photidy.core.designsystem.components.PhotidyDivider
-import app.photidy.core.designsystem.components.PhotidyPrimaryButton
-import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyScreen
-import app.photidy.core.designsystem.components.PhotidySecondaryButton
-import app.photidy.core.designsystem.components.PhotidySectionHeader
-import app.photidy.core.designsystem.components.PhotidySegment
-import app.photidy.core.designsystem.components.PhotidySegmentedControl
-import app.photidy.core.designsystem.components.PhotidySettingRow
-import app.photidy.core.designsystem.components.PhotidySlider
-import app.photidy.core.designsystem.components.PhotidySurface
-import app.photidy.core.designsystem.components.PhotidySwitch
-import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.components.PhotidyTopBar
-import app.photidy.core.designsystem.components.photidyActionColor
 import app.photidy.core.designsystem.theme.PhotidySpacing
-import app.photidy.core.designsystem.theme.PhotidyStyleAvatar
-import app.photidy.core.designsystem.theme.photidyStyleAvatarRes
-import app.photidy.core.designsystem.theme.photidyStyleTokens
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.localization.R as LocR
+import app.photidy.core.model.Album
 import app.photidy.core.model.AnimationStyle
 import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AppLanguage
 import app.photidy.core.model.AppSettings
 import app.photidy.core.model.GestureAction
-import app.photidy.core.model.GestureBindings
-import app.photidy.core.model.LibraryMode
 import app.photidy.core.model.SwipeDirection
 import app.photidy.core.model.ThemeMode
 import app.photidy.core.model.VisualStyle
 import app.photidy.core.platform.PhotoAccess
-import kotlin.math.roundToInt
 
 @Composable
 fun SettingsRoute(
@@ -110,6 +54,7 @@ fun SettingsRoute(
     val viewModel: SettingsViewModel = viewModel()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
     val aiModel by viewModel.aiModel.collectAsStateWithLifecycle()
     val aiProgress by viewModel.aiProgress.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -117,7 +62,7 @@ fun SettingsRoute(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         if (PhotoAccess.hasAnyAccess(context)) {
-            viewModel.selectLibraryMode(LibraryMode.DEVICE)
+            viewModel.onAccessGranted()
         } else {
             viewModel.refreshLibrary()
         }
@@ -126,6 +71,7 @@ fun SettingsRoute(
     SettingsScreen(
         settings = settings,
         library = library,
+        albums = albums,
         aiModel = aiModel,
         aiProgress = aiProgress,
         appVersion = appVersion,
@@ -139,7 +85,9 @@ fun SettingsRoute(
         onGestureSelected = viewModel::setGesture,
         onResetGestures = viewModel::resetGestures,
         onLanguageSelected = viewModel::setLanguage,
-        onLibraryModeSelected = viewModel::selectLibraryMode,
+        onToggleAlbum = viewModel::toggleAlbum,
+        onSelectAllAlbums = viewModel::selectAllAlbums,
+        onClearAlbums = { viewModel.clearAlbums(albums.mapTo(HashSet()) { it.id }) },
         onRefreshLibrary = viewModel::refreshLibrary,
         onRequestAccess = { permissionLauncher.launch(PhotoAccess.requestPermissions()) },
         onAiToggled = viewModel::setAiRecognition,
@@ -154,6 +102,7 @@ fun SettingsRoute(
 fun SettingsScreen(
     settings: AppSettings,
     library: LibraryState,
+    albums: List<Album>,
     aiModel: AiModelState,
     aiProgress: AiScanProgress,
     appVersion: String,
@@ -167,7 +116,9 @@ fun SettingsScreen(
     onGestureSelected: (SwipeDirection, GestureAction) -> Unit,
     onResetGestures: () -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
-    onLibraryModeSelected: (LibraryMode) -> Unit,
+    onToggleAlbum: (String) -> Unit,
+    onSelectAllAlbums: () -> Unit,
+    onClearAlbums: () -> Unit,
     onRefreshLibrary: () -> Unit,
     onRequestAccess: () -> Unit,
     onAiToggled: (Boolean) -> Unit,
@@ -213,7 +164,11 @@ fun SettingsScreen(
                         ) {
                             LibraryCard(
                                 library = library,
-                                onModeSelected = onLibraryModeSelected,
+                                albums = albums,
+                                excludedAlbumIds = settings.excludedAlbumIds,
+                                onToggleAlbum = onToggleAlbum,
+                                onSelectAllAlbums = onSelectAllAlbums,
+                                onClearAlbums = onClearAlbums,
                                 onRefresh = onRefreshLibrary,
                                 onRequestAccess = onRequestAccess,
                             )
@@ -263,7 +218,11 @@ fun SettingsScreen(
                     ) {
                         LibraryCard(
                             library = library,
-                            onModeSelected = onLibraryModeSelected,
+                            albums = albums,
+                            excludedAlbumIds = settings.excludedAlbumIds,
+                            onToggleAlbum = onToggleAlbum,
+                            onSelectAllAlbums = onSelectAllAlbums,
+                            onClearAlbums = onClearAlbums,
                             onRefresh = onRefreshLibrary,
                             onRequestAccess = onRequestAccess,
                         )
@@ -305,869 +264,6 @@ fun SettingsScreen(
     }
 }
 
-@Composable
-private fun LibraryCard(
-    library: LibraryState,
-    onModeSelected: (LibraryMode) -> Unit,
-    onRefresh: () -> Unit,
-    onRequestAccess: () -> Unit,
-) {
-    val colors = Theme.colors
-    val deviceSubtitle = when {
-        !library.hasAccess -> stringResource(LocR.string.settings_library_no_access)
-        library.isScanning -> stringResource(LocR.string.settings_library_scanning)
-        !library.hasFullAccess -> pluralStringResource(
-            LocR.plurals.device_photos_found_limited,
-            library.devicePhotoCount,
-            library.devicePhotoCount,
-        )
-        else -> pluralStringResource(
-            LocR.plurals.device_photos_found,
-            library.devicePhotoCount,
-            library.devicePhotoCount,
-        )
-    }
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_library))
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        LibraryRow(
-            title = stringResource(LocR.string.settings_library_device),
-            subtitle = deviceSubtitle,
-            selected = library.mode == LibraryMode.DEVICE,
-            onClick = { onModeSelected(LibraryMode.DEVICE) },
-        )
-        LibraryRow(
-            title = stringResource(LocR.string.settings_library_demo),
-            subtitle = stringResource(LocR.string.settings_library_demo_subtitle),
-            selected = library.mode == LibraryMode.DEMO,
-            onClick = { onModeSelected(LibraryMode.DEMO) },
-        )
-        if (library.mode == LibraryMode.DEVICE) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                if (library.hasAccess) {
-                    PhotidyTextButton(
-                        text = stringResource(LocR.string.settings_library_rescan),
-                        onClick = onRefresh,
-                        enabled = !library.isScanning,
-                        tint = colors.accent,
-                    )
-                }
-                if (!library.hasFullAccess) {
-                    PhotidyTextButton(
-                        text = stringResource(LocR.string.settings_library_allow),
-                        onClick = onRequestAccess,
-                        tint = colors.accent,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LibraryRow(
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = Theme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = PhotidySpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-        }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = stringResource(LocR.string.cd_selected),
-                tint = colors.accent,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AiCard(
-    enabled: Boolean,
-    tier: AiModelTier,
-    state: AiModelState,
-    progress: AiScanProgress,
-    onToggle: (Boolean) -> Unit,
-    onTierSelected: (AiModelTier) -> Unit,
-    onDownload: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val colors = Theme.colors
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_ai))
-        PhotidySettingRow(
-            title = stringResource(LocR.string.settings_ai_toggle),
-            subtitle = stringResource(LocR.string.settings_ai_toggle_desc),
-            trailing = {
-                PhotidySwitch(checked = enabled, onCheckedChange = onToggle)
-            },
-        )
-        if (!enabled) {
-            Text(
-                text = stringResource(LocR.string.settings_ai_off_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textTertiary,
-            )
-        } else {
-            Spacer(Modifier.height(PhotidySpacing.xs))
-            Text(
-                text = stringResource(LocR.string.settings_ai_tier_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.textSecondary,
-            )
-            Spacer(Modifier.height(PhotidySpacing.xxs))
-            PhotidySegmentedControl(
-                options = listOf(
-                    PhotidySegment(AiModelTier.LIGHT, stringResource(LocR.string.settings_ai_tier_light)),
-                    PhotidySegment(
-                        AiModelTier.BALANCED,
-                        stringResource(LocR.string.settings_ai_tier_balanced),
-                    ),
-                    PhotidySegment(
-                        AiModelTier.ACCURATE,
-                        stringResource(LocR.string.settings_ai_tier_accurate),
-                    ),
-                ),
-                selected = tier,
-                onSelect = onTierSelected,
-            )
-            Spacer(Modifier.height(PhotidySpacing.xxs))
-            Text(
-                text = aiTierDescription(tier),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textTertiary,
-            )
-            Spacer(Modifier.height(PhotidySpacing.sm))
-            when (state) {
-                is AiModelState.Downloading -> {
-                    Text(
-                        text = stringResource(
-                            LocR.string.settings_ai_downloading,
-                            (state.progress * 100).roundToInt(),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
-                    Spacer(Modifier.height(PhotidySpacing.xs))
-                    PhotidyProgressLine(progress = state.progress)
-                }
-
-                is AiModelState.Ready -> {
-                    AiStatusRow(
-                        text = stringResource(LocR.string.settings_ai_ready),
-                        actionLabel = stringResource(LocR.string.settings_ai_delete),
-                        onAction = onDelete,
-                    )
-                    if (progress.running && progress.total > 0) {
-                        Spacer(Modifier.height(PhotidySpacing.xs))
-                        Text(
-                            text = stringResource(
-                                LocR.string.settings_ai_scanning,
-                                progress.done,
-                                progress.total,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textSecondary,
-                        )
-                        Spacer(Modifier.height(PhotidySpacing.xxs))
-                        PhotidyProgressLine(
-                            progress = progress.done.toFloat() / progress.total,
-                        )
-                    }
-                }
-
-                is AiModelState.Failed -> AiStatusRow(
-                    text = stringResource(LocR.string.settings_ai_failed),
-                    actionLabel = stringResource(LocR.string.settings_ai_retry),
-                    onAction = onDownload,
-                    tint = colors.danger,
-                )
-
-                else -> AiStatusRow(
-                    text = stringResource(LocR.string.settings_ai_missing),
-                    actionLabel = stringResource(LocR.string.settings_ai_download),
-                    onAction = onDownload,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun aiTierDescription(tier: AiModelTier): String = stringResource(
-    when (tier) {
-        AiModelTier.LIGHT -> LocR.string.settings_ai_tier_light_desc
-        AiModelTier.BALANCED -> LocR.string.settings_ai_tier_balanced_desc
-        AiModelTier.ACCURATE -> LocR.string.settings_ai_tier_accurate_desc
-    },
-)
-
-@Composable
-private fun AiStatusRow(
-    text: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    tint: Color = Theme.colors.textSecondary,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = tint,
-            modifier = Modifier.weight(1f),
-        )
-        PhotidyTextButton(
-            text = actionLabel,
-            onClick = onAction,
-            tint = Theme.colors.accent,
-        )
-    }
-}
-
-@Composable
-private fun AppearanceCard(
-    settings: AppSettings,
-    onThemeSelected: (ThemeMode) -> Unit,
-    onStyleSelected: (VisualStyle) -> Unit,
-    onIntensityChanged: (Float) -> Unit,
-    onAnimationStyleSelected: (AnimationStyle) -> Unit,
-    onAnimationsToggled: (Boolean) -> Unit,
-    onHapticsToggled: (Boolean) -> Unit,
-) {
-    val colors = Theme.colors
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_appearance))
-        Spacer(Modifier.height(PhotidySpacing.xs))
-
-        Text(
-            text = stringResource(LocR.string.settings_theme),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        PhotidySegmentedControl(
-            options = listOf(
-                PhotidySegment(ThemeMode.SYSTEM, stringResource(LocR.string.settings_theme_system)),
-                PhotidySegment(ThemeMode.LIGHT, stringResource(LocR.string.settings_theme_light)),
-                PhotidySegment(ThemeMode.DARK, stringResource(LocR.string.settings_theme_dark)),
-            ),
-            selected = settings.themeMode,
-            onSelect = onThemeSelected,
-        )
-
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        Text(
-            text = stringResource(LocR.string.settings_style),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        VisualStyle.entries.forEach { style ->
-            StyleOptionRow(
-                style = style,
-                selected = settings.visualStyle == style,
-                onClick = { onStyleSelected(style) },
-            )
-        }
-
-        PhotidyDivider(Modifier.padding(vertical = PhotidySpacing.xs))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(LocR.string.settings_intensity),
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(
-                    LocR.string.settings_intensity_value,
-                    (settings.effectIntensity * 100).toInt(),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-        }
-        PhotidySlider(
-            value = settings.effectIntensity,
-            onValueChange = onIntensityChanged,
-        )
-
-        PhotidyDivider(Modifier.padding(vertical = PhotidySpacing.xs))
-
-        Text(
-            text = stringResource(LocR.string.settings_animation),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        PhotidySegmentedControl(
-            options = listOf(
-                PhotidySegment(AnimationStyle.GENTLE, stringResource(LocR.string.settings_animation_gentle)),
-                PhotidySegment(AnimationStyle.NATURAL, stringResource(LocR.string.settings_animation_natural)),
-                PhotidySegment(AnimationStyle.LIVELY, stringResource(LocR.string.settings_animation_lively)),
-            ),
-            selected = settings.animationStyle,
-            onSelect = onAnimationStyleSelected,
-        )
-
-        PhotidySettingRow(
-            title = stringResource(LocR.string.settings_animations),
-            subtitle = stringResource(LocR.string.settings_animations_desc),
-            trailing = {
-                PhotidySwitch(
-                    checked = settings.animationsEnabled,
-                    onCheckedChange = onAnimationsToggled,
-                )
-            },
-        )
-        PhotidySettingRow(
-            title = stringResource(LocR.string.settings_haptics),
-            subtitle = stringResource(LocR.string.settings_haptics_desc),
-            trailing = {
-                PhotidySwitch(
-                    checked = settings.hapticsEnabled,
-                    onCheckedChange = onHapticsToggled,
-                )
-            },
-        )
-    }
-}
-
-@Composable
-private fun StyleOptionRow(
-    style: VisualStyle,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = Theme.colors
-    val title = when (style) {
-        VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal)
-        VisualStyle.LIQUID_GLASS -> stringResource(LocR.string.settings_style_glass)
-        VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud)
-        VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial)
-        VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist)
-        VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon)
-        VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan)
-    }
-    val description = when (style) {
-        VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal_desc)
-        VisualStyle.LIQUID_GLASS -> stringResource(LocR.string.settings_style_glass_desc)
-        VisualStyle.FLUID_CLOUD -> stringResource(LocR.string.settings_style_cloud_desc)
-        VisualStyle.EDITORIAL -> stringResource(LocR.string.settings_style_editorial_desc)
-        VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist_desc)
-        VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon_desc)
-        VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan_desc)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = PhotidySpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StylePreview(
-            style = style,
-            selected = selected,
-            modifier = Modifier.size(width = 56.dp, height = 40.dp),
-        )
-        Spacer(Modifier.width(PhotidySpacing.md))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-        }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                tint = colors.accent,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun StylePreview(
-    style: VisualStyle,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = Theme.colors
-    val preview = photidyStyleTokens(style, Theme.colors.isDark).colors
-    val shape = RoundedCornerShape(
-        when (style) {
-            VisualStyle.MINIMAL -> 8.dp
-            VisualStyle.NEO_BRUTALIST -> 2.dp
-            VisualStyle.EDITORIAL -> 5.dp
-            VisualStyle.LIQUID_GLASS -> 12.dp
-            VisualStyle.FLUID_CLOUD -> 10.dp
-            VisualStyle.DORAEMON -> 12.dp
-            VisualStyle.CONAN -> 6.dp
-        },
-    )
-    val glassPreview = style == VisualStyle.LIQUID_GLASS || style == VisualStyle.FLUID_CLOUD
-    val hasAvatar = photidyStyleAvatarRes(style) != null
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) colors.accent else colors.glassBorder,
-                shape = shape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            drawRect(color = preview.background)
-            if (glassPreview) {
-                // Tiny warm/cool aura so the glass card preview reads as translucent glass.
-                val auraA = if (style == VisualStyle.LIQUID_GLASS) Color(0xFF8CC4FF) else Color(0xFF9FE7E0)
-                val auraB = if (style == VisualStyle.LIQUID_GLASS) Color(0xFFC9B4FF) else Color(0xFFBFD6FF)
-                val auraAlpha = if (preview.isDark) 0.42f else 0.65f
-                listOf(
-                    Triple(auraA, Offset(size.width * 0.06f, size.height * 0.08f), size.width * 0.9f),
-                    Triple(auraB, Offset(size.width * 0.94f, size.height * 0.22f), size.width * 0.8f),
-                ).forEach { (tint, center, radius) ->
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(tint.copy(alpha = auraAlpha), Color.Transparent),
-                            center = center,
-                            radius = radius,
-                        ),
-                        radius = radius,
-                        center = center,
-                    )
-                }
-            }
-            val cardLeft = size.width * 0.18f
-            val cardTop = size.height * 0.22f
-            val cardWidth = size.width * 0.64f
-            val cardHeight = size.height * 0.58f
-            val cardFill = if (glassPreview) preview.glassSurface else preview.surface
-            val cardRadius = androidx.compose.ui.geometry.CornerRadius(
-                when (style) {
-                    VisualStyle.MINIMAL -> 7.dp.toPx()
-                    VisualStyle.EDITORIAL -> 4.dp.toPx()
-                    VisualStyle.LIQUID_GLASS -> 10.dp.toPx()
-                    VisualStyle.FLUID_CLOUD -> 8.dp.toPx()
-                    VisualStyle.NEO_BRUTALIST -> 0f
-                    VisualStyle.DORAEMON -> 10.dp.toPx()
-                    VisualStyle.CONAN -> 5.dp.toPx()
-                },
-            )
-            drawRoundRect(
-                color = cardFill,
-                topLeft = Offset(cardLeft, cardTop),
-                size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-                cornerRadius = cardRadius,
-            )
-            if (style == VisualStyle.NEO_BRUTALIST) {
-                drawRoundRect(
-                    color = preview.glassBorder,
-                    topLeft = Offset(cardLeft, cardTop),
-                    size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
-                )
-            } else if (glassPreview) {
-                drawRoundRect(
-                    color = Color.White.copy(alpha = if (preview.isDark) 0.22f else 0.75f),
-                    topLeft = Offset(cardLeft, cardTop),
-                    size = androidx.compose.ui.geometry.Size(cardWidth, cardHeight),
-                    cornerRadius = cardRadius,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
-                )
-            }
-            if (!hasAvatar) {
-                drawCircle(
-                    color = preview.accent,
-                    radius = size.minDimension * 0.15f,
-                    center = Offset(size.width * 0.38f, size.height * 0.50f),
-                )
-                drawRect(
-                    color = preview.textPrimary.copy(alpha = 0.72f),
-                    topLeft = Offset(size.width * 0.50f, size.height * 0.42f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.22f, size.height * 0.08f),
-                )
-            }
-        }
-        PhotidyStyleAvatar(style = style, size = 26.dp)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GesturesCard(
-    gestures: GestureBindings,
-    hapticsEnabled: Boolean,
-    onGestureSelected: (SwipeDirection, GestureAction) -> Unit,
-    onResetGestures: () -> Unit,
-) {
-    val colors = Theme.colors
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(
-            title = stringResource(LocR.string.settings_gestures_title),
-            subtitle = stringResource(LocR.string.settings_gestures_desc),
-        )
-        Spacer(Modifier.height(PhotidySpacing.xs))
-
-        val directions = listOf(
-            SwipeDirection.LEFT,
-            SwipeDirection.RIGHT,
-            SwipeDirection.UP,
-            SwipeDirection.DOWN,
-        )
-        directions.forEachIndexed { index, direction ->
-            GestureEditorRow(
-                direction = direction,
-                action = gestures.actionFor(direction),
-                onActionSelected = { action -> onGestureSelected(direction, action) },
-            )
-            if (index != directions.lastIndex) {
-                PhotidyDivider()
-            }
-        }
-
-        val usesAlbum = directions.any { gestures.actionFor(it).requiresAlbum }
-        if (usesAlbum) {
-            Text(
-                text = stringResource(LocR.string.settings_gestures_album_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textTertiary,
-            )
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            PhotidyTextButton(
-                text = stringResource(LocR.string.settings_gestures_reset),
-                onClick = onResetGestures,
-                tint = colors.accent,
-            )
-        }
-
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_gesture_demo_title))
-        GestureDemoCard(
-            bindings = gestures,
-            hapticsEnabled = hapticsEnabled,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GestureEditorRow(
-    direction: SwipeDirection,
-    action: GestureAction,
-    onActionSelected: (GestureAction) -> Unit,
-) {
-    val colors = Theme.colors
-    var expanded by remember { mutableStateOf(false) }
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        val actionColor = photidyActionColor(action, colors)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .clickable { expanded = !expanded }
-                .padding(vertical = PhotidySpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(actionColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = directionIcon(direction),
-                    contentDescription = null,
-                    tint = actionColor,
-                    modifier = Modifier.size(17.dp),
-                )
-            }
-            Spacer(Modifier.width(PhotidySpacing.md))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(directionLabelRes(direction)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(actionLabelRes(action)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            Icon(
-                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                tint = colors.textTertiary,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        AnimatedVisibility(visible = expanded) {
-            FlowRow(
-                modifier = Modifier.padding(bottom = PhotidySpacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-            ) {
-                GestureAction.entries.forEach { candidate ->
-                    PhotidyChip(
-                        label = stringResource(actionLabelRes(candidate)),
-                        selected = candidate == action,
-                        onClick = {
-                            onActionSelected(candidate)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageCard(
-    settings: AppSettings,
-    onLanguageSelected: (AppLanguage) -> Unit,
-) {
-    val colors = Theme.colors
-    var expanded by remember { mutableStateOf(false) }
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_language))
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        Box {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { expanded = true }
-                    .padding(vertical = PhotidySpacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = languageLabel(settings.language),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    imageVector = if (expanded) {
-                        Icons.Filled.KeyboardArrowUp
-                    } else {
-                        Icons.Filled.KeyboardArrowDown
-                    },
-                    contentDescription = null,
-                    tint = colors.textTertiary,
-                )
-            }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                containerColor = colors.surface,
-            ) {
-                AppLanguage.entries.forEach { language ->
-                    val selected = language == settings.language
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = languageLabel(language),
-                                color = if (selected) colors.accent else colors.textPrimary,
-                            )
-                        },
-                        trailingIcon = if (selected) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = stringResource(LocR.string.cd_selected),
-                                    tint = colors.accent,
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                        onClick = {
-                            expanded = false
-                            onLanguageSelected(language)
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun languageLabel(language: AppLanguage): String = stringResource(
-    when (language) {
-        AppLanguage.SYSTEM -> LocR.string.settings_language_system
-        AppLanguage.CHINESE -> LocR.string.settings_language_zh
-        AppLanguage.CHINESE_TRADITIONAL -> LocR.string.settings_language_zh_tw
-        AppLanguage.ENGLISH -> LocR.string.settings_language_en
-        AppLanguage.GERMAN -> LocR.string.settings_language_de
-        AppLanguage.JAPANESE -> LocR.string.settings_language_ja
-        AppLanguage.KOREAN -> LocR.string.settings_language_ko
-        AppLanguage.SPANISH -> LocR.string.settings_language_es
-        AppLanguage.FRENCH -> LocR.string.settings_language_fr
-        AppLanguage.ITALIAN -> LocR.string.settings_language_it
-    },
-)
-
-@Composable
-private fun AboutCard(appVersion: String) {
-    val colors = Theme.colors
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.settings_about))
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        Text(
-            text = stringResource(LocR.string.brand_name),
-            style = MaterialTheme.typography.headlineSmall,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.settings_version, appVersion),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        Text(
-            text = stringResource(LocR.string.settings_privacy_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.settings_privacy_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        val uriHandler = LocalUriHandler.current
-        Text(
-            text = stringResource(LocR.string.settings_org_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.settings_org_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        PhotidySecondaryButton(
-            text = stringResource(LocR.string.settings_org_link),
-            leadingIcon = PhotidyIcons.GitHub,
-            onClick = { uriHandler.openUri("https://github.com/Foldable-Time") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        Text(
-            text = stringResource(LocR.string.settings_developer_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.settings_developer_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-        Spacer(Modifier.height(PhotidySpacing.sm))
-        Text(
-            text = stringResource(LocR.string.settings_support_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(LocR.string.settings_support_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        PhotidyPrimaryButton(
-            text = stringResource(LocR.string.settings_support_button),
-            leadingIcon = PhotidyIcons.Coffee,
-            onClick = { uriHandler.openUri("https://coff.ee/fdjiehuae") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-private fun directionLabelRes(direction: SwipeDirection): Int = when (direction) {
-    SwipeDirection.LEFT -> LocR.string.gesture_left
-    SwipeDirection.RIGHT -> LocR.string.gesture_right
-    SwipeDirection.UP -> LocR.string.gesture_up
-    SwipeDirection.DOWN -> LocR.string.gesture_down
-}
-
-internal fun directionIcon(direction: SwipeDirection): ImageVector = when (direction) {
-    SwipeDirection.LEFT -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
-    SwipeDirection.RIGHT -> Icons.AutoMirrored.Filled.KeyboardArrowRight
-    SwipeDirection.UP -> Icons.Filled.KeyboardArrowUp
-    SwipeDirection.DOWN -> Icons.Filled.KeyboardArrowDown
-}
-internal fun actionLabelRes(action: GestureAction): Int = when (action) {
-    GestureAction.ADD_TO_DELETE_LIST -> LocR.string.organizer_action_delete
-    GestureAction.KEEP -> LocR.string.organizer_action_keep
-    GestureAction.FAVORITE -> LocR.string.organizer_action_favorite
-    GestureAction.ADD_TO_ALBUM -> LocR.string.organizer_action_album
-    GestureAction.SKIP -> LocR.string.organizer_action_skip
-    GestureAction.NONE -> LocR.string.organizer_action_none
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
@@ -1175,6 +271,7 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             settings = AppSettings(),
             library = LibraryState(),
+            albums = emptyList(),
             aiModel = AiModelState.NotDownloaded(AiModelTier.LIGHT),
             aiProgress = AiScanProgress(),
             appVersion = "0.1.0",
@@ -1188,7 +285,9 @@ private fun SettingsScreenPreview() {
             onGestureSelected = { _, _ -> },
             onResetGestures = {},
             onLanguageSelected = {},
-            onLibraryModeSelected = {},
+            onToggleAlbum = {},
+            onSelectAllAlbums = {},
+            onClearAlbums = {},
             onRefreshLibrary = {},
             onRequestAccess = {},
             onAiToggled = {},
