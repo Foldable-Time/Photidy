@@ -121,58 +121,6 @@
     <string name="filters_status">Review state</string>
     <string name="filters_status_all">Everything</string>
     <string name="filters_status_unreviewed">Not reviewed yet</string>
-    <string name="filters_smart">Smart picks</string>
-    <string name="filters_smart_none">Off</string>
-    <string name="filters_smart_screenshots">Screenshots</string>
-    <string name="filters_smart_duplicates">Possible duplicates</string>
-    <string name="filters_smart_burst">Burst shots</string>
-    <string name="filters_smart_long_videos">Long videos</string>
-    <string name="filters_smart_large_files">Large files</string>
-    <string name="filters_smart_hint">Pick a folder first.</string>
-    <string name="filters_ai_title">AI recognition</string>
-    <string name="filters_ai_none">Off</string>
-    <string name="filters_ai_food">Food</string>
-    <string name="filters_ai_pet">Pets</string>
-    <string name="filters_ai_document">Documents</string>
-    <string name="filters_ai_nature">Nature</string>
-    <string name="filters_ai_landmark">Architecture</string>
-    <string name="filters_ai_drink">Drinks</string>
-    <string name="filters_ai_dessert">Desserts</string>
-    <string name="filters_ai_fruit">Fruit</string>
-    <string name="filters_ai_vegetable">Vegetables</string>
-    <string name="filters_ai_animal">Animals</string>
-    <string name="filters_ai_bird">Birds</string>
-    <string name="filters_ai_insect">Insects</string>
-    <string name="filters_ai_sea_life">Sea life</string>
-    <string name="filters_ai_reptile">Reptiles</string>
-    <string name="filters_ai_flower">Flowers</string>
-    <string name="filters_ai_plant">Plants</string>
-    <string name="filters_ai_water">Water</string>
-    <string name="filters_ai_mountain">Mountains</string>
-    <string name="filters_ai_bridge">Bridges</string>
-    <string name="filters_ai_car">Cars</string>
-    <string name="filters_ai_bus">Buses</string>
-    <string name="filters_ai_truck">Trucks</string>
-    <string name="filters_ai_train">Trains</string>
-    <string name="filters_ai_boat">Boats</string>
-    <string name="filters_ai_airplane">Airplanes</string>
-    <string name="filters_ai_bike">Bikes</string>
-    <string name="filters_ai_people">People</string>
-    <string name="filters_ai_clothing">Clothing</string>
-    <string name="filters_ai_accessory">Accessories</string>
-    <string name="filters_ai_electronics">Electronics</string>
-    <string name="filters_ai_camera">Cameras</string>
-    <string name="filters_ai_music">Music</string>
-    <string name="filters_ai_sport">Sports</string>
-    <string name="filters_ai_toy">Toys</string>
-    <string name="filters_ai_furniture">Furniture</string>
-    <string name="filters_ai_kitchen">Kitchen</string>
-    <string name="filters_ai_disabled_hint">Turn on AI recognition in Settings to use these.</string>
-    <string name="filters_ai_missing_hint">The model is not downloaded yet. Get it from Settings.</string>
-    <string name="filters_ai_failed_hint">The model download failed. Retry it in Settings.</string>
-    <string name="filters_ai_demo_hint">AI recognition only analyzes photos on this device.</string>
-    <string name="filters_ai_hint">Runs locally in the background. New photos are tagged automatically.</string>
-    <string name="filters_ai_progress">Recognizing %1$d / %2$d</string>
     <string name="filters_start_empty">No photos match</string>
     <string name="filters_reset">Reset filters</string>
     <string name="filters_recent">Recent filters</string>
@@ -223,18 +171,6 @@
     <string name="timeline_group_month">Month</string>
     <string name="timeline_group_day">Day</string>
 
-    <!-- Duplicates -->
-    <string name="duplicates_title">Duplicates</string>
-    <string name="duplicates_kind_exact">Exact copies</string>
-    <string name="duplicates_kind_similar">Similar shots</string>
-    <string name="duplicates_subtitle">%1$s · about %2$s reclaimable</string>
-    <string name="duplicates_keep">Keep</string>
-    <string name="duplicates_flag">To delete</string>
-    <string name="duplicates_apply">Keep this one</string>
-    <string name="duplicates_skip">Skip</string>
-    <string name="duplicates_restore">Show %1$d skipped</string>
-    <string name="duplicates_empty_title">No duplicates found</string>
-    <string name="duplicates_empty_message">Photos are matched by exact size and dimensions. Nothing is decoded, so this stays quick.</string>
 
     <!-- Insights -->
     <string name="insights_title">Look back</string>
@@ -257,11 +193,6 @@
     <string name="insights_storage_albums">Largest albums</string>
     <string name="insights_storage_empty">No files to measure yet.</string>
     <string name="insights_reclaim_delete">Marked for deletion</string>
-    <string name="insights_duplicates">Duplicates</string>
-    <string name="insights_duplicates_groups">%1$d groups · %2$s reclaimable</string>
-    <string name="insights_duplicates_body">Matched by exact size and dimensions. Pick a keeper for each group.</string>
-    <string name="insights_duplicates_action">Compare photos</string>
-    <string name="insights_duplicates_empty">No duplicate groups right now.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -285,6 +216,10 @@
     <string name="settings_style_conan">Detective Conan</string>
     <string name="settings_style_doraemon_desc">Sky blue, pocket white and a bell-bright accent.</string>
     <string name="settings_style_conan_desc">Deep navy, bow-tie red and a crisp detective file.</string>
+    <string name="settings_style_ink_wash">Ink Wash</string>
+    <string name="settings_style_ink_wash_desc">Rice-paper tones, muted ink and a cinnabar seal accent.</string>
+    <string name="settings_style_porcelain">Blue-and-White Porcelain</string>
+    <string name="settings_style_porcelain_desc">Cool white glaze with cobalt blue accents.</string>
     <string name="settings_intensity">Effect intensity</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Animation style</string>
@@ -320,29 +255,10 @@
     </plurals>
     <string name="settings_library_albums_title">Choose albums</string>
     <string name="settings_library_albums_all_option">All albums</string>
-    <string name="settings_ai">On-device AI</string>
-    <string name="settings_ai_toggle">Enable AI recognition</string>
-    <string name="settings_ai_toggle_desc">Downloads a small model once, then labeling runs entirely on this device. Photos are never uploaded.</string>
-    <string name="settings_ai_off_note">Optional. Everything else works without it.</string>
-    <string name="settings_ai_missing">Model not downloaded yet.</string>
-    <string name="settings_ai_downloading">Downloading %1$d%%</string>
-    <string name="settings_ai_ready">Model ready · everything runs locally</string>
-    <string name="settings_ai_scanning">Recognizing %1$d / %2$d photos</string>
-    <string name="settings_ai_failed">Download failed. Check your connection and retry.</string>
-    <string name="settings_ai_download">Download model</string>
-    <string name="settings_ai_retry">Retry</string>
-    <string name="settings_ai_delete">Delete model</string>
-    <string name="settings_ai_tier_title">Model quality</string>
-    <string name="settings_ai_tier_light">Light</string>
-    <string name="settings_ai_tier_balanced">Balanced</string>
-    <string name="settings_ai_tier_accurate">Accurate</string>
-    <string name="settings_ai_tier_light_desc">About 4 MB · fastest, basic accuracy</string>
-    <string name="settings_ai_tier_balanced_desc">About 6 MB · noticeably better recognition, still quick</string>
-    <string name="settings_ai_tier_accurate_desc">About 8 MB · best accuracy, a little slower</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_privacy_title">Privacy</string>
-    <string name="settings_privacy_body">Photidy works entirely on your device. No account, no cloud, no tracking. Photos are read only after you grant access, and deleting or moving one always asks you to confirm in Android\'s own dialog. Nothing is ever uploaded; the optional AI model is downloaded once and runs locally.</string>
+    <string name="settings_privacy_body">Photidy works entirely on your device. No account, no cloud, no tracking. Photos are read only after you grant access, and deleting or moving one always asks you to confirm in Android\'s own dialog. Nothing is ever uploaded.</string>
     <string name="settings_org_title">Organization</string>
     <string name="settings_org_body">Photidy is maintained by Foldable Time, an open-source organization.</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -440,18 +356,6 @@
     <plurals name="timeline_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="one">%1$d group</item>
-        <item quantity="other">%1$d groups</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="one">%1$d other photo will be marked for deletion · about %2$s</item>
-        <item quantity="other">%1$d other photos will be marked for deletion · about %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="one">%1$d photo marked for deletion</item>
-        <item quantity="other">%1$d photos marked for deletion</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="one">%1$d video</item>

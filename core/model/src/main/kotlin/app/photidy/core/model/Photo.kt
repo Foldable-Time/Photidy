@@ -66,16 +66,6 @@ data class PhotoState(
     val decision: PhotoDecision = PhotoDecision.UNREVIEWED,
     val favorite: Boolean = false,
     val albumOverrideId: String? = null,
-    /** Coarse labels from the optional on-device model; empty until analyzed. */
-    val aiTags: List<AiTag> = emptyList(),
-    /** True once the on-device model has looked at the photo, even without a match. */
-    val aiAnalyzed: Boolean = false,
-    /** Tier that produced [aiTags]; null before any model ran. */
-    val aiModelTier: AiModelTier? = null,
-    /** Version of [app.photidy.core.model.AiTagging] that produced [aiTags]. */
-    val aiTagVersion: Int = 0,
-    /** 64-bit dHash computed from a small local thumbnail; null until hashed. */
-    val perceptualHash: Long? = null,
 ) {
     val isReviewed: Boolean
         get() = decision != PhotoDecision.UNREVIEWED

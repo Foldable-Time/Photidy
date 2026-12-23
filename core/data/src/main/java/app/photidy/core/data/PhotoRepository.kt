@@ -3,9 +3,6 @@ package app.photidy.core.data
 import android.content.IntentSender
 import android.net.Uri
 import app.photidy.core.model.Album
-import app.photidy.core.model.AiModelTier
-import app.photidy.core.model.AiTag
-import app.photidy.core.model.AiTagging
 import app.photidy.core.model.AppSettings
 import app.photidy.core.model.GestureAction
 import app.photidy.core.model.LibrarySnapshot
@@ -430,78 +427,6 @@ class PhotoRepository(
             } else {
                 current
             }
-        }
-    }
-
-    /**
-     * Stores coarse on-device labels for the photos that were just analyzed. [analyzedIds]
-     * includes photos without a match so they are not decoded again next time.
-     */
-    suspend fun saveAiTags(
-        analyzedIds: Set<String>,
-        tagsByPhoto: Map<String, List<AiTag>>,
-        tier: AiModelTier,
-    ) {
-        if (analyzedIds.isEmpty()) return
-        store.update { snapshot ->
-            val currentStates = snapshot.states
-            var mutable: MutableMap<String, PhotoState>? = null
-            analyzedIds.forEach { id ->
-                val current = mutable?.get(id) ?: currentStates[id] ?: PhotoState.Initial
-                val tags = tagsByPhoto[id].orEmpty().distinct()
-                val next = current.copy(
-                    aiTags = tags,
-                    aiAnalyzed = true,
-                    aiModelTier = tier,
-                    aiTagVersion = AiTagging.VERSION,
-                )
-                if (next == current) return@forEach
-                val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
-                target[id] = next
-            }
-            val next = mutable ?: return@update snapshot
-            snapshot.copy(states = next)
-        }
-    }
-
-    /** Stores perceptual hashes computed from local thumbnails. */
-    suspend fun savePerceptualHashes(hashes: Map<String, Long>) {
-        if (hashes.isEmpty()) return
-        store.update { snapshot ->
-            val currentStates = snapshot.states
-            var mutable: MutableMap<String, PhotoState>? = null
-            hashes.forEach { (id, hash) ->
-                val current = mutable?.get(id) ?: currentStates[id] ?: PhotoState.Initial
-                if (current.perceptualHash != hash) {
-                    val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
-                    target[id] = current.copy(perceptualHash = hash)
-                }
-            }
-            val next = mutable ?: return@update snapshot
-            snapshot.copy(states = next)
-        }
-    }
-
-    /** Drops labels produced by a previous model tier so they can be regenerated. */
-    suspend fun resetAiTags(photoIds: Set<String>) {
-        if (photoIds.isEmpty()) return
-        store.update { snapshot ->
-            val currentStates = snapshot.states
-            var mutable: MutableMap<String, PhotoState>? = null
-            photoIds.forEach { id ->
-                val current = mutable?.get(id) ?: currentStates[id] ?: return@forEach
-                val next = current.copy(
-                    aiTags = emptyList(),
-                    aiAnalyzed = false,
-                    aiModelTier = null,
-                    aiTagVersion = 0,
-                )
-                if (next == current) return@forEach
-                val target = mutable ?: currentStates.toMutableMap().also { mutable = it }
-                if (next == PhotoState.Initial) target.remove(id) else target[id] = next
-            }
-            val next = mutable ?: return@update snapshot
-            snapshot.copy(states = next)
         }
     }
 

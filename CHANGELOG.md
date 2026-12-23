@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.8 — 2026-12-20
+
+### Added
+
+- **两套中国风纯配色主题**：水墨古画（宣纸底色、淡墨文字、朱砂印章强调、衬线标题）与青花瓷（白釉底色、钴蓝强调），各自包含浅色与深色配色
+- `.github/FUNDING.yml` 配置 Buy Me a Coffee 赞助入口，GitHub 仓库显示 Sponsor 按钮
+
+### Changed
+
+- **默认视觉风格改为液态玻璃（Liquid Glass）**；九套纯配色风格可在设置即时切换
+- **哆啦A梦与名侦探柯南主题改为纯配色**：移除内置头像、图案与首页问候区头像，删除 `PhotidyStyleAvatars` 与两张 CC0 头像资源
+- **支持开发者链接修复**：设置页「请我喝咖啡」改为可访问的 `https://www.buymeacoffee.com/fdjiehuae`
+- 持久化快照缩减为会话与审阅状态两个 JSON 文档（原分析文档不再读取，旧数据自动迁移保持兼容）
+- 9 种语言 README、开发说明、工程规则与 CHANGELOG 同步更新
+
+### Removed
+
+- **彻底移除本地 AI 识别**：模型下载与管理、推理、AI 标签、9 语言搜索同义词、设置与筛选 UI、TensorFlow Lite 依赖、ImageNet 资源与相关测试
+- **移除重复照片功能**：重复照片页面与模块、分组算法、感知哈希 / `HashCoordinator`、洞察页重复照片卡片与相关文案
+- **移除智能筛选（Smart picks）**：筛选页智能选项、元数据启发式判断及相关文案与配置
+- **移除 `INTERNET` 权限**：应用不申请任何网络权限，也不发起网络请求
+
+### Fixed
+
+- **玻璃风格按钮文字未居中**：`PhotidyGlassSurface` 新增 `contentAlignment`，主 / 次玻璃按钮的文字与图标在胶囊内水平与垂直居中
+
 ## 1.2.7 — 2026-12-20
 
 ### Changed

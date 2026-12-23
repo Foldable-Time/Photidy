@@ -121,58 +121,6 @@
     <string name="filters_status">확인 상태</string>
     <string name="filters_status_all">전체</string>
     <string name="filters_status_unreviewed">아직 확인하지 않음</string>
-    <string name="filters_smart">스마트 추천</string>
-    <string name="filters_smart_none">끔</string>
-    <string name="filters_smart_screenshots">스크린샷</string>
-    <string name="filters_smart_duplicates">중복 가능성</string>
-    <string name="filters_smart_burst">연속 촬영</string>
-    <string name="filters_smart_long_videos">긴 동영상</string>
-    <string name="filters_smart_large_files">큰 파일</string>
-    <string name="filters_smart_hint">먼저 폴더를 선택해 주세요.</string>
-    <string name="filters_ai_title">AI 인식</string>
-    <string name="filters_ai_none">끔</string>
-    <string name="filters_ai_food">음식</string>
-    <string name="filters_ai_pet">반려동물</string>
-    <string name="filters_ai_document">문서</string>
-    <string name="filters_ai_nature">자연</string>
-    <string name="filters_ai_landmark">건축</string>
-    <string name="filters_ai_drink">음료</string>
-    <string name="filters_ai_dessert">디저트</string>
-    <string name="filters_ai_fruit">과일</string>
-    <string name="filters_ai_vegetable">채소</string>
-    <string name="filters_ai_animal">동물</string>
-    <string name="filters_ai_bird">새</string>
-    <string name="filters_ai_insect">곤충</string>
-    <string name="filters_ai_sea_life">해양생물</string>
-    <string name="filters_ai_reptile">파충류</string>
-    <string name="filters_ai_flower">꽃</string>
-    <string name="filters_ai_plant">식물</string>
-    <string name="filters_ai_water">물가</string>
-    <string name="filters_ai_mountain">산</string>
-    <string name="filters_ai_bridge">다리</string>
-    <string name="filters_ai_car">자동차</string>
-    <string name="filters_ai_bus">버스</string>
-    <string name="filters_ai_truck">트럭</string>
-    <string name="filters_ai_train">기차</string>
-    <string name="filters_ai_boat">배</string>
-    <string name="filters_ai_airplane">비행기</string>
-    <string name="filters_ai_bike">자전거</string>
-    <string name="filters_ai_people">인물</string>
-    <string name="filters_ai_clothing">의류</string>
-    <string name="filters_ai_accessory">액세서리</string>
-    <string name="filters_ai_electronics">전자제품</string>
-    <string name="filters_ai_camera">카메라</string>
-    <string name="filters_ai_music">음악</string>
-    <string name="filters_ai_sport">스포츠</string>
-    <string name="filters_ai_toy">장난감</string>
-    <string name="filters_ai_furniture">가구</string>
-    <string name="filters_ai_kitchen">주방</string>
-    <string name="filters_ai_disabled_hint">설정에서 AI 인식을 켜면 사용할 수 있습니다.</string>
-    <string name="filters_ai_missing_hint">모델이 아직 다운로드되지 않았습니다. 설정에서 받아 주세요.</string>
-    <string name="filters_ai_failed_hint">모델 다운로드에 실패했습니다. 설정에서 다시 시도해 주세요.</string>
-    <string name="filters_ai_demo_hint">AI 인식은 이 기기의 사진만 분석합니다.</string>
-    <string name="filters_ai_hint">기기 안에서 백그라운드로 실행되며, 새 사진에는 자동으로 태그가 붙습니다.</string>
-    <string name="filters_ai_progress">%1$d / %2$d 인식 중</string>
     <string name="filters_start_empty">조건에 맞는 사진이 없습니다</string>
     <string name="filters_reset">필터 초기화</string>
     <string name="filters_recent">최근 필터</string>
@@ -223,18 +171,6 @@
     <string name="timeline_group_month">월별</string>
     <string name="timeline_group_day">일별</string>
 
-    <!-- Duplicates -->
-    <string name="duplicates_title">중복 사진</string>
-    <string name="duplicates_kind_exact">완전히 같은 사진</string>
-    <string name="duplicates_kind_similar">비슷한 사진</string>
-    <string name="duplicates_subtitle">%1$s · 약 %2$s 정리 가능</string>
-    <string name="duplicates_keep">남기기</string>
-    <string name="duplicates_flag">삭제 예정</string>
-    <string name="duplicates_apply">이 사진 남기기</string>
-    <string name="duplicates_skip">건너뛰기</string>
-    <string name="duplicates_restore">건너뛴 %1$d개 그룹 보기</string>
-    <string name="duplicates_empty_title">중복 사진을 찾지 못했습니다</string>
-    <string name="duplicates_empty_message">파일 크기와 해상도가 정확히 일치하는 사진을 비교합니다. 픽셀을 해석하지 않아 빠르게 끝납니다.</string>
 
     <!-- Insights -->
     <string name="insights_title">돌아보기</string>
@@ -257,11 +193,6 @@
     <string name="insights_storage_albums">용량이 큰 앨범</string>
     <string name="insights_storage_empty">아직 측정할 파일이 없습니다.</string>
     <string name="insights_reclaim_delete">삭제 예정</string>
-    <string name="insights_duplicates">중복 사진</string>
-    <string name="insights_duplicates_groups">%1$d개 그룹 · %2$s 정리 가능</string>
-    <string name="insights_duplicates_body">파일 크기와 해상도가 정확히 일치하는 사진을 비교합니다. 그룹마다 남길 한 장을 선택해 주세요.</string>
-    <string name="insights_duplicates_action">사진 비교하기</string>
-    <string name="insights_duplicates_empty">현재 중복 그룹이 없습니다.</string>
 
     <!-- Settings -->
     <string name="settings_title">설정</string>
@@ -285,6 +216,10 @@
     <string name="settings_style_conan">명탐정 코난</string>
     <string name="settings_style_doraemon_desc">하늘색, 주머니 흰색, 종의 노란색 포인트.</string>
     <string name="settings_style_conan_desc">짙은 남색, 나비넥타이 빨강, 날카로운 탐정 파일.</string>
+    <string name="settings_style_ink_wash">수묵화</string>
+    <string name="settings_style_ink_wash_desc">화선지 색감, 차분한 먹빛, 주사 인장 포인트.</string>
+    <string name="settings_style_porcelain">청화백자</string>
+    <string name="settings_style_porcelain_desc">맑은 백자 유약과 코발트블루 포인트.</string>
     <string name="settings_intensity">효과 강도</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">애니메이션 스타일</string>
@@ -319,29 +254,10 @@
     </plurals>
     <string name="settings_library_albums_title">앨범 선택</string>
     <string name="settings_library_albums_all_option">모든 앨범</string>
-    <string name="settings_ai">기기 내 AI</string>
-    <string name="settings_ai_toggle">AI 인식 사용</string>
-    <string name="settings_ai_toggle_desc">작은 모델을 한 번만 내려받고, 이후 분류는 전부 이 기기에서 실행됩니다. 사진은 절대 업로드되지 않습니다.</string>
-    <string name="settings_ai_off_note">선택 사항입니다. 꺼 두어도 다른 기능은 모두 작동합니다.</string>
-    <string name="settings_ai_missing">모델이 아직 다운로드되지 않았습니다.</string>
-    <string name="settings_ai_downloading">다운로드 중 %1$d%%</string>
-    <string name="settings_ai_ready">모델 준비 완료 · 모두 기기에서 실행</string>
-    <string name="settings_ai_scanning">%1$d / %2$d장 사진 인식 중</string>
-    <string name="settings_ai_failed">다운로드에 실패했습니다. 연결을 확인하고 다시 시도해 주세요.</string>
-    <string name="settings_ai_download">모델 다운로드</string>
-    <string name="settings_ai_retry">다시 시도</string>
-    <string name="settings_ai_delete">모델 삭제</string>
-    <string name="settings_ai_tier_title">모델 정확도</string>
-    <string name="settings_ai_tier_light">가벼움</string>
-    <string name="settings_ai_tier_balanced">균형</string>
-    <string name="settings_ai_tier_accurate">정확</string>
-    <string name="settings_ai_tier_light_desc">약 4 MB · 가장 빠름, 기본 인식</string>
-    <string name="settings_ai_tier_balanced_desc">약 6 MB · 인식이 더 정확하고 여전히 빠름</string>
-    <string name="settings_ai_tier_accurate_desc">약 8 MB · 가장 정확하지만 조금 느림</string>
     <string name="settings_about">정보</string>
     <string name="settings_version">버전 %1$s</string>
     <string name="settings_privacy_title">개인정보 보호</string>
-    <string name="settings_privacy_body">Photidy는 전적으로 기기에서 작동합니다. 계정도, 클라우드도, 추적도 없습니다. 사진은 접근을 허용한 뒤에만 읽으며, 사진을 삭제하거나 이동할 때는 항상 Android 자체 대화상자에서 확인을 요청합니다. 어떤 내용도 업로드되지 않으며, 선택형 AI 모델은 한 번만 내려받아 기기에서 실행됩니다.</string>
+    <string name="settings_privacy_body">Photidy는 전적으로 기기에서 작동합니다. 계정도, 클라우드도, 추적도 없습니다. 사진은 접근을 허용한 뒤에만 읽으며, 사진을 삭제하거나 이동할 때는 항상 Android 자체 대화상자에서 확인을 요청합니다. 어떤 내용도 업로드되지 않습니다.</string>
     <string name="settings_org_title">조직</string>
     <string name="settings_org_body">Photidy는 오픈 소스 조직 Foldable Time이 유지 관리합니다.</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -439,18 +355,6 @@
     <plurals name="timeline_days">
         <item quantity="one">%1$d일</item>
         <item quantity="other">%1$d일</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="one">%1$d개 그룹</item>
-        <item quantity="other">%1$d개 그룹</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="one">나머지 사진 %1$d장이 삭제 예정으로 표시됩니다 · 약 %2$s</item>
-        <item quantity="other">나머지 사진 %1$d장이 삭제 예정으로 표시됩니다 · 약 %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="one">사진 %1$d장을 삭제 예정으로 표시했습니다</item>
-        <item quantity="other">사진 %1$d장을 삭제 예정으로 표시했습니다</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="one">동영상 %1$d개</item>

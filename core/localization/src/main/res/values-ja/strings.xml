@@ -121,58 +121,6 @@
     <string name="filters_status">確認状態</string>
     <string name="filters_status_all">すべて</string>
     <string name="filters_status_unreviewed">未確認のみ</string>
-    <string name="filters_smart">スマート選択</string>
-    <string name="filters_smart_none">オフ</string>
-    <string name="filters_smart_screenshots">スクリーンショット</string>
-    <string name="filters_smart_duplicates">重複の可能性</string>
-    <string name="filters_smart_burst">連写</string>
-    <string name="filters_smart_long_videos">長い動画</string>
-    <string name="filters_smart_large_files">大きいファイル</string>
-    <string name="filters_smart_hint">先にフォルダを選んでください。</string>
-    <string name="filters_ai_title">AI 認識</string>
-    <string name="filters_ai_none">オフ</string>
-    <string name="filters_ai_food">料理</string>
-    <string name="filters_ai_pet">ペット</string>
-    <string name="filters_ai_document">書類</string>
-    <string name="filters_ai_nature">自然</string>
-    <string name="filters_ai_landmark">建築</string>
-    <string name="filters_ai_drink">飲み物</string>
-    <string name="filters_ai_dessert">デザート</string>
-    <string name="filters_ai_fruit">果物</string>
-    <string name="filters_ai_vegetable">野菜</string>
-    <string name="filters_ai_animal">動物</string>
-    <string name="filters_ai_bird">鳥</string>
-    <string name="filters_ai_insect">昆虫</string>
-    <string name="filters_ai_sea_life">海の生き物</string>
-    <string name="filters_ai_reptile">爬虫類</string>
-    <string name="filters_ai_flower">花</string>
-    <string name="filters_ai_plant">植物</string>
-    <string name="filters_ai_water">水辺</string>
-    <string name="filters_ai_mountain">山</string>
-    <string name="filters_ai_bridge">橋</string>
-    <string name="filters_ai_car">車</string>
-    <string name="filters_ai_bus">バス</string>
-    <string name="filters_ai_truck">トラック</string>
-    <string name="filters_ai_train">電車</string>
-    <string name="filters_ai_boat">船</string>
-    <string name="filters_ai_airplane">飛行機</string>
-    <string name="filters_ai_bike">自転車</string>
-    <string name="filters_ai_people">人物</string>
-    <string name="filters_ai_clothing">衣類</string>
-    <string name="filters_ai_accessory">アクセサリー</string>
-    <string name="filters_ai_electronics">電子機器</string>
-    <string name="filters_ai_camera">カメラ</string>
-    <string name="filters_ai_music">音楽</string>
-    <string name="filters_ai_sport">スポーツ</string>
-    <string name="filters_ai_toy">おもちゃ</string>
-    <string name="filters_ai_furniture">家具</string>
-    <string name="filters_ai_kitchen">キッチン</string>
-    <string name="filters_ai_disabled_hint">設定で AI 認識をオンにすると使えます。</string>
-    <string name="filters_ai_missing_hint">モデルがまだダウンロードされていません。設定から取得してください。</string>
-    <string name="filters_ai_failed_hint">モデルのダウンロードに失敗しました。設定から再試行してください。</string>
-    <string name="filters_ai_demo_hint">AI 認識は、この端末内の写真だけを解析します。</string>
-    <string name="filters_ai_hint">端末内のバックグラウンドで動作し、新しい写真には自動でタグが付きます。</string>
-    <string name="filters_ai_progress">%1$d / %2$d を認識中</string>
     <string name="filters_start_empty">条件に合う写真がありません</string>
     <string name="filters_reset">絞り込みをリセット</string>
     <string name="filters_recent">最近の絞り込み</string>
@@ -223,18 +171,6 @@
     <string name="timeline_group_month">月別</string>
     <string name="timeline_group_day">日別</string>
 
-    <!-- Duplicates -->
-    <string name="duplicates_title">重複写真</string>
-    <string name="duplicates_kind_exact">完全に同じ写真</string>
-    <string name="duplicates_kind_similar">似た写真</string>
-    <string name="duplicates_subtitle">%1$s · 約 %2$s を回収できます</string>
-    <string name="duplicates_keep">残す</string>
-    <string name="duplicates_flag">削除候補</string>
-    <string name="duplicates_apply">これを残す</string>
-    <string name="duplicates_skip">スキップ</string>
-    <string name="duplicates_restore">スキップした %1$d 組を表示</string>
-    <string name="duplicates_empty_title">重複写真は見つかりませんでした</string>
-    <string name="duplicates_empty_message">ファイルサイズと解像度が完全に一致する写真を照合します。画像をデコードしないため、すばやく完了します。</string>
 
     <!-- Insights -->
     <string name="insights_title">振り返り</string>
@@ -257,11 +193,6 @@
     <string name="insights_storage_albums">容量の大きいアルバム</string>
     <string name="insights_storage_empty">計測できるファイルはまだありません。</string>
     <string name="insights_reclaim_delete">削除候補</string>
-    <string name="insights_duplicates">重複写真</string>
-    <string name="insights_duplicates_groups">%1$d 組 · %2$s を回収可能</string>
-    <string name="insights_duplicates_body">ファイルサイズと解像度が完全に一致する写真を照合します。各組で残す 1 枚を選んでください。</string>
-    <string name="insights_duplicates_action">写真を比較</string>
-    <string name="insights_duplicates_empty">現在、重複の組はありません。</string>
 
     <!-- Settings -->
     <string name="settings_title">設定</string>
@@ -285,6 +216,10 @@
     <string name="settings_style_conan">名探偵コナン</string>
     <string name="settings_style_doraemon_desc">空色の青、ポケットの白、鈴の黄色がアクセント。</string>
     <string name="settings_style_conan_desc">深い紺色、蝶ネクタイの赤、鋭い探偵ファイル。</string>
+    <string name="settings_style_ink_wash">水墨画</string>
+    <string name="settings_style_ink_wash_desc">和紙の色合い、落ち着いた墨、朱肉の印をアクセントに。</string>
+    <string name="settings_style_porcelain">青花磁器</string>
+    <string name="settings_style_porcelain_desc">澄んだ白磁にコバルトブルーのアクセント。</string>
     <string name="settings_intensity">エフェクトの強さ</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">アニメーションスタイル</string>
@@ -319,29 +254,10 @@
     </plurals>
     <string name="settings_library_albums_title">アルバムを選択</string>
     <string name="settings_library_albums_all_option">すべてのアルバム</string>
-    <string name="settings_ai">端末内 AI</string>
-    <string name="settings_ai_toggle">AI 認識を有効にする</string>
-    <string name="settings_ai_toggle_desc">小さなモデルを一度だけダウンロードし、その後はすべてこの端末内で処理します。写真がアップロードされることはありません。</string>
-    <string name="settings_ai_off_note">任意の機能です。オフのままでも他の機能はすべて使えます。</string>
-    <string name="settings_ai_missing">モデルはまだダウンロードされていません。</string>
-    <string name="settings_ai_downloading">ダウンロード中 %1$d%%</string>
-    <string name="settings_ai_ready">モデルの準備完了 · すべて端末内で実行</string>
-    <string name="settings_ai_scanning">%1$d / %2$d 枚の写真を認識中</string>
-    <string name="settings_ai_failed">ダウンロードに失敗しました。接続を確認して再試行してください。</string>
-    <string name="settings_ai_download">モデルをダウンロード</string>
-    <string name="settings_ai_retry">再試行</string>
-    <string name="settings_ai_delete">モデルを削除</string>
-    <string name="settings_ai_tier_title">モデル精度</string>
-    <string name="settings_ai_tier_light">軽量</string>
-    <string name="settings_ai_tier_balanced">バランス</string>
-    <string name="settings_ai_tier_accurate">高精度</string>
-    <string name="settings_ai_tier_light_desc">約 4 MB · 最速、基本の認識</string>
-    <string name="settings_ai_tier_balanced_desc">約 6 MB · 認識精度が向上、動作は軽快</string>
-    <string name="settings_ai_tier_accurate_desc">約 8 MB · 最高精度、やや低速</string>
     <string name="settings_about">このアプリについて</string>
     <string name="settings_version">バージョン %1$s</string>
     <string name="settings_privacy_title">プライバシー</string>
-    <string name="settings_privacy_body">Photidy はすべてお使いの端末内で動作します。アカウントもクラウドも追跡もありません。写真はアクセスを許可した後にのみ読み取り、削除や移動の際は必ず Android 標準のダイアログで確認を求めます。いかなる内容もアップロードされません。任意の AI モデルは一度だけダウンロードされ、端末内で動作します。</string>
+    <string name="settings_privacy_body">Photidy はすべてお使いの端末内で動作します。アカウントもクラウドも追跡もありません。写真はアクセスを許可した後にのみ読み取り、削除や移動の際は必ず Android 標準のダイアログで確認を求めます。いかなる内容もアップロードされません。</string>
     <string name="settings_org_title">組織</string>
     <string name="settings_org_body">Photidy はオープンソース組織 Foldable Time によって維持されています。</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -439,18 +355,6 @@
     <plurals name="timeline_days">
         <item quantity="one">%1$d 日</item>
         <item quantity="other">%1$d 日</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="one">%1$d 組</item>
-        <item quantity="other">%1$d 組</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="one">残り %1$d 枚を削除候補にします · 約 %2$s</item>
-        <item quantity="other">残り %1$d 枚を削除候補にします · 約 %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="one">%1$d 枚を削除候補にしました</item>
-        <item quantity="other">%1$d 枚を削除候補にしました</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="one">%1$d 本の動画</item>

@@ -9,8 +9,6 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <!-- Only used to download the optional on-device AI model; photos are never uploaded. -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Optional swipe haptics; users can turn them off in Settings. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

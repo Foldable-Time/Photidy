@@ -121,58 +121,6 @@
     <string name="filters_status">整理狀態</string>
     <string name="filters_status_all">全部照片</string>
     <string name="filters_status_unreviewed">僅未整理</string>
-    <string name="filters_smart">智慧篩選</string>
-    <string name="filters_smart_none">關閉</string>
-    <string name="filters_smart_screenshots">截圖</string>
-    <string name="filters_smart_duplicates">可能重複</string>
-    <string name="filters_smart_burst">連拍</string>
-    <string name="filters_smart_long_videos">長影片</string>
-    <string name="filters_smart_large_files">大型檔案</string>
-    <string name="filters_smart_hint">先選擇一個相簿。</string>
-    <string name="filters_ai_title">AI 辨識</string>
-    <string name="filters_ai_none">關閉</string>
-    <string name="filters_ai_food">食物</string>
-    <string name="filters_ai_pet">寵物</string>
-    <string name="filters_ai_document">文件</string>
-    <string name="filters_ai_nature">自然</string>
-    <string name="filters_ai_landmark">建築</string>
-    <string name="filters_ai_drink">飲品</string>
-    <string name="filters_ai_dessert">甜點</string>
-    <string name="filters_ai_fruit">水果</string>
-    <string name="filters_ai_vegetable">蔬菜</string>
-    <string name="filters_ai_animal">動物</string>
-    <string name="filters_ai_bird">鳥類</string>
-    <string name="filters_ai_insect">昆蟲</string>
-    <string name="filters_ai_sea_life">海洋生物</string>
-    <string name="filters_ai_reptile">爬蟲類</string>
-    <string name="filters_ai_flower">花卉</string>
-    <string name="filters_ai_plant">植物</string>
-    <string name="filters_ai_water">水景</string>
-    <string name="filters_ai_mountain">山景</string>
-    <string name="filters_ai_bridge">橋樑</string>
-    <string name="filters_ai_car">汽車</string>
-    <string name="filters_ai_bus">公車</string>
-    <string name="filters_ai_truck">卡車</string>
-    <string name="filters_ai_train">火車</string>
-    <string name="filters_ai_boat">船隻</string>
-    <string name="filters_ai_airplane">飛機</string>
-    <string name="filters_ai_bike">自行車</string>
-    <string name="filters_ai_people">人物</string>
-    <string name="filters_ai_clothing">服飾</string>
-    <string name="filters_ai_accessory">配飾</string>
-    <string name="filters_ai_electronics">電子產品</string>
-    <string name="filters_ai_camera">相機</string>
-    <string name="filters_ai_music">音樂</string>
-    <string name="filters_ai_sport">運動</string>
-    <string name="filters_ai_toy">玩具</string>
-    <string name="filters_ai_furniture">家具</string>
-    <string name="filters_ai_kitchen">廚房</string>
-    <string name="filters_ai_disabled_hint">在設定中開啟 AI 辨識後即可使用。</string>
-    <string name="filters_ai_missing_hint">模型尚未下載，請到設定中下載。</string>
-    <string name="filters_ai_failed_hint">模型下載失敗，請到設定中重試。</string>
-    <string name="filters_ai_demo_hint">AI 辨識只會分析這台裝置上的照片。</string>
-    <string name="filters_ai_hint">在本機背景執行，新照片會自動標記。</string>
-    <string name="filters_ai_progress">正在辨識 %1$d / %2$d</string>
     <string name="filters_start_empty">沒有符合條件的照片</string>
     <string name="filters_reset">重設篩選</string>
     <string name="filters_recent">最近使用</string>
@@ -224,17 +172,6 @@
     <string name="timeline_group_day">按天</string>
 
     <!-- 重複照片 -->
-    <string name="duplicates_title">重複照片</string>
-    <string name="duplicates_kind_exact">完全相同的照片</string>
-    <string name="duplicates_kind_similar">相似的照片</string>
-    <string name="duplicates_subtitle">%1$s · 可回收約 %2$s</string>
-    <string name="duplicates_keep">保留</string>
-    <string name="duplicates_flag">待刪除</string>
-    <string name="duplicates_apply">保留這張</string>
-    <string name="duplicates_skip">略過</string>
-    <string name="duplicates_restore">顯示已略過的 %1$d 組</string>
-    <string name="duplicates_empty_title">沒有發現重複照片</string>
-    <string name="duplicates_empty_message">依檔案大小與解析度精確比對，不解碼像素，所以速度很快。</string>
 
     <!-- 回顧 -->
     <string name="insights_title">回顧</string>
@@ -257,11 +194,6 @@
     <string name="insights_storage_albums">最佔空間的相簿</string>
     <string name="insights_storage_empty">還沒有可統計的檔案。</string>
     <string name="insights_reclaim_delete">已標記待刪除</string>
-    <string name="insights_duplicates">重複照片</string>
-    <string name="insights_duplicates_groups">%1$d 組 · 可回收 %2$s</string>
-    <string name="insights_duplicates_body">依檔案大小與解析度精確比對，每組選一張保留即可。</string>
-    <string name="insights_duplicates_action">比較照片</string>
-    <string name="insights_duplicates_empty">目前沒有重複群組。</string>
 
     <!-- 設定 -->
     <string name="settings_title">設定</string>
@@ -285,6 +217,10 @@
     <string name="settings_style_conan">名偵探柯南</string>
     <string name="settings_style_doraemon_desc">天空藍、口袋白與鈴鐺黃點綴。</string>
     <string name="settings_style_conan_desc">深海藍、領結紅與俐落的偵探檔案感。</string>
+    <string name="settings_style_ink_wash">水墨古畫</string>
+    <string name="settings_style_ink_wash_desc">宣紙底色、淡墨層次與朱砂印章點綴。</string>
+    <string name="settings_style_porcelain">青花瓷</string>
+    <string name="settings_style_porcelain_desc">溫潤白釉與清雅鈷藍點綴。</string>
     <string name="settings_intensity">效果強度</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">動畫風格</string>
@@ -319,29 +255,10 @@
     </plurals>
     <string name="settings_library_albums_title">選擇相冊</string>
     <string name="settings_library_albums_all_option">全部相冊</string>
-    <string name="settings_ai">本機 AI 辨識</string>
-    <string name="settings_ai_toggle">啟用 AI 辨識</string>
-    <string name="settings_ai_toggle_desc">首次啟用會下載一個小型模型，之後辨識完全在這台裝置上執行，照片絕不會上傳。</string>
-    <string name="settings_ai_off_note">選用功能，不開啟也不影響其他整理功能。</string>
-    <string name="settings_ai_missing">模型尚未下載。</string>
-    <string name="settings_ai_downloading">正在下載 %1$d%%</string>
-    <string name="settings_ai_ready">模型已就緒 · 完全在本機執行</string>
-    <string name="settings_ai_scanning">正在辨識 %1$d / %2$d 張照片</string>
-    <string name="settings_ai_failed">下載失敗，請檢查網路連線後重試。</string>
-    <string name="settings_ai_download">下載模型</string>
-    <string name="settings_ai_retry">重試</string>
-    <string name="settings_ai_delete">刪除模型</string>
-    <string name="settings_ai_tier_title">模型精度</string>
-    <string name="settings_ai_tier_light">輕量</string>
-    <string name="settings_ai_tier_balanced">均衡</string>
-    <string name="settings_ai_tier_accurate">精準</string>
-    <string name="settings_ai_tier_light_desc">約 4 MB · 最快，基礎辨識</string>
-    <string name="settings_ai_tier_balanced_desc">約 6 MB · 辨識明顯更準，依然輕快</string>
-    <string name="settings_ai_tier_accurate_desc">約 8 MB · 最準，稍慢一點</string>
     <string name="settings_about">關於</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="settings_privacy_title">隱私</string>
-    <string name="settings_privacy_body">Photidy 完全在你的裝置上執行。不需要帳號，不上傳雲端，也不追蹤任何行為。只有在你授予存取權後才會讀取照片；刪除或移動照片時，一律會透過 Android 的對話框請你確認。任何內容都不會被上傳；選用的 AI 模型只需下載一次，並在本機執行。</string>
+    <string name="settings_privacy_body">Photidy 完全在你的裝置上執行。不需要帳號，不上傳雲端，也不追蹤任何行為。只有在你授予存取權後才會讀取照片；刪除或移動照片時，一律會透過 Android 的對話框請你確認。任何內容都不會被上傳。</string>
     <string name="settings_org_title">組織</string>
     <string name="settings_org_body">Photidy 由開源組織 Foldable Time 維護。</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -425,15 +342,6 @@
     </plurals>
     <plurals name="timeline_days">
         <item quantity="other">%1$d 天</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="other">%1$d 組</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="other">其餘 %1$d 張將標記為待刪除 · 可省下約 %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="other">已標記 %1$d 張待刪除</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="other">%1$d 部影片</item>

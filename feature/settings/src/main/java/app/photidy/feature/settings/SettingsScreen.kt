@@ -24,8 +24,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.photidy.core.data.AiModelState
-import app.photidy.core.data.AiScanProgress
 import app.photidy.core.data.LibraryState
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidyTopBar
@@ -36,7 +34,6 @@ import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.Album
 import app.photidy.core.model.AnimationStyle
-import app.photidy.core.model.AiModelTier
 import app.photidy.core.model.AppLanguage
 import app.photidy.core.model.AppSettings
 import app.photidy.core.model.GestureAction
@@ -55,8 +52,6 @@ fun SettingsRoute(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val albums by viewModel.albums.collectAsStateWithLifecycle()
-    val aiModel by viewModel.aiModel.collectAsStateWithLifecycle()
-    val aiProgress by viewModel.aiProgress.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -72,8 +67,6 @@ fun SettingsRoute(
         settings = settings,
         library = library,
         albums = albums,
-        aiModel = aiModel,
-        aiProgress = aiProgress,
         appVersion = appVersion,
         onBack = onBack,
         onThemeSelected = viewModel::setThemeMode,
@@ -90,10 +83,6 @@ fun SettingsRoute(
         onClearAlbums = { viewModel.clearAlbums(albums.mapTo(HashSet()) { it.id }) },
         onRefreshLibrary = viewModel::refreshLibrary,
         onRequestAccess = { permissionLauncher.launch(PhotoAccess.requestPermissions()) },
-        onAiToggled = viewModel::setAiRecognition,
-        onAiTierSelected = viewModel::setAiModelTier,
-        onDownloadAiModel = viewModel::downloadAiModel,
-        onDeleteAiModel = viewModel::deleteAiModel,
         modifier = modifier,
     )
 }
@@ -103,8 +92,6 @@ fun SettingsScreen(
     settings: AppSettings,
     library: LibraryState,
     albums: List<Album>,
-    aiModel: AiModelState,
-    aiProgress: AiScanProgress,
     appVersion: String,
     onBack: () -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
@@ -121,10 +108,6 @@ fun SettingsScreen(
     onClearAlbums: () -> Unit,
     onRefreshLibrary: () -> Unit,
     onRequestAccess: () -> Unit,
-    onAiToggled: (Boolean) -> Unit,
-    onAiTierSelected: (AiModelTier) -> Unit,
-    onDownloadAiModel: () -> Unit,
-    onDeleteAiModel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val widthClass = rememberPhotidyWidthClass()
@@ -172,16 +155,6 @@ fun SettingsScreen(
                                 onRefresh = onRefreshLibrary,
                                 onRequestAccess = onRequestAccess,
                             )
-                            AiCard(
-                                enabled = settings.aiRecognitionEnabled,
-                                tier = settings.aiModelTier,
-                                state = aiModel,
-                                progress = aiProgress,
-                                onToggle = onAiToggled,
-                                onTierSelected = onAiTierSelected,
-                                onDownload = onDownloadAiModel,
-                                onDelete = onDeleteAiModel,
-                            )
                             AppearanceCard(
                                 settings = settings,
                                 onThemeSelected = onThemeSelected,
@@ -226,16 +199,6 @@ fun SettingsScreen(
                             onRefresh = onRefreshLibrary,
                             onRequestAccess = onRequestAccess,
                         )
-                        AiCard(
-                            enabled = settings.aiRecognitionEnabled,
-                            tier = settings.aiModelTier,
-                            state = aiModel,
-                            progress = aiProgress,
-                            onToggle = onAiToggled,
-                            onTierSelected = onAiTierSelected,
-                            onDownload = onDownloadAiModel,
-                            onDelete = onDeleteAiModel,
-                        )
                         AppearanceCard(
                             settings = settings,
                             onThemeSelected = onThemeSelected,
@@ -272,8 +235,6 @@ private fun SettingsScreenPreview() {
             settings = AppSettings(),
             library = LibraryState(),
             albums = emptyList(),
-            aiModel = AiModelState.NotDownloaded(AiModelTier.LIGHT),
-            aiProgress = AiScanProgress(),
             appVersion = "0.1.0",
             onBack = {},
             onThemeSelected = {},
@@ -290,10 +251,6 @@ private fun SettingsScreenPreview() {
             onClearAlbums = {},
             onRefreshLibrary = {},
             onRequestAccess = {},
-            onAiToggled = {},
-            onAiTierSelected = {},
-            onDownloadAiModel = {},
-            onDeleteAiModel = {},
         )
     }
 }

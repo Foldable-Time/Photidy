@@ -39,7 +39,7 @@ Un organizador de fotos discreto y centrado en la privacidad para Android.</p>
 
 ---
 
-Photidy nunca te presiona para vaciar la galería ☕️ Convierte “¿me quedo con esta o la suelto?” en un gesto cómodo, esconde lo aburrido —duplicados, capturas, ráfagas— en segundo plano y deja el borrado y los movimientos de álbum a los diálogos de confirmación de Android. Sin cuenta, sin anuncios, sin suscripción. Tus fotos se quedan en tu dispositivo.
+Photidy nunca te presiona para vaciar la galería ☕️ Convierte “¿me quedo con esta o la suelto?” en un gesto cómodo y deja el borrado y los movimientos de álbum a los diálogos de confirmación de Android. Sin cuenta, sin anuncios, sin suscripción. Tus fotos se quedan en tu dispositivo.
 
 <p align="center">
   <img src="assets/screenshots/organizer.png" width="190" alt="Teléfono: desliza para ordenar">
@@ -53,10 +53,10 @@ Photidy nunca te presiona para vaciar la galería ☕️ Convierte “¿me quedo
   <img src="assets/screenshots/timeline.png" width="180" alt="Cronología">
   <img src="assets/screenshots/review.png" width="180" alt="Lista de borrado">
   <img src="assets/screenshots/insights.png" width="180" alt="Resumen">
-  <img src="assets/screenshots/settings.png" width="180" alt="Ajustes y siete estilos">
+  <img src="assets/screenshots/settings.png" width="180" alt="Ajustes y nueve estilos">
 </p>
 
-<p align="center"><sub>🗓️ Cronología · 🗑️ Lista de borrado · 📊 Resumen · 🎨 Siete estilos visuales</sub></p>
+<p align="center"><sub>🗓️ Cronología · 🗑️ Lista de borrado · 📊 Resumen · 🎨 Nueve estilos visuales</sub></p>
 
 <p align="center">
   ⭐ <b>¿Te gusta Photidy?</b> Dale una estrella al proyecto: ayuda a que más gente descubra un organizador de fotos sereno y <a href="#-contribuir">siempre son bienvenidas nuevas contribuciones</a>.
@@ -95,48 +95,44 @@ Instalación:
 ### 🖼️ Explorar y buscar
 
 - 🗓️ **Cronología**: cambia entre agrupar por mes o por día, con un deslizador en el borde derecho que salta a cualquier mes o día (arrastra para explorar, suelta para quedarte). Las fotos sin fecha tienen su propio grupo.
-- 🔍 **Búsqueda**: por nombre de archivo, nombre de álbum, fecha (como `2026-11`) o contenido de la imagen. Con la IA local opcional activada, palabras como “gato”, “playa” o “coche” encuentran fotos que coincidan, con sinónimos en 9 idiomas.
+- 🔍 **Búsqueda**: por nombre de archivo, nombre de álbum o fecha (como `2026-11`).
 - ❤️ **Favoritos**: revisa lo que te gustó u ordena solo los favoritos.
 - 🔎 **Detalle de la foto**: abre cualquier foto a pantalla completa con zoom de pinza, doble toque y desplazamiento.
 - 🔁 **Elige tus álbumes**: elige en Ajustes qué álbumes del dispositivo ordena Photidy; tu selección se conserva tras reiniciar.
 - 💫 **Sensación al deslizar**: cada dirección muestra un borde de color y su icono sobre la foto (borrar, conservar, favorito, álbum) y luego la tarjeta se desliza fuera con limpieza; con una sola vibración breve por gesto que se puede apagar en Ajustes.
 
-### 🧠 Orden inteligente
+### 📊 Resumen
 
-- 🏷️ **Filtros por metadatos**: capturas, ráfagas, vídeos largos, archivos grandes y posibles duplicados. Todo lee solo nombre de archivo, tamaño, resolución y fecha de captura; sin red (solo la detección de casi duplicados decodifica una miniatura local diminuta para su hash).
-- 👯 **Comparación de duplicados**: agrupa copias exactas por tamaño y resolución y calcula un hash perceptual de 64 bits en el dispositivo para detectar copias redimensionadas o recomprimidas. Ganan los favoritos y luego la foto más reciente; el resto se marca con un toque, con deshacer en el sitio.
-- 🤖 **IA opcional en el dispositivo**: tres niveles de modelo (unos 4 / 6 / 8 MB, Equilibrado por defecto) etiquetan las fotos con 36 categorías sencillas. La primera ejecución analiza toda la biblioteca en segundo plano; las siguientes solo tratan fotos nuevas, y cambiar de nivel vuelve a etiquetar todo con el modelo nuevo. La inferencia se queda en el dispositivo y el modelo se puede borrar en cualquier momento.
-- 📊 **Resumen**: anillo de composición, distribución mensual, uso de almacenamiento, álbumes más grandes y espacio recuperable de la lista de borrado y los duplicados.
+- 📊 **Resumen**: anillo de composición, distribución mensual, uso de almacenamiento, álbumes más grandes y espacio recuperable de la lista de borrado. Los recuentos de capturas solo leen nombres de archivo y de álbum.
 
 ### 🎨 Aspecto e idioma
 
-- 🌗 **Siete estilos visuales**: Swiss Minimal, Liquid Glass (material translúcido suave con brillos delicados), Fluid Cloud, Editorial, Neo-Brutalista, Doraemon y Detective Conan. Cada estilo tiene su propia paleta, sin movimiento decorativo, y cambia al instante.
+- 🌗 **Nueve estilos visuales**: Liquid Glass (el predeterminado: material translúcido suave con brillos delicados), Swiss Minimal, Fluid Cloud, Editorial, Neo-Brutalista, Doraemon, Detective Conan, Tinta china (papel de arroz, tinta apagada y sello de cinabrio) y Porcelana azul y blanca. Cada estilo es solo de color y cambia al instante, sin movimiento decorativo.
 - 🌙 **Modo oscuro**: seguir al sistema, claro u oscuro.
 - 🫧 **Calma por defecto**: sin botones, pestañas ni efectos decorativos animados; solo transiciones breves de barras y tarjetas que respetan “reducir movimiento”.
 - 🌍 **9 idiomas**: chino simplificado, chino tradicional, inglés, alemán, japonés, coreano, español, francés e italiano. El idioma de la app puede ser distinto del sistema.
 
 ## 🔒 Privacidad y permisos
 
-> **Sin registro, sin subidas, sin anuncios, sin SDK de analítica ni de informes de fallos.** La única petición de red descarga el modelo de IA local opcional.
+> **Sin registro, sin subidas, sin anuncios, sin SDK de analítica ni de informes de fallos.** Photidy no solicita el permiso `INTERNET` en absoluto.
 
 | Permiso | Por qué |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Leer fotos y vídeos en Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Soportar “elegir solo fotos” en Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Leer fotos en Android 10–12 |
-| `INTERNET` | Solo descargar el modelo de IA opcional |
 | `VIBRATE` | Solo vibración opcional al deslizar; se puede apagar en Ajustes |
 
 Si se deniega el permiso o solo se comparten algunas fotos, la app lo dice explícitamente en lugar de mostrar una biblioteca vacía o un recuento incorrecto.
 
 Photidy nunca edita archivos directamente. Los borrados y movimientos de álbum se encolan en la interfaz y se confirman uno a uno con el diálogo del sistema de Android; la app actualiza su estado y vuelve a escanear solo cuando el sistema informa de éxito. Las fotos de la papelera del sistema aún se pueden restaurar dentro del plazo de Android, y la pantalla de lista de borrado muestra cuántas son restaurables y durante cuántos días.
 
-Los filtros inteligentes usan solo metadatos; la detección de casi duplicados decodifica una miniatura local diminuta (9×8) para calcular el hash perceptual, y el resultado nunca sale del dispositivo. La inferencia de la IA local ocurre íntegramente en el dispositivo y el modelo vive en el almacenamiento privado de la app: desinstalarla lo elimina.
+Todas las funciones locales de ayuda usan solo metadatos: sin decodificación de imágenes, sin archivos de modelo y sin red. Los recuentos de capturas solo leen nombres de archivo y de álbum. Nada sale nunca de tu dispositivo.
 
 ## ❓ Preguntas frecuentes
 
 **¿Se suben mis fotos a algún sitio?** 🌐
-No. No hay ninguna ruta de código que suba fotos. La única petición de red obtiene el archivo del modelo de IA opcional.
+No. No existe ninguna ruta de código para subir fotos y Photidy ni siquiera solicita el permiso `INTERNET`.
 
 **¿Se puede restaurar una foto borrada?** 🗑️
 El borrado pasa por la papelera del sistema Android. Si se puede restaurar depende de la versión del sistema y del tiempo restante; Photidy muestra los días que quedan en la lista de borrado y la papelera de la galería del sistema también funciona.
@@ -146,9 +142,6 @@ Leer una biblioteca lo requiere. Puedes dar acceso solo a algunas fotos; la app 
 
 **¿Funciona en Android 10?** 📱
 Sí. Ordenar, explorar, buscar, favoritos y el resumen funcionan. El borrado y los movimientos de álbum confirmados por el sistema requieren Android 11+; en versiones anteriores la app anota el plan sin tocar archivos.
-
-**¿Puedo saltarme la función de IA?** 🤖
-Sí, está desactivada por defecto. No se descarga nada hasta que la activas, y el resto de filtros inteligentes usan solo metadatos.
 
 **¿Por qué aparece “origen desconocido” al instalar?** ⚠️
 El APK viene directamente de GitHub Releases, no de una tienda de apps, así que Android pide una confirmación puntual.
@@ -173,12 +166,12 @@ Las instrucciones de compilación, los límites de módulos, los tokens de dise�
 
 **¡Las nuevas contribuciones son bienvenidas!** Ya sea código, un nuevo idioma, un estilo visual, documentación o un informe de error bien pensado, puedes ayudar a mejorar Photidy 🎉
 
-Si Photidy te resulta útil, considera darle una [⭐ estrella en GitHub](https://github.com/Foldable-Time/Photidy/stargazers): las estrellas ayudan a que otros descubran el proyecto y lo mantienen en marcha.
+Si Photidy te resulta útil, considera darle una [⭐ estrella en GitHub](https://github.com/Foldable-Time/Photidy/stargazers): las estrellas ayudan a que otros descubran el proyecto y lo mantienen en marcha. También puedes [comprarle un café al desarrollador](https://www.buymeacoffee.com/fdjiehuae) ☕️.
 
 Lee primero [DEVELOPMENT.md](DEVELOPMENT.md) y [../.trae/rules/project_rules.md](../.trae/rules/project_rules.md): los límites de módulos, las reglas de privacidad y las pruebas son obligatorios.
 
 - 🌿 Las funciones y correcciones van a `dev`, nunca directas a `main`
-- 🧪 Los cambios en el motor de sesión, filtros, estadísticas, duplicados y cronología necesitan pruebas unitarias
+- 🧪 Los cambios en el motor de sesión, filtros, estadísticas y cronología necesitan pruebas unitarias
 - 🚫 Sin SDK de analítica, sin subir fotos, sin permisos innecesarios
 
 ## 📄 Licencia y organización

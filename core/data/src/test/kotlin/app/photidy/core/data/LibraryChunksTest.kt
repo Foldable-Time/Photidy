@@ -1,7 +1,5 @@
 package app.photidy.core.data
 
-import app.photidy.core.model.AiModelTier
-import app.photidy.core.model.AiTag
 import app.photidy.core.model.GestureAction
 import app.photidy.core.model.LibrarySnapshot
 import app.photidy.core.model.OrganizeSession
@@ -31,14 +29,8 @@ class LibraryChunksTest {
                     favorite = true,
                     albumOverrideId = "bucket:1",
                 ),
-                "b" to PhotoState(
-                    aiTags = listOf(AiTag.entries.first()),
-                    aiAnalyzed = true,
-                    aiModelTier = AiModelTier.BALANCED,
-                    aiTagVersion = 2,
-                    perceptualHash = 123L,
-                ),
-                "c" to PhotoState(perceptualHash = 456L),
+                "b" to PhotoState(decision = PhotoDecision.DELETE_CANDIDATE),
+                "c" to PhotoState(favorite = true),
             ),
             undoStack = listOf(UndoEntry("a", PhotoState.Initial, 0)),
         )
@@ -49,24 +41,22 @@ class LibraryChunksTest {
         val snapshot = sampleSnapshot()
 
         val chunks = splitSnapshot(snapshot)
-        val merged = mergeChunks(chunks.session, chunks.review, chunks.analysis)
+        val merged = mergeChunks(chunks.session, chunks.review)
 
         assertEquals(snapshot.session, merged.session)
         assertEquals(snapshot.undoStack, merged.undoStack)
         assertEquals(snapshot.states, merged.states)
-        assertEquals(setOf("a"), chunks.review.states.keys)
-        assertEquals(setOf("b", "c"), chunks.analysis.states.keys)
+        assertEquals(setOf("a", "b", "c"), chunks.review.states.keys)
     }
 
     @Test
-    fun `default state entries are omitted from both chunks`() {
+    fun `default state entries are omitted from the review chunk`() {
         val snapshot = LibrarySnapshot(states = mapOf("a" to PhotoState()))
 
         val chunks = splitSnapshot(snapshot)
 
         assertTrue(chunks.review.states.isEmpty())
-        assertTrue(chunks.analysis.states.isEmpty())
-        assertTrue(mergeChunks(chunks.session, chunks.review, chunks.analysis).states.isEmpty())
+        assertTrue(mergeChunks(chunks.session, chunks.review).states.isEmpty())
     }
 
     @Test
@@ -77,7 +67,6 @@ class LibraryChunksTest {
         val sessionDirty = diffSnapshot(base, movedCursor)
         assertTrue(sessionDirty.session)
         assertFalse(sessionDirty.review)
-        assertFalse(sessionDirty.analysis)
 
         val baseC = base.states.getValue("c")
         val reviewChanged = base.copy(
@@ -86,26 +75,16 @@ class LibraryChunksTest {
         val reviewDirty = diffSnapshot(base, reviewChanged)
         assertFalse(reviewDirty.session)
         assertTrue(reviewDirty.review)
-        assertFalse(reviewDirty.analysis)
-
-        val analysisChanged = base.copy(
-            states = base.states + ("d" to PhotoState(perceptualHash = 999L)),
-        )
-        val analysisDirty = diffSnapshot(base, analysisChanged)
-        assertFalse(analysisDirty.session)
-        assertFalse(analysisDirty.review)
-        assertTrue(analysisDirty.analysis)
     }
 
     @Test
-    fun `removing a photo flags the chunks that held its fields`() {
+    fun `removing a photo flags the review document`() {
         val base = sampleSnapshot()
         val removed = base.copy(states = base.states - "a")
 
         val dirty = diffSnapshot(base, removed)
 
         assertTrue(dirty.review)
-        assertFalse(dirty.analysis)
         assertFalse(dirty.session)
     }
 
@@ -116,8 +95,18 @@ class LibraryChunksTest {
         )
 
         val chunks = splitSnapshot(snapshot)
-        val merged = mergeChunks(chunks.session, chunks.review, chunks.analysis)
+        val merged = mergeChunks(chunks.session, chunks.review)
 
         assertEquals(snapshot, merged)
+    }
+
+    @Test
+    fun `commit through a chunked store keeps undo state`() {
+        val snapshot = SessionEngine.commit(sampleSnapshot(), GestureAction.KEEP)
+        val chunks = splitSnapshot(snapshot)
+        val merged = mergeChunks(chunks.session, chunks.review)
+
+        assertEquals(snapshot.session?.cursor, merged.session?.cursor)
+        assertEquals(snapshot.undoStack.size, merged.undoStack.size)
     }
 }

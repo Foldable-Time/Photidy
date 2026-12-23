@@ -121,10 +121,9 @@ fun PhotidyPrimaryButton(
                 horizontal = PhotidySpacing.xxl,
                 vertical = PhotidySpacing.md,
             ),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.align(Alignment.Center)) {
-                ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.onAccent)
-            }
+            ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.onAccent)
         }
         return
     }
@@ -186,10 +185,9 @@ fun PhotidySecondaryButton(
                 horizontal = PhotidySpacing.xxl,
                 vertical = PhotidySpacing.md,
             ),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.align(Alignment.Center)) {
-                ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.textPrimary)
-            }
+            ButtonContent(text = text, leadingIcon = leadingIcon, tint = colors.textPrimary)
         }
         return
     }

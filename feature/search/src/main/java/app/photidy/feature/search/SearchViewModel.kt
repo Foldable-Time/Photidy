@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.PhotidyGraph
 import app.photidy.core.model.PhotoSearch
-import app.photidy.core.model.SearchHit
+import app.photidy.core.model.PhotoWithState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 data class SearchUiState(
     val isLoading: Boolean = true,
     val query: String = "",
-    val results: List<SearchHit> = emptyList(),
+    val results: List<PhotoWithState> = emptyList(),
     val hasAccess: Boolean = true,
 )
 
@@ -36,18 +36,18 @@ class SearchViewModel : ViewModel() {
         photoRepository.photos,
         query.debounce(DEBOUNCE_MS),
     ) { photos, currentQuery ->
-        if (currentQuery.isBlank()) emptyList() else PhotoSearch.searchHits(photos, currentQuery)
+        if (currentQuery.isBlank()) emptyList() else PhotoSearch.search(photos, currentQuery)
     }.flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<SearchUiState> = combine(
         query,
         results,
         photoRepository.libraryState,
-    ) { currentQuery, hits, library ->
+    ) { currentQuery, matches, library ->
         SearchUiState(
             isLoading = false,
             query = currentQuery,
-            results = if (currentQuery.isBlank()) emptyList() else hits,
+            results = if (currentQuery.isBlank()) emptyList() else matches,
             hasAccess = library.hasAccess,
         )
     }.flowOn(Dispatchers.Default)

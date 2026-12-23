@@ -39,7 +39,7 @@ Un organiseur de photos discret et respectueux de la vie privée pour Android.</
 
 ---
 
-Photidy ne vous harcèle jamais pour vider votre galerie ☕️ Il transforme « je garde ou je laisse ? » en un geste confortable, cache les parties ennuyeuses — doublons, captures, rafales — en arrière-plan et laisse la suppression et les déplacements d’album aux dialogues de confirmation d’Android. Pas de compte, pas de publicité, pas d’abonnement. Vos photos restent sur votre appareil.
+Photidy ne vous harcèle jamais pour vider votre galerie ☕️ Il transforme « je garde ou je laisse ? » en un geste confortable et laisse la suppression et les déplacements d’album aux dialogues de confirmation d’Android. Pas de compte, pas de publicité, pas d’abonnement. Vos photos restent sur votre appareil.
 
 <p align="center">
   <img src="assets/screenshots/organizer.png" width="190" alt="Téléphone : balayer pour trier">
@@ -53,10 +53,10 @@ Photidy ne vous harcèle jamais pour vider votre galerie ☕️ Il transforme «
   <img src="assets/screenshots/timeline.png" width="180" alt="Chronologie">
   <img src="assets/screenshots/review.png" width="180" alt="Liste de suppression">
   <img src="assets/screenshots/insights.png" width="180" alt="Récapitulatif">
-  <img src="assets/screenshots/settings.png" width="180" alt="Réglages et sept styles">
+  <img src="assets/screenshots/settings.png" width="180" alt="Réglages et neuf styles">
 </p>
 
-<p align="center"><sub>🗓️ Chronologie · 🗑️ Liste de suppression · 📊 Récapitulatif · 🎨 Sept styles visuels</sub></p>
+<p align="center"><sub>🗓️ Chronologie · 🗑️ Liste de suppression · 📊 Récapitulatif · 🎨 Neuf styles visuels</sub></p>
 
 <p align="center">
   ⭐ <b>Vous aimez Photidy ?</b> Offrez une étoile au projet : cela aide plus de personnes à découvrir un organiseur de photos serein, et <a href="#-contribuer">les nouvelles contributions sont toujours bienvenues</a>.
@@ -95,48 +95,44 @@ Installation :
 ### 🖼️ Parcourir et chercher
 
 - 🗓️ **Chronologie** : basculez entre un regroupement par mois ou par jour, avec un curseur sur le bord droit pour sauter directement à n’importe quel mois ou jour (glissez pour parcourir, relâchez pour vous arrêter). Les photos sans date ont leur propre groupe.
-- 🔍 **Recherche** : par nom de fichier, nom d’album, date (comme `2026-11`) ou contenu de l’image. Avec l’IA locale optionnelle activée, des mots comme « chat », « plage » ou « voiture » trouvent les photos correspondantes, avec des synonymes en 9 langues.
+- 🔍 **Recherche** : par nom de fichier, nom d’album ou date (comme `2026-11`).
 - ❤️ **Favoris** : parcourez ce que vous aimez ou triez uniquement les favoris.
 - 🔎 **Détail de la photo** : ouvrez n’importe quelle photo en plein écran avec zoom à deux doigts, double-tap et déplacement.
 - 🔁 **Choisissez vos albums** : sélectionnez dans Réglages les albums de l’appareil que Photidy range ; votre choix est conservé après redémarrage.
 - 💫 **Sensation de balayage** : chaque direction affiche une bordure colorée et l’icône correspondante sur la photo (supprimer, garder, favori, album), puis la carte glisse proprement ; avec une seule vibration courte par geste, désactivable dans Réglages.
 
-### 🧠 Tri intelligent
+### 📊 Récapitulatif
 
-- 🏷️ **Filtres par métadonnées** : captures, rafales, longues vidéos, gros fichiers et doublons probables. Tout ne lit que le nom de fichier, la taille, la résolution et la date de prise de vue — sans réseau (seule la détection de quasi-doublons décode une minuscule vignette locale pour son empreinte).
-- 👯 **Comparaison de doublons** : regroupe les copies exactes par taille et résolution et calcule une empreinte perceptuelle 64 bits sur l’appareil pour repérer les quasi-doublons redimensionnés ou recompressés. Les favoris gagnent, puis la photo la plus récente ; le reste se marque d’un geste, avec annulation sur place.
-- 🤖 **IA locale optionnelle** : trois paliers de modèle (environ 4 / 6 / 8 Mo, Équilibré par défaut) étiquettent les photos en 36 catégories claires. Le premier passage analyse toute la bibliothèque en arrière-plan ; les suivants ne traitent que les nouvelles photos, et changer de palier réétiquette tout avec le nouveau modèle. L’inférence reste sur l’appareil et le modèle peut être supprimé à tout moment.
-- 📊 **Récapitulatif** : anneau de composition, répartition mensuelle, utilisation du stockage, plus gros albums et espace récupérable depuis la liste de suppression et les doublons.
+- 📊 **Récapitulatif** : anneau de composition, répartition mensuelle, utilisation du stockage, plus gros albums et espace récupérable depuis la liste de suppression. Les comptages de captures ne lisent que les noms de fichier et d’album.
 
 ### 🎨 Apparence et langue
 
-- 🌗 **Sept styles visuels** : Swiss Minimal, Liquid Glass (matière translucide douce avec reflets légers), Fluid Cloud, Éditorial, Néo-brutaliste, Doraemon et Détective Conan. Chaque style a sa propre palette, sans animation décorative, et change instantanément.
+- 🌗 **Neuf styles de couleur** : Liquid Glass (le style par défaut — matière translucide douce avec reflets légers), Swiss Minimal, Fluid Cloud, Éditorial, Néo-brutaliste, Doraemon, Détective Conan, Lavis à l’encre (papier de riz, encre douce et sceau vermillon) et Porcelaine bleue et blanche. Chaque style est purement chromatique, change instantanément et n’a aucune animation décorative.
 - 🌙 **Mode sombre** : suivre le système, clair ou sombre.
 - 🫧 **Calme par défaut** : aucun bouton, onglet ou effet décoratif animé — seulement de courtes transitions de barres et de cartes respectant « réduire les animations ».
 - 🌍 **9 langues** : chinois simplifié, chinois traditionnel, anglais, allemand, japonais, coréen, espagnol, français et italien. La langue de l’app peut différer de celle du système.
 
 ## 🔒 Confidentialité et autorisations
 
-> **Pas d’inscription, pas d’envoi, pas de publicité, pas de SDK d’analyse ou de rapport de crash.** La seule requête réseau télécharge le modèle d’IA local optionnel.
+> **Pas d’inscription, pas d’envoi, pas de publicité, pas de SDK d’analyse ou de rapport de crash.** Photidy ne demande même pas l’autorisation `INTERNET`.
 
 | Autorisation | Pourquoi |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Lire photos et vidéos sur Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Prendre en charge « choisir seulement certaines photos » sur Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Lire les photos sur Android 10–12 |
-| `INTERNET` | Télécharger uniquement le modèle d’IA optionnel |
 | `VIBRATE` | Retours haptiques optionnels au balayage uniquement ; désactivable dans Réglages |
 
 Si l’autorisation est refusée ou si seulement certaines photos sont partagées, l’app le dit clairement au lieu d’afficher une bibliothèque vide ou un mauvais comptage.
 
 Photidy ne modifie jamais les fichiers directement. Les suppressions et déplacements d’album sont mis en file dans l’interface, puis confirmés un par un via le dialogue système d’Android ; l’app met à jour son état et relance le scan uniquement quand le système signale un succès. Les photos de la corbeille système restent restaurables pendant la fenêtre Android, et l’écran de liste de suppression indique combien sont restaurables et pendant combien de jours.
 
-Les filtres intelligents n’utilisent que les métadonnées ; la détection de quasi-doublons décode une minuscule vignette locale (9×8) pour calculer l’empreinte perceptuelle, et le résultat ne quitte jamais l’appareil. L’inférence IA locale se fait entièrement sur l’appareil, et le modèle vit dans le stockage privé de l’app — désinstaller l’app le supprime.
+Tous les assistants locaux n’utilisent que des métadonnées — aucun décodage d’image, aucun fichier de modèle, aucun réseau. Les comptages de captures ne lisent que les noms de fichier et d’album. Rien ne quitte jamais votre appareil.
 
 ## ❓ FAQ
 
 **Mes photos sont-elles envoyées quelque part ?** 🌐
-Non. Il n’existe aucun chemin de code d’envoi. La seule requête réseau récupère le fichier du modèle d’IA optionnel.
+Non. Il n’existe aucun chemin de code d’envoi, et Photidy ne demande même pas l’autorisation `INTERNET`.
 
 **Une photo supprimée peut-elle être restaurée ?** 🗑️
 La suppression passe par la corbeille système d’Android. La restauration dépend de la version de l’OS et du temps restant ; Photidy affiche les jours restants dans la liste de suppression, et la corbeille de la galerie système fonctionne aussi.
@@ -146,9 +142,6 @@ Lire une bibliothèque l’exige. Vous pouvez n’autoriser que certaines photos
 
 **Ça marche sur Android 10 ?** 📱
 Oui. Trier, parcourir, rechercher, les favoris et le récapitulatif fonctionnent. La suppression et les déplacements d’album confirmés par le système exigent Android 11+ ; sur les versions plus anciennes, l’app note le plan sans toucher aux fichiers.
-
-**Puis-je me passer de l’IA ?** 🤖
-Oui, elle est désactivée par défaut. Rien n’est téléchargé tant que vous ne l’activez pas, et tous les autres filtres intelligents reposent sur les métadonnées.
 
 **Pourquoi « source inconnue » à l’installation ?** ⚠️
 L’APK vient directement de GitHub Releases, pas d’un store, donc Android demande une confirmation unique.
@@ -173,12 +166,12 @@ Les instructions de build, les frontières de modules, les jetons de design et l
 
 **Les nouvelles contributions sont bienvenues !** Code, nouvelle langue, style visuel, documentation ou rapport de bug réfléchi : vous pouvez aider à améliorer Photidy 🎉
 
-Si Photidy vous est utile, pensez à lui donner une [⭐ étoile sur GitHub](https://github.com/Foldable-Time/Photidy/stargazers) — les étoiles aident les autres à découvrir le projet et le font avancer.
+Si Photidy vous est utile, pensez à lui donner une [⭐ étoile sur GitHub](https://github.com/Foldable-Time/Photidy/stargazers) — les étoiles aident les autres à découvrir le projet et le font avancer. Vous pouvez aussi [offrir un café au développeur](https://www.buymeacoffee.com/fdjiehuae) ☕️.
 
 Lisez d’abord [DEVELOPMENT.md](DEVELOPMENT.md) et [../.trae/rules/project_rules.md](../.trae/rules/project_rules.md) — les frontières de modules, les règles de confidentialité et les tests sont obligatoires.
 
 - 🌿 Les fonctionnalités et correctifs vont sur `dev`, jamais directement sur `main`
-- 🧪 Les changements de moteur de session, filtres, statistiques, doublons et chronologie demandent des tests unitaires
+- 🧪 Les changements de moteur de session, filtres, statistiques et chronologie demandent des tests unitaires
 - 🚫 Pas de SDK d’analyse, pas d’envoi de photos, pas d’autorisations inutiles
 
 ## 📄 Licence et organisation

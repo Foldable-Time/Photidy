@@ -29,11 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.photidy.core.data.AiModelState
 import app.photidy.core.designsystem.components.PhotidyChip
 import app.photidy.core.designsystem.components.PhotidyLockedState
 import app.photidy.core.designsystem.components.PhotidyPrimaryButton
-import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidySectionHeader
 import app.photidy.core.designsystem.components.PhotidySegment
@@ -46,15 +44,12 @@ import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.localization.AlbumNames
-import app.photidy.core.localization.AiTagNames
 import app.photidy.core.localization.R as LocR
-import app.photidy.core.model.AiTag
 import app.photidy.core.model.Album
 import app.photidy.core.model.DateRangeFilter
 import app.photidy.core.model.MediaFilter
 import app.photidy.core.model.PhotoFilter
 import app.photidy.core.model.PhotoSort
-import app.photidy.core.model.SmartFilter
 import kotlinx.coroutines.launch
 
 @Composable
@@ -82,8 +77,6 @@ fun FiltersRoute(
         onMediaSelected = viewModel::selectMedia,
         onDateRangeSelected = viewModel::selectDateRange,
         onSortSelected = viewModel::selectSort,
-        onSmartSelected = viewModel::selectSmart,
-        onAiSelected = viewModel::selectAiTag,
         onUnorganizedOnlyChanged = viewModel::setUnorganizedOnly,
         onRecentSelected = viewModel::applyRecent,
         modifier = modifier,
@@ -100,8 +93,6 @@ fun FiltersScreen(
     onMediaSelected: (MediaFilter) -> Unit,
     onDateRangeSelected: (DateRangeFilter) -> Unit,
     onSortSelected: (PhotoSort) -> Unit,
-    onSmartSelected: (SmartFilter) -> Unit,
-    onAiSelected: (AiTag?) -> Unit,
     onUnorganizedOnlyChanged: (Boolean) -> Unit,
     onRecentSelected: (PhotoFilter) -> Unit,
     modifier: Modifier = Modifier,
@@ -177,8 +168,6 @@ fun FiltersScreen(
                             RecentSection(state, onRecentSelected)
                             AlbumSection(state, onAlbumSelected)
                             TimeSection(state.filter, onDateRangeSelected)
-                            SmartSection(state.filter, onSmartSelected)
-                            AiSection(state, onAiSelected)
                         }
                         Column(
                             modifier = Modifier.weight(1f),
@@ -200,8 +189,6 @@ fun FiltersScreen(
                         AlbumSection(state, onAlbumSelected)
                         MediaSection(state.filter, onMediaSelected)
                         TimeSection(state.filter, onDateRangeSelected)
-                        SmartSection(state.filter, onSmartSelected)
-                        AiSection(state, onAiSelected)
                         SortSection(state.filter, onSortSelected)
                         StatusSection(state.filter, onUnorganizedOnlyChanged)
                     }
@@ -270,10 +257,6 @@ private fun recentLabel(filter: PhotoFilter, albums: List<Album>): String {
         parts += albums.firstOrNull { it.id == albumId }?.title
             ?: stringResource(AlbumNames.nameRes(albumId))
     }
-    if (filter.smart != SmartFilter.NONE) {
-        parts += stringResource(smartLabelRes(filter.smart))
-    }
-    filter.aiTag?.let { parts += stringResource(AiTagNames.labelRes(it)) }
     when (filter.media) {
         MediaFilter.PHOTOS -> parts += stringResource(LocR.string.filters_media_photos)
         MediaFilter.VIDEOS -> parts += stringResource(LocR.string.filters_media_videos)
@@ -317,112 +300,6 @@ private fun AlbumSection(
             }
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SmartSection(
-    filter: PhotoFilter,
-    onSmartSelected: (SmartFilter) -> Unit,
-) {
-    val albumSelected = filter.albumId != null
-    FilterPanel(title = stringResource(LocR.string.filters_smart)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-        ) {
-            SmartFilter.entries.forEach { smart ->
-                PhotidyChip(
-                    label = stringResource(smartLabelRes(smart)),
-                    selected = filter.smart == smart,
-                    onClick = { onSmartSelected(smart) },
-                    enabled = albumSelected,
-                )
-            }
-        }
-        if (!albumSelected) {
-            Spacer(Modifier.height(PhotidySpacing.xs))
-            Text(
-                text = stringResource(LocR.string.filters_smart_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = Theme.colors.textTertiary,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AiSection(
-    state: FiltersUiState,
-    onAiSelected: (AiTag?) -> Unit,
-) {
-    val ready = state.aiEnabled &&
-        state.aiModel is AiModelState.Ready &&
-        state.hasDevicePhotos
-
-    FilterPanel(title = stringResource(LocR.string.filters_ai_title)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.sm),
-        ) {
-            PhotidyChip(
-                label = stringResource(LocR.string.filters_ai_none),
-                selected = state.filter.aiTag == null,
-                onClick = { onAiSelected(null) },
-                enabled = ready,
-            )
-            AiTag.entries.forEach { tag ->
-                PhotidyChip(
-                    label = stringResource(AiTagNames.labelRes(tag)),
-                    selected = state.filter.aiTag == tag,
-                    onClick = { onAiSelected(tag) },
-                    enabled = ready,
-                )
-            }
-        }
-        Spacer(Modifier.height(PhotidySpacing.xs))
-        when {
-            !state.aiEnabled -> AiHint(LocR.string.filters_ai_disabled_hint)
-            state.aiModel is AiModelState.Failed -> AiHint(LocR.string.filters_ai_failed_hint)
-            state.aiModel !is AiModelState.Ready -> AiHint(LocR.string.filters_ai_missing_hint)
-            !state.hasDevicePhotos -> AiHint(LocR.string.filters_ai_demo_hint)
-            state.aiProgress.analyzing && state.aiProgress.total > 0 -> {
-                Text(
-                    text = stringResource(
-                        LocR.string.filters_ai_progress,
-                        state.aiProgress.done,
-                        state.aiProgress.total,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Theme.colors.textSecondary,
-                )
-                Spacer(Modifier.height(PhotidySpacing.xxs))
-                PhotidyProgressLine(
-                    progress = state.aiProgress.done.toFloat() / state.aiProgress.total,
-                )
-            }
-            else -> AiHint(LocR.string.filters_ai_hint)
-        }
-    }
-}
-
-@Composable
-private fun AiHint(res: Int) {
-    Text(
-        text = stringResource(res),
-        style = MaterialTheme.typography.bodySmall,
-        color = Theme.colors.textTertiary,
-    )
-}
-
-private fun smartLabelRes(smart: SmartFilter): Int = when (smart) {
-    SmartFilter.NONE -> LocR.string.filters_smart_none
-    SmartFilter.SCREENSHOTS -> LocR.string.filters_smart_screenshots
-    SmartFilter.POSSIBLE_DUPLICATES -> LocR.string.filters_smart_duplicates
-    SmartFilter.BURST_SHOTS -> LocR.string.filters_smart_burst
-    SmartFilter.LONG_VIDEOS -> LocR.string.filters_smart_long_videos
-    SmartFilter.LARGE_FILES -> LocR.string.filters_smart_large_files
 }
 
 private fun dateRangeLabelRes(range: DateRangeFilter): Int = when (range) {
@@ -549,8 +426,6 @@ private fun FiltersScreenPreview() {
             onMediaSelected = {},
             onDateRangeSelected = {},
             onSortSelected = {},
-            onSmartSelected = {},
-            onAiSelected = {},
             onUnorganizedOnlyChanged = {},
             onRecentSelected = {},
         )

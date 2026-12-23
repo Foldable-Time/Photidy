@@ -25,11 +25,11 @@ import app.photidy.core.model.VisualStyle
 import app.photidy.core.platform.DeviceEnvironment
 
 val LocalPhotidyColors = staticCompositionLocalOf {
-    photidyStyleTokens(VisualStyle.MINIMAL, dark = false).colors
+    photidyStyleTokens(VisualStyle.LIQUID_GLASS, dark = false).colors
 }
-val LocalVisualStyle = staticCompositionLocalOf { VisualStyle.MINIMAL }
+val LocalVisualStyle = staticCompositionLocalOf { VisualStyle.LIQUID_GLASS }
 val LocalStyleTokens = staticCompositionLocalOf {
-    photidyStyleTokens(VisualStyle.MINIMAL, dark = false)
+    photidyStyleTokens(VisualStyle.LIQUID_GLASS, dark = false)
 }
 val LocalEffectIntensity = staticCompositionLocalOf { 0.6f }
 val LocalPhotidyMotion = staticCompositionLocalOf { photidyMotion(AnimationStyle.NATURAL) }

@@ -3,48 +3,20 @@ package app.photidy.core.model
 import java.time.Instant
 import java.time.ZoneId
 
-/** One search result plus why it matched, so the UI can explain the hit. */
-data class SearchHit(
-    val item: PhotoWithState,
-    val matchedTags: List<AiTag> = emptyList(),
-    val matchedMetadata: Boolean = false,
-)
-
 /**
- * Metadata and on-device label search. Nothing is decoded and nothing leaves the device; the
- * query is matched against file names, albums, date fragments and the [AiTag] labels produced
- * by the optional local model, including multilingual synonyms.
+ * Metadata search: file names, albums and date fragments. Nothing is decoded and nothing
+ * leaves the device.
  */
 object PhotoSearch {
 
-    fun search(items: List<PhotoWithState>, query: String): List<PhotoWithState> =
-        searchHits(items, query).map { it.item }
-
-    fun searchHits(items: List<PhotoWithState>, query: String): List<SearchHit> {
+    fun search(items: List<PhotoWithState>, query: String): List<PhotoWithState> {
         val terms = query.trim().lowercase().split(WHITESPACE).filter { it.isNotEmpty() }
         if (terms.isEmpty()) return emptyList()
         return items
             .asSequence()
-            .mapNotNull { item -> evaluate(item, terms) }
-            .sortedByDescending { it.item.photo.capturedAt }
+            .filter { item -> terms.all { matches(item.photo, it) } }
+            .sortedByDescending { it.photo.capturedAt }
             .toList()
-    }
-
-    private fun evaluate(item: PhotoWithState, terms: List<String>): SearchHit? {
-        var metadataMatched = false
-        val tags = LinkedHashSet<AiTag>()
-        for (term in terms) {
-            val metadata = matches(item.photo, term)
-            val tagHits = item.state.aiTags.filter { tag -> AiTagKeywords.matches(tag, term) }
-            if (!metadata && tagHits.isEmpty()) return null
-            if (metadata) metadataMatched = true
-            tags += tagHits
-        }
-        return SearchHit(
-            item = item,
-            matchedTags = tags.sortedBy { it.ordinal },
-            matchedMetadata = metadataMatched,
-        )
     }
 
     private fun matches(photo: PhotoItem, term: String): Boolean {

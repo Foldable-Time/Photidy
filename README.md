@@ -39,7 +39,7 @@ A quiet, privacy-first photo organizer for Android.</p>
 
 ---
 
-Photidy never nags you to empty your camera roll ☕️ It turns “keep or let go?” into a comfortable swipe, hides the boring parts — duplicates, screenshots, burst shots — in the background, and leaves deletion and album moves to Android's own confirmation dialogs. No account, no ads, no subscription. Your photos stay on your device.
+Photidy never nags you to empty your camera roll ☕️ It turns “keep or let go?” into a comfortable swipe and leaves deletion and album moves to Android's own confirmation dialogs. No account, no ads, no subscription. Your photos stay on your device.
 
 <p align="center">
   <img src="docs/assets/screenshots/organizer.png" width="190" alt="Phone: swipe to tidy">
@@ -56,7 +56,7 @@ Photidy never nags you to empty your camera roll ☕️ It turns “keep or let 
   <img src="docs/assets/screenshots/settings.png" width="180" alt="Settings">
 </p>
 
-<p align="center"><sub>🗓️ Timeline · 🗑️ Deletion list · 📊 Insights · 🎨 Seven visual styles</sub></p>
+<p align="center"><sub>🗓️ Timeline · 🗑️ Deletion list · 📊 Insights · 🎨 Nine visual styles</sub></p>
 
 <p align="center">
   ⭐ <b>Enjoying Photidy?</b> Give the project a star — it helps more people find a quiet photo organizer, and <a href="#-contributing">new contributors are always welcome</a>.
@@ -95,48 +95,44 @@ Installing:
 ### 🖼️ Browse and search
 
 - 🗓️ **Timeline**: switch between month and day grouping, with a scrubber on the right edge that jumps straight to any month or day (drag to browse, release to land). Undated photos get their own group.
-- 🔍 **Search**: search by file name, album name, date (such as `2026-11`) or picture content. With the optional local AI on, words like “cat”, “beach” or “car” find matching photos, with synonyms in 9 languages.
+- 🔍 **Search**: search by file name, album name or date (such as `2026-11`).
 - ❤️ **Favourites**: browse what you loved, or tidy only favourites.
 - 🔎 **Photo detail**: open any photo full screen with pinch-to-zoom, double-tap zoom and panning.
 - 🔁 **Choose your albums**: pick which device albums Photidy tidies in Settings; your selection survives restarts.
 - 💫 **Swipe feel**: each direction shows a clear coloured border and a matching action icon on the photo (delete, keep, favourite, album), then the card slides away cleanly — no gimmicks, with one short vibration per swipe that can be turned off in Settings.
 
-### 🧠 Smart tidying
+### 📊 Insights
 
-- 🏷️ **Metadata filters**: screenshots, bursts, long videos, large files and likely duplicates. Everything reads only file name, size, resolution and capture time — no network (only near-duplicate detection decodes a tiny local thumbnail for its hash).
-- 👯 **Duplicate comparison**: groups exact copies by size and resolution, and computes a 64-bit perceptual hash on device to catch resized or recompressed near duplicates. Favourites win, then the newest shot; the rest can be flagged in one tap, with in-place undo.
-- 🤖 **Optional on-device AI**: three model tiers (about 4 / 6 / 8 MB, Balanced by default) label photos with 36 friendly categories. The first run scans the whole library in the background; later runs only handle new photos, and switching tiers re-labels everything with the new model. Inference stays on the device, and the model can be deleted at any time.
-- 📊 **Insights**: composition ring, monthly distribution, storage usage, largest albums, and space reclaimable from the delete list and duplicates.
+- 📊 **Look back**: composition ring, monthly distribution, storage usage, largest albums and space reclaimable from the deletion list. Screenshot counts read only file and album names.
 
 ### 🎨 Look and language
 
-- 🌗 **Seven visual styles**: Swiss Minimal, Liquid Glass (soft translucent material with gentle highlights), Fluid Cloud, Editorial, Neo-Brutalist, Doraemon and Detective Conan. Every style has its own palette and switches instantly, with no decorative motion.
+- 🌗 **Nine colour styles**: Liquid Glass (the default — soft translucent material with gentle highlights), Swiss Minimal, Fluid Cloud, Editorial, Neo-Brutalist, Doraemon, Detective Conan, Ink Wash (rice paper, muted ink and cinnabar seal) and Blue-and-White Porcelain. Every style is colour-only and switches instantly, with no decorative motion.
 - 🌙 **Dark mode**: follow system, light or dark.
 - 🫧 **Calm by default**: no animated buttons, tabs or decorative effects — only short bar and card transitions that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.
 
 ## 🔒 Privacy and permissions
 
-> **No sign-up, no uploads, no ads, no analytics or crash-reporting SDKs.** The only network request downloads the optional local AI model.
+> **No sign-up, no uploads, no ads, no analytics or crash-reporting SDKs.** Photidy does not request the `INTERNET` permission at all.
 
 | Permission | Why |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Read photos and videos on Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Support “select photos only” on Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Read photos on Android 10–12 |
-| `INTERNET` | Download the optional AI model only |
 | `VIBRATE` | Optional swipe haptics only; can be turned off in Settings |
 
 If permission is denied or only some photos are shared, the app says so explicitly instead of showing an empty library or a wrong count.
 
 Photidy never edits files directly. Deletions and album moves are queued in the UI, then confirmed through Android's system dialog one at a time; the app updates its state and rescans only after the system reports success. Photos in the system trash can still be restored within Android's window, and the delete-list screen shows how many are restorable and for how many days.
 
-Smart filters use metadata only; near-duplicate detection decodes a tiny (9×8) local thumbnail to compute the perceptual hash, and the result never leaves the device. Local AI inference happens entirely on the device, and the model lives in the app's private storage — uninstalling the app removes it.
+All local helpers use metadata only — no image decoding, no model files and no network. Screenshot counts read only file and album names. Nothing ever leaves your device.
 
 ## ❓ FAQ
 
 **Are my photos uploaded anywhere?** 🌐
-No. There is no upload code path. The only network request fetches the optional AI model file.
+No. There is no upload code path, and Photidy does not even request the `INTERNET` permission.
 
 **Can a deleted photo be restored?** 🗑️
 Deletion goes through the Android system trash. Whether it can be restored depends on the OS version and the remaining time; Photidy shows the days left in the delete list, and the system gallery's trash works too.
@@ -146,9 +142,6 @@ Reading a library requires it. You may grant access to only some photos; the app
 
 **Does it work on Android 10?** 📱
 Yes. Tidying, browsing, search, favourites and insights all work. System-confirmed deletion and album moves require Android 11+; on older versions the app records the plan without touching files.
-
-**Can I skip the AI feature?** 🤖
-Yes, it is off by default. Nothing is downloaded until you enable it, and every other smart filter relies on metadata only.
 
 **Why “unknown source” when installing?** ⚠️
 The APK comes straight from GitHub Releases, not an app store, so Android asks for a one-time confirmation.
@@ -173,12 +166,12 @@ Build instructions, module boundaries, design tokens and the release pipeline ar
 
 **New contributors are welcome!** Whether it is code, a new language, a visual style, documentation or a thoughtful bug report, you can help make Photidy better 🎉
 
-If Photidy is useful to you, please consider giving it a [⭐ star on GitHub](https://github.com/Foldable-Time/Photidy/stargazers) — stars help others discover the project and keep it moving.
+If Photidy is useful to you, please consider giving it a [⭐ star on GitHub](https://github.com/Foldable-Time/Photidy/stargazers) — stars help others discover the project and keep it moving. You can also [buy the developer a coffee](https://www.buymeacoffee.com/fdjiehuae) ☕️.
 
 Please read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [.trae/rules/project_rules.md](.trae/rules/project_rules.md) first — module boundaries, privacy rules and tests are mandatory.
 
 - 🌿 Land features and fixes on `dev`, never push straight to `main`
-- 🧪 Session engine, filters, stats, duplicates and timeline changes need unit tests
+- 🧪 Session engine, filters, stats and timeline changes need unit tests
 - 🚫 No analytics SDK, no photo uploads, no unnecessary permissions
 
 ## 📄 License & organization

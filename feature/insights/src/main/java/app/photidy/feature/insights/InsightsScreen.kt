@@ -41,7 +41,6 @@ import java.util.Locale
 @Composable
 fun InsightsRoute(
     onBack: (() -> Unit)?,
-    onOpenDuplicates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: InsightsViewModel = viewModel()
@@ -50,7 +49,6 @@ fun InsightsRoute(
         state = state.summary,
         hasAccess = state.hasAccess,
         onBack = onBack,
-        onOpenDuplicates = onOpenDuplicates,
         modifier = modifier,
     )
 }
@@ -59,7 +57,6 @@ fun InsightsRoute(
 fun InsightsScreen(
     state: InsightsSummary,
     onBack: (() -> Unit)?,
-    onOpenDuplicates: () -> Unit,
     modifier: Modifier = Modifier,
     hasAccess: Boolean = true,
 ) {
@@ -129,12 +126,6 @@ fun InsightsScreen(
                         StorageCard(state = state, locale = locale)
                         SessionCard(state = state, locale = locale)
                     }
-
-                    DuplicatesCard(
-                        state = state,
-                        locale = locale,
-                        onOpenDuplicates = onOpenDuplicates,
-                    )
                 }
                 Spacer(Modifier.height(PhotidySpacing.xxl))
             }
@@ -238,12 +229,9 @@ private fun InsightsScreenPreview() {
                     AlbumUsage("travel", "Travel", 12, 260_000_000),
                     AlbumUsage("chat", "Screenshots", 8, 90_000_000),
                 ),
-                duplicateGroupCount = 3,
-                duplicateReclaimBytes = 24_000_000,
                 reclaimBytes = 48_000_000,
             ),
             onBack = {},
-            onOpenDuplicates = {},
         )
     }
 }

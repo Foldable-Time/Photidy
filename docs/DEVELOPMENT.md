@@ -42,12 +42,10 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 | 架构 | 多模块、Navigation Compose、Coroutines / StateFlow、ViewModel |
 | 本地存储 | DataStore（设置与当前整理快照）、MediaStore（只读媒体） |
 | 图片 | Coil（网格按目标尺寸解码缩略图） |
-| 本地 AI | TensorFlow Lite + 三档量化模型（MobileNet V1 / EfficientNet-Lite0 / Lite2，约 4–8 MB），可选下载、默认关闭；36 类标签 + 9 语言搜索同义词 |
-| 近似重复 | 64 位 dHash（9×8 亮度网格），本机后台从缩略图计算，汉明距离 ≤ 8 |
-| 视觉风格 | 七套独立令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan），每套独立明暗配色、字体、圆角、描边与阴影，统一纯色背景与单强调色 |
+| 视觉风格 | 九套纯配色令牌（Liquid Glass 默认 / Swiss Minimal / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan / Ink Wash / Porcelain），每套独立明暗配色、字体、圆角、描边与阴影，统一纯色背景与单强调色，不含装饰图案 |
 | 构建 | Gradle Kotlin DSL、版本目录、`build-logic` 约定插件 |
 
-业务规则尽量放在 `core:model` 的纯函数里（去重分组、月份分组、统计、会话队列），因此大部分逻辑都能在没有设备的 JVM 上直接测试。所有整理状态只有 `core:data` 一个写入口，页面之间互不依赖，导航由 `app` 串联。
+业务规则尽量放在 `core:model` 的纯函数里（筛选、月份分组、统计、会话队列），因此大部分逻辑都能在没有设备的 JVM 上直接测试。所有整理状态只有 `core:data` 一个写入口，页面之间互不依赖，导航由 `app` 串联。
 
 ## 模块结构
 
@@ -55,13 +53,13 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 app/                       应用入口、底部导航、主题装配、启动器图标
 build-logic/               Gradle 约定插件
 core/
-  model/                   数据模型、筛选、统计、去重、时间线、会话状态机（纯 Kotlin）
-  data/                    DataStore、MediaStore 查询、系统确认式写入、AI 模型与推理
-  designsystem/            设计令牌、主题、玻璃表面、流体云、通用组件与导航栏
+  model/                   数据模型、筛选、统计、时间线、会话状态机（纯 Kotlin）
+  data/                    DataStore、MediaStore 查询、系统确认式写入
+  designsystem/            设计令牌、主题、玻璃表面、通用组件与导航栏
   platform/                设备能力探测、照片权限判断
   localization/            多语言资源、语言切换、格式化
 feature/
-  home/ filters/ organizer/ review/ insights/ favorites/ timeline/ duplicates/
+  home/ filters/ organizer/ review/ insights/ favorites/ timeline/
   search/ settings/ photodetail/
 ```
 
@@ -70,31 +68,29 @@ feature/
 ## 架构约定
 
 - **唯一写入口**：所有整理状态写入 `PhotoRepository`，界面只读 Flow。
-- **相册范围与权限**：应用只整理用户授权的本机照片，用户流程不提供演示库（`PhotoArtwork` 仅用于预览、手势测试与无 `contentUri` 的条目）；首页首次进入直接请求照片权限，拒绝后可重试或打开系统设置。设置页可在全部相册中勾选要整理的相册（`AppSettings.excludedAlbumIds` 持久化），`PhotoRepository` 的 `catalog` / `albums` / `libraryState` 与下游所有页面统一按该范围过滤；排除相册或重新扫描后，`SessionEngine.removeFromQueue` 会同步裁剪活动会话队列并修正 cursor。未授权时时间线、搜索、收藏、待删除、洞察、筛选、重复与整理页均显示统一的权限提示（`PhotidyLockedState`）。
-- **持久化与性能**：`LibraryStore` 与 `SettingsRepository` 以内存 `StateFlow` 为准，共享 `JsonDocumentStore` 在 `Dispatchers.Default` 编码并防抖合并，`MainActivity.onStop` 触发 `flush`，开始会话 / 删除 / 移动等关键操作立即落盘；序列化省略默认值（`encodeDefaults = false`）。整理快照拆分为会话、审阅状态、分析状态（AI 标签 / 感知哈希）三个独立 JSON 文档，滑动只重写小文档，历史单文档数据启动时自动迁移。`PhotoRepository.photos` 是所有页面共享的 `StateFlow` 并在后台线程生成，未变化的 `PhotoWithState` 对象跨快照复用；首页统计与时间线直接使用 `catalog` + `snapshot.states`，避免全量 join。批量状态写入使用单次 `toMutableMap()`（不再逐张复制整张 Map）。大型列表的计算在 `Dispatchers.Default` 执行，整理页只按 ID 索引解析光标附近的卡片；`HashCoordinator` / `AiAnalysisCoordinator` 只在目录变化时增量处理新照片，共享 `Dispatchers.Default.limitedParallelism(1)` 分析线程，哈希仅在需要近似重复的页面首次打开时启动。`PhotoImage` 缩略图按实际布局尺寸解码、详情页限制为屏幕像素的两倍；模型与 UI 状态通过 `compose-stability.conf` 标记为稳定。
-- **纯函数优先**：筛选、去重分组、时间线分组、统计、会话状态机都在 `core:model`，可直接 JVM 单测。
+- **相册范围与权限**：应用只整理用户授权的本机照片，用户流程不提供演示库（`PhotoArtwork` 仅用于预览、手势测试与无 `contentUri` 的条目）；首页首次进入直接请求照片权限，拒绝后可重试或打开系统设置。设置页可在全部相册中勾选要整理的相册（`AppSettings.excludedAlbumIds` 持久化），`PhotoRepository` 的 `catalog` / `albums` / `libraryState` 与下游所有页面统一按该范围过滤；排除相册或重新扫描后，`SessionEngine.removeFromQueue` 会同步裁剪活动会话队列并修正 cursor。未授权时时间线、搜索、收藏、待删除、洞察、筛选与整理页均显示统一的权限提示（`PhotidyLockedState`）。
+- **持久化与性能**：`LibraryStore` 与 `SettingsRepository` 以内存 `StateFlow` 为准，共享 `JsonDocumentStore` 在 `Dispatchers.Default` 编码并防抖合并，`MainActivity.onStop` 触发 `flush`，开始会话 / 删除 / 移动等关键操作立即落盘；序列化省略默认值（`encodeDefaults = false`）。整理快照拆分为会话与审阅状态两个独立 JSON 文档，滑动只重写小文档，历史单文档数据启动时自动迁移。`PhotoRepository.photos` 是所有页面共享的 `StateFlow` 并在后台线程生成，未变化的 `PhotoWithState` 对象跨快照复用；首页统计与时间线直接使用 `catalog` + `snapshot.states`，避免全量 join。批量状态写入使用单次 `toMutableMap()`（不再逐张复制整张 Map）。大型列表的计算在 `Dispatchers.Default` 执行，整理页只按 ID 索引解析光标附近的卡片。`PhotoImage` 缩略图按实际布局尺寸解码、详情页限制为屏幕像素的两倍；模型与 UI 状态通过 `compose-stability.conf` 标记为稳定。
+- **纯函数优先**：筛选、时间线分组、统计、会话状态机与截图名称判断都在 `core:model`，可直接 JVM 单测。
 - **系统确认式文件操作**：删除 / 移动只通过 `MediaEditor` 发起 `MediaStore.createDeleteRequest` / `createWriteRequest`，应用不直接改动文件。
-- **本地 AI**：模型文件下载到应用私有目录，推理用 TensorFlow Lite 在本机完成；`core:model` 里的标签映射（`AiTagging`）与 9 语言搜索同义词（`AiTagKeywords`）是纯函数。可选 AI 默认关闭，默认档位为均衡。三档模型（轻量 MobileNet V1、均衡 EfficientNet-Lite0、精准 EfficientNet-Lite2）共用同一套推理代码，输入尺寸与张量类型在运行时从模型读取；标签来自内置的 ImageNet 1000 类列表并映射为 36 个友好类别。切换档位或升级 `AiTagging.VERSION` 会丢弃旧标签并用新模型/新映射重新识别。
-- **搜索**：`PhotoSearch.searchHits` 同时匹配文件名、相册、日期与 AI 标签（含 9 语言同义词），返回命中原因；`SearchViewModel` 对输入做 150ms 防抖。搜索页进入时不自动聚焦输入框，不弹出输入法，点击搜索框后才获取焦点。
-- **近似重复**：`PerceptualHash` 是纯函数（64 位 dHash、汉明距离、9 段 7 位分桶），`DuplicateFinder` 合并精确大小/分辨率分组与汉明距离 ≤ 8 的近似分组；`HashCoordinator` 在筛选 / 重复 / 洞察页首次打开时启动，在独立分析线程上为设备照片的缩略图计算哈希并保存到 `PhotoState.perceptualHash`。这是唯一允许在本机解码缩略图的智能识别，结果只存本地、不上传。
-- **视觉风格**：`photidyStyleTokens(style, dark)` 为七套风格提供完整令牌（Swiss Minimal / Liquid Glass / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan）；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色（`danger` / `success` / `favorite` / `album`），柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异来自配色、中性色温、圆角、描边与字体。
+- **搜索**：`PhotoSearch.search` 只匹配文件名、相册与日期片段，不解码图片、不联网；`SearchViewModel` 对输入做 150ms 防抖。搜索页进入时不自动聚焦输入框，不弹出输入法，点击搜索框后才获取焦点。
+- **视觉风格**：`photidyStyleTokens(style, dark)` 为九套风格提供完整令牌（Liquid Glass 默认 / Swiss Minimal / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan / Ink Wash / Porcelain）；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色（`danger` / `success` / `favorite` / `album`），柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异只来自配色、中性色温、圆角、描边与字体，Doraemon / Detective Conan 不再内置任何头像或图案。Ink Wash（水墨古画）使用宣纸底色、淡墨文字与朱砂强调；Porcelain（青花瓷）使用白釉底色与钴蓝强调。
 - **动作配色**：`photidyActionColor` / `photidyActionIcon` / `PhotidySwipeActionOverlay` 位于 `core:designsystem`；删除 = 红（`danger`）、保留 = 绿（`success`）、收藏 = 粉（`favorite`）、相册 = 蓝/紫（`album`），四向滑动颜色互不相同。首页快捷卡片图标与手势设置行也按语义取色。
-- **主题头像（CC0）**：`PhotidyStyleAvatars.kt` 为 Doraemon / Conan 主题提供 DiceBear CC0 头像（`cats` / `jonna-kids`，PNG 放在 `core:designsystem/src/main/res/drawable-nodpi`），用于首页问候区与设置页风格预览；其余主题 `PhotidyStyleAvatar` 自动跳过。官方动漫角色与同人图不得内置。
+- **玻璃按钮对齐**：`PhotidyGlassSurface` 支持 `contentAlignment`，主 / 次玻璃按钮将内容在胶囊内水平与垂直居中；其余文字胶囊与分段控件保持 `Box` 居中对齐。
 - **Liquid Glass**：已移除 Haze 实时模糊、AGSL 折射着色器、液滴指示器与所有拖动切换（见 ADR-014、ADR-016）；玻璃只是轻量半透明材质（半透明填充 + 顶边柔光 + 细描边），仅由 `PhotidyGlassSurface` 画两层平面色块。底部导航与分段控件选中态是静态色块，切换即时生效。
 - **触觉**：`PhotidyHaptics` 通过 `VibrationEffect.createWaveform` 区分阈值、确认、删除、回弹与时间线滑块跨月的轻触（`tick`）；一次滑动提交只触发一次单脉冲震动（不再有阈值 + 提交双重震动）；所有调用点都先检查 `hapticsEnabled`。需要 `VIBRATE` 权限（安装时授予，无运行时弹窗）。
 - **导航**：五个底部标签（整理 / 照片 / 搜索 / 收藏 / 回顾）为顶层路由，整理、详情、筛选等页面以全屏路由压栈，隐藏底栏。
 - **时间线**：可在「按月 / 按天」分组间切换（`TimelineGrouping`，持久化在 `AppSettings.timelineGrouping`）。右侧浮动滑块（`TimelineScrubber`）不画刻度，按住或拖动即时跳到对应月份或日期，并在拇指旁显示标签胶囊；拖动时细长拇指变为更大的圆形旋钮。映射由 `core:model` 的纯函数 `Timeline.sections` / `sectionAt` / `fractionOf` 完成并带单元测试。滑块在单个 `Canvas` 上绘制并直接消费指针事件，拖动时仅在绘制/布局阶段读取状态，网格不重组。
 - **整理页手势**：照片下方不提供操作按钮，四个动作全部通过四向滑动完成。拖动时照片上只画彩色边框与居中动作徽章（删除红 / 保留绿 / 收藏粉 / 相册蓝紫），松手后卡片以 260ms 沿滑动方向滑出；不再有揉纸团、印章、粒子或 3D 折叠。设置页的「手势测试」与整理页共用 `PhotidySwipeActionOverlay`、`photidyActionColor`、相同的阈值/速度判定与 260ms 滑出，提交后自动复位可反复试。
-- **外部链接**：设置页「关于」中的 GitHub 按钮（`https://github.com/Foldable-Time`）与「请我喝咖啡」按钮（`https://coff.ee/fdjiehuae`）都带图标，通过 `LocalUriHandler` 交由系统浏览器打开，应用本身不发起网络请求。
+- **外部链接**：设置页「关于」中的 GitHub 按钮（`https://github.com/Foldable-Time`）与「请我喝咖啡」按钮（`https://www.buymeacoffee.com/fdjiehuae`）都带图标，通过 `LocalUriHandler` 交由系统浏览器打开，应用本身不发起网络请求；仓库根目录的 `.github/FUNDING.yml` 配置了同一 Buy Me a Coffee 账号，GitHub 页面会显示 Sponsor 入口。
 - **动效**：按钮、底部标签、分段控件与页面切换均为即时状态切换，不做按压、滑动或淡入淡出动画；仅照片卡片退出、柱状图与卡片入场保留短过渡，并遵循 `PhotidyTheme.animationsEnabled` 与系统“减少动态效果”。
 - **渲染性能**：高频变化只在 `graphicsLayer` / 绘制阶段读取，避免逐帧重组；高频路径避免渐变 `Brush`、`Modifier.shadow` 与 RenderEffect/RuntimeShader，改用纯色、`drawBehind` 轻量阴影与单层静态渐变；文字/图标颜色不做逐帧插值。实测底部标签切换 jank 3.91%，p90 28ms（见 ADR-015、ADR-016）。
 - **视觉令牌**：颜色、间距、圆角、阴影、动效参数统一来自 `core:designsystem`，不在页面硬编码。
 
 ## 架构决策记录（ADR）
 
-### ADR-012：允许为本机近似重复解码小尺寸缩略图
+### ADR-012：允许为本机近似重复解码小尺寸缩略图（已由 ADR-020 移除）
 
-原先规则要求智能识别只读元数据、不解码像素。缩放/重压缩后的副本文件大小、分辨率都不同，仅靠元数据无法识别。决策：`core:model` 仍只做纯函数哈希判重；`core:data` 的 `PerceptualHasher` 仅在本机后台通过 `loadThumbnail` 解码 64×64 缩略图并缩放为 9×8 亮度网格计算 dHash，不读取原图、不联网、不上传，结果只存入本地 `PhotoState`。已同步更新 `.trae/rules/project_rules.md`。
+原先规则要求智能识别只读元数据、不解码像素。缩放/重压缩后的副本文件大小、分辨率都不同，仅靠元数据无法识别。决策：`core:model` 仍只做纯函数哈希判重；`core:data` 的 `PerceptualHasher` 仅在本机后台通过 `loadThumbnail` 解码 64×64 缩略图并缩放为 9×8 亮度网格计算 dHash，不读取原图、不联网、不上传，结果只存入本地 `PhotoState`。已同步更新 `.trae/rules/project_rules.md`。该功能已在 1.2.8 整体移除，见 ADR-020。
 
 ### ADR-013：Liquid Glass 接入 Haze 1.6.10 实现真实背景模糊（已被 ADR-014 取代）
 
@@ -122,7 +118,11 @@ feature/
 
 ### ADR-019：持久化按关注点拆分、分析线程隔离与会话范围同步
 
-1.2.7 性能审查发现三个遗留风险：一是 `PhotoRepository` 的批量写入与 `SessionEngine.commitBatch` 在循环内逐张执行 `states + (id to state)`，两万张照片的 AI / 哈希识别或全选批量会产生上亿次 Map 条目复制；二是每次防抖写盘都会重新序列化包含全部 AI 标签与哈希的整份快照，滑动与后台分析互相放大写入；三是哈希在应用启动即全库解码缩略图，并与 UI 计算共享 `Dispatchers.Default`。决策：批量状态更新改为单次 `toMutableMap()`；`LibraryStore` 将快照拆成 session / review / analysis 三个独立 `JsonDocumentStore` 文档并保留旧 key 自动迁移，与 `SettingsRepository` 共享防抖写入实现；`HashCoordinator` / `AiAnalysisCoordinator` 使用专用单线程分析调度器，哈希改为在筛选 / 重复 / 洞察页按需启动，缩略图解码统一走 `loadThumbnail`；`SessionEngine.removeFromQueue` 在排除相册或重新扫描后同步裁剪活动会话，首页在无权限时挂起会话显示；首页统计与时间线不再订阅全量 `photos` join。新增对应单元测试（批量更新、分块往返与差异、协调器增量、会话裁剪、9 语言资源对齐）。
+1.2.7 性能审查发现三个遗留风险：一是 `PhotoRepository` 的批量写入与 `SessionEngine.commitBatch` 在循环内逐张执行 `states + (id to state)`，两万张照片的 AI / 哈希识别或全选批量会产生上亿次 Map 条目复制；二是每次防抖写盘都会重新序列化包含全部 AI 标签与哈希的整份快照，滑动与后台分析互相放大写入；三是哈希在应用启动即全库解码缩略图，并与 UI 计算共享 `Dispatchers.Default`。决策：批量状态更新改为单次 `toMutableMap()`；`LibraryStore` 将快照拆成 session / review / analysis 三个独立 `JsonDocumentStore` 文档并保留旧 key 自动迁移，与 `SettingsRepository` 共享防抖写入实现；`HashCoordinator` / `AiAnalysisCoordinator` 使用专用单线程分析调度器，哈希改为在筛选 / 重复 / 洞察页按需启动，缩略图解码统一走 `loadThumbnail`；`SessionEngine.removeFromQueue` 在排除相册或重新扫描后同步裁剪活动会话，首页在无权限时挂起会话显示；首页统计与时间线不再订阅全量 `photos` join。新增对应单元测试（批量更新、分块往返与差异、协调器增量、会话裁剪、9 语言资源对齐）。其中 AI 与感知哈希相关内容已在 1.2.8 移除，持久化文档相应缩减为两个，见 ADR-020。
+
+### ADR-020：移除本地 AI、重复照片与智能筛选；新增古画 / 青花瓷配色并默认液态玻璃
+
+用户反馈本地 AI、重复照片检测与智能筛选价值有限且增加复杂度，同时哆啦A梦 / 名侦探柯南主题的内置头像图案不好看。决策：彻底删除 AI 模型管理 / 推理 / 标签 / 搜索同义词 / 设置与筛选 UI、重复照片页面与分组算法、感知哈希与 `HashCoordinator`、`SmartFilter` 与相关资源字符串，移除 `feature:duplicates` 模块、TensorFlow Lite 依赖、ImageNet 资源与 `INTERNET` 权限；`PhotoState` 只保留审阅决策、收藏与相册覆盖字段，`LibraryStore` 改为会话与审阅状态两个 JSON 文档（原 analysis 文档不再读取，旧设备上残留文件会被忽略）；`SmartInsights` 仅保留纯元数据的截图名称判断供洞察统计使用。设计侧删除 `PhotidyStyleAvatars`、两张 CC0 头像与首页问候区头像，Doraemon / Conan 只保留配色；新增只使用配色的 `INK_WASH`（水墨古画：宣纸底色、淡墨文字、朱砂强调、衬线标题）与 `PORCELAIN`（青花瓷：白釉底色、钴蓝强调）两套主题，全部九套风格可在设置即时切换；`AppSettings.visualStyle` 默认值改为 `LIQUID_GLASS`。修复 `PhotidyGlassSurface` 未居中内容导致玻璃主 / 次按钮文字偏移的问题，增加 `contentAlignment` 参数并在按钮中居中。设置页支持链接改用可访问的 `https://www.buymeacoffee.com/fdjiehuae`，并新增 `.github/FUNDING.yml` 配置 GitHub Sponsor 按钮。README（9 语言）、DEVELOPMENT、CHANGELOG 与工程规则同步更新。
 
 ## 已知限制
 
@@ -130,11 +130,11 @@ feature/
 - 删除通过 Android 系统回收站完成，能否在系统保留期内恢复取决于 Android 版本与系统设置；应用不直接删除文件。
 - 单次扫描最多加载 20,000 张照片与 200 个相册，超出部分不会进入整理列表。
 - 相册移动需要 Android 11+ 且目标相册在 MediaStore 中可写；Android 10 上仅记录整理计划，不移动文件。
-- 本地 AI 首次使用需要联网下载模型（约 4–8 MB），推理速度取决于设备 CPU。
+- 应用不申请网络权限，也不包含 AI 识别、重复照片检测或智能筛选功能；所有本地辅助判断只使用元数据。
 
 ## 测试要求
 
-- 会话状态机、筛选、统计、设备库映射、去重与时间线的修改必须补充或更新单元测试
+- 会话状态机、筛选、统计、设备库映射与时间线的修改必须补充或更新单元测试
 - 每完成一个阶段运行 `./gradlew :app:assembleDebug`、`./gradlew test`、`./gradlew lintDebug`
 - 无模拟器/设备时，交付说明中必须写明“未运行”的验证项
 - 关键组件提供 `@Preview`
@@ -150,8 +150,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=19
-photidy.versionName=1.2.7
+photidy.versionCode=20
+photidy.versionName=1.2.8
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

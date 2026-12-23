@@ -138,8 +138,7 @@ class PhotoFilterTest {
             PhotoFilter(dateRange = DateRangeFilter.LAST_30_DAYS),
             PhotoFilter(unorganizedOnly = true),
             PhotoFilter(sort = PhotoSort.LARGEST_FIRST),
-            PhotoFilter(albumId = "travel", smart = SmartFilter.LONG_VIDEOS),
-            PhotoFilter(smart = SmartFilter.LARGE_FILES),
+            PhotoFilter(albumId = "travel", favoritesOnly = true),
         )
 
         filters.forEach { filter ->

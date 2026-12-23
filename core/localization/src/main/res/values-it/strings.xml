@@ -121,58 +121,6 @@
     <string name="filters_status">Stato di revisione</string>
     <string name="filters_status_all">Tutto</string>
     <string name="filters_status_unreviewed">Non ancora esaminate</string>
-    <string name="filters_smart">Scelte intelligenti</string>
-    <string name="filters_smart_none">Disattivato</string>
-    <string name="filters_smart_screenshots">Schermate</string>
-    <string name="filters_smart_duplicates">Possibili duplicati</string>
-    <string name="filters_smart_burst">Scatti a raffica</string>
-    <string name="filters_smart_long_videos">Video lunghi</string>
-    <string name="filters_smart_large_files">File grandi</string>
-    <string name="filters_smart_hint">Scegli prima una cartella.</string>
-    <string name="filters_ai_title">Riconoscimento IA</string>
-    <string name="filters_ai_none">Disattivato</string>
-    <string name="filters_ai_food">Cibo</string>
-    <string name="filters_ai_pet">Animali</string>
-    <string name="filters_ai_document">Documenti</string>
-    <string name="filters_ai_nature">Natura</string>
-    <string name="filters_ai_landmark">Architettura</string>
-    <string name="filters_ai_drink">Bevande</string>
-    <string name="filters_ai_dessert">Dolci</string>
-    <string name="filters_ai_fruit">Frutta</string>
-    <string name="filters_ai_vegetable">Verdura</string>
-    <string name="filters_ai_animal">Animali</string>
-    <string name="filters_ai_bird">Uccelli</string>
-    <string name="filters_ai_insect">Insetti</string>
-    <string name="filters_ai_sea_life">Vita marina</string>
-    <string name="filters_ai_reptile">Rettili</string>
-    <string name="filters_ai_flower">Fiori</string>
-    <string name="filters_ai_plant">Piante</string>
-    <string name="filters_ai_water">Acqua</string>
-    <string name="filters_ai_mountain">Montagne</string>
-    <string name="filters_ai_bridge">Ponti</string>
-    <string name="filters_ai_car">Auto</string>
-    <string name="filters_ai_bus">Autobus</string>
-    <string name="filters_ai_truck">Camion</string>
-    <string name="filters_ai_train">Treni</string>
-    <string name="filters_ai_boat">Barche</string>
-    <string name="filters_ai_airplane">Aerei</string>
-    <string name="filters_ai_bike">Biciclette</string>
-    <string name="filters_ai_people">Persone</string>
-    <string name="filters_ai_clothing">Abbigliamento</string>
-    <string name="filters_ai_accessory">Accessori</string>
-    <string name="filters_ai_electronics">Elettronica</string>
-    <string name="filters_ai_camera">Fotocamere</string>
-    <string name="filters_ai_music">Musica</string>
-    <string name="filters_ai_sport">Sport</string>
-    <string name="filters_ai_toy">Giocattoli</string>
-    <string name="filters_ai_furniture">Mobili</string>
-    <string name="filters_ai_kitchen">Cucina</string>
-    <string name="filters_ai_disabled_hint">Attiva il riconoscimento IA nelle Impostazioni per usarli.</string>
-    <string name="filters_ai_missing_hint">Il modello non è ancora stato scaricato. Scaricalo dalle Impostazioni.</string>
-    <string name="filters_ai_failed_hint">Il download del modello non è riuscito. Riprova dalle Impostazioni.</string>
-    <string name="filters_ai_demo_hint">Il riconoscimento IA analizza solo le foto su questo dispositivo.</string>
-    <string name="filters_ai_hint">Funziona localmente in background. Le nuove foto vengono etichettate automaticamente.</string>
-    <string name="filters_ai_progress">Riconoscimento %1$d / %2$d</string>
     <string name="filters_start_empty">Nessuna foto corrisponde</string>
     <string name="filters_reset">Reimposta i filtri</string>
     <string name="filters_recent">Filtri recenti</string>
@@ -223,18 +171,6 @@
     <string name="timeline_group_month">Mese</string>
     <string name="timeline_group_day">Giorno</string>
 
-    <!-- Duplicates -->
-    <string name="duplicates_title">Duplicati</string>
-    <string name="duplicates_kind_exact">Copie identiche</string>
-    <string name="duplicates_kind_similar">Foto simili</string>
-    <string name="duplicates_subtitle">%1$s · circa %2$s recuperabili</string>
-    <string name="duplicates_keep">Mantieni</string>
-    <string name="duplicates_flag">Da eliminare</string>
-    <string name="duplicates_apply">Mantieni questa</string>
-    <string name="duplicates_skip">Salta</string>
-    <string name="duplicates_restore">Mostra %1$d saltati</string>
-    <string name="duplicates_empty_title">Nessun duplicato trovato</string>
-    <string name="duplicates_empty_message">Le foto vengono confrontate per dimensione e risoluzione esatte. Nulla viene decodificato, quindi resta veloce.</string>
 
     <!-- Insights -->
     <string name="insights_title">Ricordi</string>
@@ -257,11 +193,6 @@
     <string name="insights_storage_albums">Album più grandi</string>
     <string name="insights_storage_empty">Nessun file da misurare per ora.</string>
     <string name="insights_reclaim_delete">Contrassegnate per l\'eliminazione</string>
-    <string name="insights_duplicates">Duplicati</string>
-    <string name="insights_duplicates_groups">%1$d gruppi · %2$s recuperabili</string>
-    <string name="insights_duplicates_body">Confrontate per dimensione e risoluzione esatte. Scegli cosa tenere per ogni gruppo.</string>
-    <string name="insights_duplicates_action">Confronta le foto</string>
-    <string name="insights_duplicates_empty">Nessun gruppo di duplicati al momento.</string>
 
     <!-- Settings -->
     <string name="settings_title">Impostazioni</string>
@@ -285,6 +216,10 @@
     <string name="settings_style_conan">Detective Conan</string>
     <string name="settings_style_doraemon_desc">Azzurro cielo, bianco tasca e un accento giallo campanella.</string>
     <string name="settings_style_conan_desc">Blu navy profondo, rosso papillon e una nitida scheda investigativa.</string>
+    <string name="settings_style_ink_wash">Inchiostro</string>
+    <string name="settings_style_ink_wash_desc">Toni carta di riso, inchiostro tenue e un accento rosso cinabro.</string>
+    <string name="settings_style_porcelain">Porcellana bianca e blu</string>
+    <string name="settings_style_porcelain_desc">Smalto bianco freddo con accenti blu cobalto.</string>
     <string name="settings_intensity">Intensità dell\'effetto</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Stile di animazione</string>
@@ -320,29 +255,10 @@
     </plurals>
     <string name="settings_library_albums_title">Scegli album</string>
     <string name="settings_library_albums_all_option">Tutti gli album</string>
-    <string name="settings_ai">IA sul dispositivo</string>
-    <string name="settings_ai_toggle">Attiva il riconoscimento IA</string>
-    <string name="settings_ai_toggle_desc">Scarica una volta un piccolo modello, poi l\'etichettatura avviene interamente su questo dispositivo. Le foto non vengono mai caricate.</string>
-    <string name="settings_ai_off_note">Facoltativo. Tutto il resto funziona senza.</string>
-    <string name="settings_ai_missing">Modello non ancora scaricato.</string>
-    <string name="settings_ai_downloading">Download %1$d%%</string>
-    <string name="settings_ai_ready">Modello pronto · tutto funziona localmente</string>
-    <string name="settings_ai_scanning">Riconoscimento di %1$d / %2$d foto</string>
-    <string name="settings_ai_failed">Download non riuscito. Controlla la connessione e riprova.</string>
-    <string name="settings_ai_download">Scarica il modello</string>
-    <string name="settings_ai_retry">Riprova</string>
-    <string name="settings_ai_delete">Elimina il modello</string>
-    <string name="settings_ai_tier_title">Qualità del modello</string>
-    <string name="settings_ai_tier_light">Leggero</string>
-    <string name="settings_ai_tier_balanced">Bilanciato</string>
-    <string name="settings_ai_tier_accurate">Preciso</string>
-    <string name="settings_ai_tier_light_desc">Circa 4 MB · il più veloce, riconoscimento di base</string>
-    <string name="settings_ai_tier_balanced_desc">Circa 6 MB · riconoscimento molto migliore, ancora rapido</string>
-    <string name="settings_ai_tier_accurate_desc">Circa 8 MB · massima precisione, leggermente più lento</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_version">Versione %1$s</string>
     <string name="settings_privacy_title">Privacy</string>
-    <string name="settings_privacy_body">Photidy funziona interamente sul tuo dispositivo. Nessun account, nessun cloud, nessun tracciamento. Le foto vengono lette solo dopo che concedi l\'accesso, ed eliminare o spostare una foto richiede sempre una conferma nella finestra di Android. Nulla viene mai caricato; il modello IA facoltativo viene scaricato una volta e funziona localmente.</string>
+    <string name="settings_privacy_body">Photidy funziona interamente sul tuo dispositivo. Nessun account, nessun cloud, nessun tracciamento. Le foto vengono lette solo dopo che concedi l\'accesso, ed eliminare o spostare una foto richiede sempre una conferma nella finestra di Android. Nulla viene mai caricato.</string>
     <string name="settings_org_title">Organizzazione</string>
     <string name="settings_org_body">Photidy è mantenuto da Foldable Time, un\'organizzazione open source.</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -440,18 +356,6 @@
     <plurals name="timeline_days">
         <item quantity="one">%1$d giorno</item>
         <item quantity="other">%1$d giorni</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="one">%1$d gruppo</item>
-        <item quantity="other">%1$d gruppi</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="one">%1$d altra foto verrà contrassegnata per l\'eliminazione · circa %2$s</item>
-        <item quantity="other">%1$d altre foto verranno contrassegnate per l\'eliminazione · circa %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="one">%1$d foto contrassegnata per l\'eliminazione</item>
-        <item quantity="other">%1$d foto contrassegnate per l\'eliminazione</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="one">%1$d video</item>

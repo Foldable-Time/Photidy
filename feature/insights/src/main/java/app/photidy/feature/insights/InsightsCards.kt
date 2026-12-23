@@ -41,7 +41,6 @@ import app.photidy.core.designsystem.components.PhotidyDivider
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidySectionHeader
 import app.photidy.core.designsystem.components.PhotidySurface
-import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.localization.AlbumNames
@@ -567,50 +566,6 @@ internal fun AlbumBar(
                             listOf(colors.accent, colors.accent.copy(alpha = 0.55f)),
                         ),
                     ),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun DuplicatesCard(
-    state: InsightsSummary,
-    locale: Locale,
-    onOpenDuplicates: () -> Unit,
-) {
-    val colors = Theme.colors
-    val hasGroups = state.duplicateGroupCount > 0
-    PhotidySurface(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(PhotidySpacing.lg),
-        onClick = if (hasGroups) onOpenDuplicates else null,
-    ) {
-        PhotidySectionHeader(title = stringResource(LocR.string.insights_duplicates))
-        if (hasGroups) {
-            Text(
-                text = stringResource(
-                    LocR.string.insights_duplicates_groups,
-                    state.duplicateGroupCount,
-                    PhotidyFormatters.formatBytes(state.duplicateReclaimBytes, locale),
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(LocR.string.insights_duplicates_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-            PhotidyTextButton(
-                text = stringResource(LocR.string.insights_duplicates_action),
-                onClick = onOpenDuplicates,
-                tint = colors.accent,
-            )
-        } else {
-            Text(
-                text = stringResource(LocR.string.insights_duplicates_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
             )
         }
     }

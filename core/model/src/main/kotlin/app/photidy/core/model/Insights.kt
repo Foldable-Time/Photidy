@@ -37,8 +37,6 @@ data class InsightsSummary(
     val videoCount: Int = 0,
     val screenshotCount: Int = 0,
     val largestAlbums: List<AlbumUsage> = emptyList(),
-    val duplicateGroupCount: Int = 0,
-    val duplicateReclaimBytes: Long = 0L,
 ) {
     val organizedRatio: Float
         get() = if (totalPhotos == 0) 0f else organizedCount.toFloat() / totalPhotos
@@ -46,7 +44,7 @@ data class InsightsSummary(
 
 /**
  * Cheap counters for the home screen. Kept separate from [InsightsSummary] so the home tab
- * never pays for album ranking or duplicate grouping on every review decision.
+ * never pays for album ranking on every review decision.
  */
 data class LibraryStats(
     val total: Int = 0,
@@ -122,7 +120,6 @@ object InsightsCalculator {
             )
         }
 
-        val duplicateGroups = DuplicateFinder.pendingGroups(photos)
         val largestAlbums = photos
             .groupBy { it.photo.albumId }
             .map { (albumId, members) ->
@@ -148,8 +145,6 @@ object InsightsCalculator {
             videoCount = photos.count { it.photo.isVideo },
             screenshotCount = photos.count { SmartInsights.isScreenshot(it.photo) },
             largestAlbums = largestAlbums,
-            duplicateGroupCount = duplicateGroups.size,
-            duplicateReclaimBytes = duplicateGroups.sumOf { it.reclaimableBytes },
         )
     }
 

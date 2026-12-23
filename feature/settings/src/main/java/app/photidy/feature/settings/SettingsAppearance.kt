@@ -40,8 +40,6 @@ import app.photidy.core.designsystem.components.PhotidySlider
 import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidySwitch
 import app.photidy.core.designsystem.theme.PhotidySpacing
-import app.photidy.core.designsystem.theme.PhotidyStyleAvatar
-import app.photidy.core.designsystem.theme.photidyStyleAvatarRes
 import app.photidy.core.designsystem.theme.photidyStyleTokens
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.localization.R as LocR
@@ -179,6 +177,8 @@ internal fun StyleOptionRow(
         VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist)
         VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon)
         VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan)
+        VisualStyle.INK_WASH -> stringResource(LocR.string.settings_style_ink_wash)
+        VisualStyle.PORCELAIN -> stringResource(LocR.string.settings_style_porcelain)
     }
     val description = when (style) {
         VisualStyle.MINIMAL -> stringResource(LocR.string.settings_style_minimal_desc)
@@ -188,6 +188,8 @@ internal fun StyleOptionRow(
         VisualStyle.NEO_BRUTALIST -> stringResource(LocR.string.settings_style_brutalist_desc)
         VisualStyle.DORAEMON -> stringResource(LocR.string.settings_style_doraemon_desc)
         VisualStyle.CONAN -> stringResource(LocR.string.settings_style_conan_desc)
+        VisualStyle.INK_WASH -> stringResource(LocR.string.settings_style_ink_wash_desc)
+        VisualStyle.PORCELAIN -> stringResource(LocR.string.settings_style_porcelain_desc)
     }
 
     Row(
@@ -244,10 +246,11 @@ internal fun StylePreview(
             VisualStyle.FLUID_CLOUD -> 10.dp
             VisualStyle.DORAEMON -> 12.dp
             VisualStyle.CONAN -> 6.dp
+            VisualStyle.INK_WASH -> 5.dp
+            VisualStyle.PORCELAIN -> 8.dp
         },
     )
     val glassPreview = style == VisualStyle.LIQUID_GLASS || style == VisualStyle.FLUID_CLOUD
-    val hasAvatar = photidyStyleAvatarRes(style) != null
     val cardFill = if (glassPreview) preview.glassSurface else preview.surface
     val cardRadiusDp = when (style) {
         VisualStyle.MINIMAL -> 7.dp
@@ -257,6 +260,8 @@ internal fun StylePreview(
         VisualStyle.NEO_BRUTALIST -> 0.dp
         VisualStyle.DORAEMON -> 10.dp
         VisualStyle.CONAN -> 5.dp
+        VisualStyle.INK_WASH -> 4.dp
+        VisualStyle.PORCELAIN -> 7.dp
     }
     Box(
         modifier = modifier
@@ -328,21 +333,18 @@ internal fun StylePreview(
                                 ),
                             )
                         }
-                        if (!hasAvatar) {
-                            drawCircle(
-                                color = preview.accent,
-                                radius = size.minDimension * 0.15f,
-                                center = Offset(size.width * 0.38f, size.height * 0.50f),
-                            )
-                            drawRect(
-                                color = preview.textPrimary.copy(alpha = 0.72f),
-                                topLeft = Offset(size.width * 0.50f, size.height * 0.42f),
-                                size = Size(size.width * 0.22f, size.height * 0.08f),
-                            )
-                        }
+                        drawCircle(
+                            color = preview.accent,
+                            radius = size.minDimension * 0.15f,
+                            center = Offset(size.width * 0.38f, size.height * 0.50f),
+                        )
+                        drawRect(
+                            color = preview.textPrimary.copy(alpha = 0.72f),
+                            topLeft = Offset(size.width * 0.50f, size.height * 0.42f),
+                            size = Size(size.width * 0.22f, size.height * 0.08f),
+                        )
                     }
                 },
         )
-        PhotidyStyleAvatar(style = style, size = 26.dp)
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -131,12 +132,13 @@ fun PhotidyGlassSurface(
     borderColor: Color,
     borderWidth: Dp,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = PhotidyTheme.colors
     val highlight = if (colors.isDark) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.40f)
     val rim = if (colors.isDark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.72f)
-    Box(modifier = modifier) {
+    Box(modifier = modifier, contentAlignment = contentAlignment) {
         Box(
             modifier = Modifier
                 .matchParentSize()

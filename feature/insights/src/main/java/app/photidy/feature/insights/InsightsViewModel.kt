@@ -21,11 +21,6 @@ class InsightsViewModel : ViewModel() {
 
     private val photoRepository = PhotidyGraph.photoRepository
 
-    init {
-        // Insights shows near-duplicate savings, which depend on perceptual hashes.
-        PhotidyGraph.hashAnalysis.ensureStarted()
-    }
-
     val uiState: StateFlow<InsightsUiState> = combine(
         photoRepository.photos,
         photoRepository.snapshot,

@@ -27,9 +27,6 @@ private val Context.librarySessionDataStore: DataStore<Preferences> by preferenc
 private val Context.libraryReviewDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "photidy_library_review",
 )
-private val Context.libraryAnalysisDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "photidy_library_analysis",
-)
 
 /** Persistence boundary for the library snapshot, so the repository can be unit-tested. */
 interface SnapshotStore {
@@ -42,10 +39,9 @@ interface SnapshotStore {
 }
 
 /**
- * Persists review state and the active tidy session split across three small JSON documents:
- * session, review decisions and analysis results (AI labels / perceptual hashes). A swipe
- * therefore only rewrites the tiny session document and the review states, while a slow AI or
- * hashing pass never re-encodes the session queue.
+ * Persists review state and the active tidy session split across two small JSON documents:
+ * session and review decisions. A swipe therefore only rewrites the tiny session document and
+ * the changed review states, so the session queue is never re-encoded while swiping.
  *
  * The in-memory snapshot is the source of truth so updates only copy the few changed
  * collections on a background dispatcher; disk writes are debounced, and [flushAsync]
@@ -79,14 +75,6 @@ class LibraryStore(
         initial = ReviewStatesChunk(),
         debounceMs = REVIEW_DEBOUNCE_MS,
     )
-    private val analysisDoc = JsonDocumentStore(
-        scope = scope,
-        dataStore = appContext.libraryAnalysisDataStore,
-        keyName = ANALYSIS_KEY,
-        serializer = AnalysisStatesChunk.serializer(),
-        initial = AnalysisStatesChunk(),
-        debounceMs = ANALYSIS_DEBOUNCE_MS,
-    )
 
     private val state = MutableStateFlow(LibrarySnapshot())
     private val loaded = CompletableDeferred<Unit>()
@@ -101,7 +89,6 @@ class LibraryStore(
         scope.launch {
             sessionDoc.awaitLoaded()
             reviewDoc.awaitLoaded()
-            analysisDoc.awaitLoaded()
             state.value = loadInitial()
             loaded.complete(Unit)
         }
@@ -113,8 +100,7 @@ class LibraryStore(
         }.getOrNull()
         if (!legacyRaw.isNullOrBlank()) {
             val hasNewData = sessionDoc.current() != SessionChunk() ||
-                reviewDoc.current().states.isNotEmpty() ||
-                analysisDoc.current().states.isNotEmpty()
+                reviewDoc.current().states.isNotEmpty()
             if (!hasNewData) {
                 val legacy = runCatching {
                     legacyJson.decodeFromString<LibrarySnapshot>(legacyRaw)
@@ -123,7 +109,6 @@ class LibraryStore(
                     val chunks = splitSnapshot(legacy)
                     sessionDoc.replace(chunks.session, immediate = true)
                     reviewDoc.replace(chunks.review, immediate = true)
-                    analysisDoc.replace(chunks.analysis, immediate = true)
                     removeLegacyKey()
                     return legacy
                 }
@@ -131,7 +116,7 @@ class LibraryStore(
                 removeLegacyKey()
             }
         }
-        return mergeChunks(sessionDoc.current(), reviewDoc.current(), analysisDoc.current())
+        return mergeChunks(sessionDoc.current(), reviewDoc.current())
     }
 
     private suspend fun removeLegacyKey() {
@@ -153,7 +138,6 @@ class LibraryStore(
                 val dirty = diffSnapshot(current, next)
                 if (dirty.session) sessionDoc.replace(next.toSessionChunk())
                 if (dirty.review) reviewDoc.replace(next.toReviewChunk())
-                if (dirty.analysis) analysisDoc.replace(next.toAnalysisChunk())
             }
         }
     }
@@ -163,7 +147,6 @@ class LibraryStore(
             loaded.await()
             sessionDoc.flushAsync()
             reviewDoc.flushAsync()
-            analysisDoc.flushAsync()
         }
     }
 
@@ -171,9 +154,7 @@ class LibraryStore(
         const val LEGACY_SNAPSHOT_KEY = "library_snapshot"
         const val SESSION_KEY = "library_session"
         const val REVIEW_KEY = "review_states"
-        const val ANALYSIS_KEY = "analysis_states"
         const val SESSION_DEBOUNCE_MS = 250L
         const val REVIEW_DEBOUNCE_MS = 350L
-        const val ANALYSIS_DEBOUNCE_MS = 900L
     }
 }

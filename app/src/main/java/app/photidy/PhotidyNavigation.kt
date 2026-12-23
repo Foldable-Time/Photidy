@@ -28,7 +28,6 @@ import app.photidy.core.designsystem.components.PhotidyBottomBar
 import app.photidy.core.designsystem.components.PhotidyTabItem
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.localization.R as LocR
-import app.photidy.feature.duplicates.DuplicatesRoute
 import app.photidy.feature.favorites.FavoritesRoute
 import app.photidy.feature.filters.FiltersRoute
 import app.photidy.feature.home.HomeRoute
@@ -47,7 +46,6 @@ private object Routes {
     const val REVIEW = "review"
     const val FAVORITES = "favorites"
     const val TIMELINE = "timeline"
-    const val DUPLICATES = "duplicates"
     const val SEARCH = "search"
     const val INSIGHTS = "insights"
     const val SETTINGS = "settings"
@@ -183,10 +181,6 @@ internal fun PhotidyNavHost() {
                     )
                 }
 
-                composable(Routes.DUPLICATES) {
-                    DuplicatesRoute(onBack = { navController.popBackStack() })
-                }
-
                 composable(Routes.SEARCH) {
                     SearchRoute(
                         onBack = null,
@@ -197,10 +191,7 @@ internal fun PhotidyNavHost() {
                 }
 
                 composable(Routes.INSIGHTS) {
-                    InsightsRoute(
-                        onBack = null,
-                        onOpenDuplicates = { navController.navigate(Routes.DUPLICATES) },
-                    )
+                    InsightsRoute(onBack = null)
                 }
 
                 composable(Routes.SETTINGS) {

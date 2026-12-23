@@ -67,7 +67,6 @@ import app.photidy.core.designsystem.components.PhotidySurface
 import app.photidy.core.designsystem.components.PhotidyProgressLine
 import app.photidy.core.designsystem.components.PhotidyTextButton
 import app.photidy.core.designsystem.theme.PhotidySpacing
-import app.photidy.core.designsystem.theme.PhotidyStyleAvatar
 import app.photidy.core.designsystem.theme.PhotidyWidthClass
 import app.photidy.core.designsystem.theme.rememberPhotidyWidthClass
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
@@ -306,27 +305,20 @@ fun HomeScreen(
 
 @Composable
 private fun GreetingBlock(greeting: String) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PhotidySpacing.md),
+        verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(PhotidySpacing.xs),
-        ) {
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.displaySmall,
-                color = Theme.colors.textPrimary,
-            )
-            Text(
-                text = stringResource(LocR.string.home_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Theme.colors.textSecondary,
-            )
-        }
-        PhotidyStyleAvatar(style = Theme.visualStyle, size = 54.dp)
+        Text(
+            text = greeting,
+            style = MaterialTheme.typography.displaySmall,
+            color = Theme.colors.textPrimary,
+        )
+        Text(
+            text = stringResource(LocR.string.home_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Theme.colors.textSecondary,
+        )
     }
 }
 

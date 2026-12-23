@@ -205,7 +205,7 @@ internal fun AboutCard(appVersion: String) {
         PhotidyPrimaryButton(
             text = stringResource(LocR.string.settings_support_button),
             leadingIcon = PhotidyIcons.Coffee,
-            onClick = { uriHandler.openUri("https://coff.ee/fdjiehuae") },
+            onClick = { uriHandler.openUri("https://www.buymeacoffee.com/fdjiehuae") },
             modifier = Modifier.fillMaxWidth(),
         )
     }

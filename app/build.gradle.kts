@@ -96,7 +96,6 @@ dependencies {
     implementation(project(":feature:review"))
     implementation(project(":feature:favorites"))
     implementation(project(":feature:search"))
-    implementation(project(":feature:duplicates"))
     implementation(project(":feature:timeline"))
     implementation(project(":feature:insights"))
     implementation(project(":feature:settings"))

@@ -121,58 +121,6 @@
     <string name="filters_status">État d\'avancement</string>
     <string name="filters_status_all">Tout</string>
     <string name="filters_status_unreviewed">Pas encore examinées</string>
-    <string name="filters_smart">Sélections intelligentes</string>
-    <string name="filters_smart_none">Désactivé</string>
-    <string name="filters_smart_screenshots">Captures d\'écran</string>
-    <string name="filters_smart_duplicates">Doublons possibles</string>
-    <string name="filters_smart_burst">Rafales</string>
-    <string name="filters_smart_long_videos">Vidéos longues</string>
-    <string name="filters_smart_large_files">Fichiers volumineux</string>
-    <string name="filters_smart_hint">Choisissez d\'abord un dossier.</string>
-    <string name="filters_ai_title">Reconnaissance IA</string>
-    <string name="filters_ai_none">Désactivée</string>
-    <string name="filters_ai_food">Nourriture</string>
-    <string name="filters_ai_pet">Animaux</string>
-    <string name="filters_ai_document">Documents</string>
-    <string name="filters_ai_nature">Nature</string>
-    <string name="filters_ai_landmark">Architecture</string>
-    <string name="filters_ai_drink">Boissons</string>
-    <string name="filters_ai_dessert">Desserts</string>
-    <string name="filters_ai_fruit">Fruits</string>
-    <string name="filters_ai_vegetable">Légumes</string>
-    <string name="filters_ai_animal">Animaux</string>
-    <string name="filters_ai_bird">Oiseaux</string>
-    <string name="filters_ai_insect">Insectes</string>
-    <string name="filters_ai_sea_life">Vie marine</string>
-    <string name="filters_ai_reptile">Reptiles</string>
-    <string name="filters_ai_flower">Fleurs</string>
-    <string name="filters_ai_plant">Plantes</string>
-    <string name="filters_ai_water">Eau</string>
-    <string name="filters_ai_mountain">Montagnes</string>
-    <string name="filters_ai_bridge">Ponts</string>
-    <string name="filters_ai_car">Voitures</string>
-    <string name="filters_ai_bus">Bus</string>
-    <string name="filters_ai_truck">Camions</string>
-    <string name="filters_ai_train">Trains</string>
-    <string name="filters_ai_boat">Bateaux</string>
-    <string name="filters_ai_airplane">Avions</string>
-    <string name="filters_ai_bike">Vélos</string>
-    <string name="filters_ai_people">Personnes</string>
-    <string name="filters_ai_clothing">Vêtements</string>
-    <string name="filters_ai_accessory">Accessoires</string>
-    <string name="filters_ai_electronics">Électronique</string>
-    <string name="filters_ai_camera">Appareils photo</string>
-    <string name="filters_ai_music">Musique</string>
-    <string name="filters_ai_sport">Sports</string>
-    <string name="filters_ai_toy">Jouets</string>
-    <string name="filters_ai_furniture">Meubles</string>
-    <string name="filters_ai_kitchen">Cuisine</string>
-    <string name="filters_ai_disabled_hint">Activez la reconnaissance IA dans les réglages pour les utiliser.</string>
-    <string name="filters_ai_missing_hint">Le modèle n\'est pas encore téléchargé. Récupérez-le dans les réglages.</string>
-    <string name="filters_ai_failed_hint">Le téléchargement du modèle a échoué. Réessayez dans les réglages.</string>
-    <string name="filters_ai_demo_hint">La reconnaissance IA analyse uniquement les photos de cet appareil.</string>
-    <string name="filters_ai_hint">Fonctionne en local, en arrière-plan. Les nouvelles photos sont étiquetées automatiquement.</string>
-    <string name="filters_ai_progress">Reconnaissance %1$d / %2$d</string>
     <string name="filters_start_empty">Aucune photo ne correspond</string>
     <string name="filters_reset">Réinitialiser les filtres</string>
     <string name="filters_recent">Filtres récents</string>
@@ -223,18 +171,6 @@
     <string name="timeline_group_month">Mois</string>
     <string name="timeline_group_day">Jour</string>
 
-    <!-- Duplicates -->
-    <string name="duplicates_title">Doublons</string>
-    <string name="duplicates_kind_exact">Copies identiques</string>
-    <string name="duplicates_kind_similar">Photos similaires</string>
-    <string name="duplicates_subtitle">%1$s · environ %2$s récupérables</string>
-    <string name="duplicates_keep">Garder</string>
-    <string name="duplicates_flag">À supprimer</string>
-    <string name="duplicates_apply">Garder celle-ci</string>
-    <string name="duplicates_skip">Passer</string>
-    <string name="duplicates_restore">Afficher %1$d photos passées</string>
-    <string name="duplicates_empty_title">Aucun doublon trouvé</string>
-    <string name="duplicates_empty_message">Les photos sont comparées par taille et dimensions exactes. Rien n\'est décodé, ce qui reste rapide.</string>
 
     <!-- Insights -->
     <string name="insights_title">Rétrospective</string>
@@ -257,11 +193,6 @@
     <string name="insights_storage_albums">Albums les plus lourds</string>
     <string name="insights_storage_empty">Aucun fichier à mesurer pour l\'instant.</string>
     <string name="insights_reclaim_delete">Marquées pour suppression</string>
-    <string name="insights_duplicates">Doublons</string>
-    <string name="insights_duplicates_groups">%1$d groupes · %2$s récupérables</string>
-    <string name="insights_duplicates_body">Comparées par taille et dimensions exactes. Choisissez une photo à garder pour chaque groupe.</string>
-    <string name="insights_duplicates_action">Comparer les photos</string>
-    <string name="insights_duplicates_empty">Aucun groupe de doublons pour le moment.</string>
 
     <!-- Settings -->
     <string name="settings_title">Réglages</string>
@@ -285,6 +216,10 @@
     <string name="settings_style_conan">Détective Conan</string>
     <string name="settings_style_doraemon_desc">Bleu ciel, blanc de poche et un accent jaune clochette.</string>
     <string name="settings_style_conan_desc">Bleu marine profond, rouge nœud papillon et dossier d’enquête net.</string>
+    <string name="settings_style_ink_wash">Lavis à l\'encre</string>
+    <string name="settings_style_ink_wash_desc">Teintes papier de riz, encre sobre et accent de sceau vermillon.</string>
+    <string name="settings_style_porcelain">Porcelaine bleue et blanche</string>
+    <string name="settings_style_porcelain_desc">Émail blanc froid et accents bleu cobalt.</string>
     <string name="settings_intensity">Intensité des effets</string>
     <string name="settings_intensity_value">%1$d%%</string>
     <string name="settings_animation">Style d\'animation</string>
@@ -320,29 +255,10 @@
     </plurals>
     <string name="settings_library_albums_title">Choisir des albums</string>
     <string name="settings_library_albums_all_option">Tous les albums</string>
-    <string name="settings_ai">IA sur l\'appareil</string>
-    <string name="settings_ai_toggle">Activer la reconnaissance IA</string>
-    <string name="settings_ai_toggle_desc">Télécharge une seule fois un petit modèle, puis l\'étiquetage s\'exécute entièrement sur cet appareil. Les photos ne sont jamais envoyées.</string>
-    <string name="settings_ai_off_note">Facultatif. Tout le reste fonctionne sans.</string>
-    <string name="settings_ai_missing">Modèle pas encore téléchargé.</string>
-    <string name="settings_ai_downloading">Téléchargement %1$d%%</string>
-    <string name="settings_ai_ready">Modèle prêt · tout s\'exécute en local</string>
-    <string name="settings_ai_scanning">Reconnaissance de %1$d / %2$d photos</string>
-    <string name="settings_ai_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
-    <string name="settings_ai_download">Télécharger le modèle</string>
-    <string name="settings_ai_retry">Réessayer</string>
-    <string name="settings_ai_delete">Supprimer le modèle</string>
-    <string name="settings_ai_tier_title">Qualité du modèle</string>
-    <string name="settings_ai_tier_light">Léger</string>
-    <string name="settings_ai_tier_balanced">Équilibré</string>
-    <string name="settings_ai_tier_accurate">Précis</string>
-    <string name="settings_ai_tier_light_desc">Environ 4 Mo · le plus rapide, reconnaissance de base</string>
-    <string name="settings_ai_tier_balanced_desc">Environ 6 Mo · nettement plus précis, toujours rapide</string>
-    <string name="settings_ai_tier_accurate_desc">Environ 8 Mo · meilleure précision, un peu plus lent</string>
     <string name="settings_about">À propos</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_privacy_title">Confidentialité</string>
-    <string name="settings_privacy_body">Photidy fonctionne entièrement sur votre appareil. Pas de compte, pas de cloud, pas de suivi. Les photos ne sont lues qu\'après votre autorisation, et supprimer ou déplacer une photo demande toujours une confirmation dans la boîte de dialogue d\'Android. Rien n\'est jamais envoyé ; le modèle d\'IA facultatif est téléchargé une fois et s\'exécute en local.</string>
+    <string name="settings_privacy_body">Photidy fonctionne entièrement sur votre appareil. Pas de compte, pas de cloud, pas de suivi. Les photos ne sont lues qu\'après votre autorisation, et supprimer ou déplacer une photo demande toujours une confirmation dans la boîte de dialogue d\'Android. Rien n\'est jamais envoyé.</string>
     <string name="settings_org_title">Organisation</string>
     <string name="settings_org_body">Photidy est maintenu par Foldable Time, une organisation open source.</string>
     <string name="settings_org_link">github.com/Foldable-Time</string>
@@ -440,18 +356,6 @@
     <plurals name="timeline_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
-    </plurals>
-    <plurals name="duplicate_groups">
-        <item quantity="one">%1$d groupe</item>
-        <item quantity="other">%1$d groupes</item>
-    </plurals>
-    <plurals name="duplicate_others">
-        <item quantity="one">%1$d autre photo sera marquée pour suppression · environ %2$s</item>
-        <item quantity="other">%1$d autres photos seront marquées pour suppression · environ %2$s</item>
-    </plurals>
-    <plurals name="duplicates_applied">
-        <item quantity="one">%1$d photo marquée pour suppression</item>
-        <item quantity="other">%1$d photos marquées pour suppression</item>
     </plurals>
     <plurals name="insights_videos">
         <item quantity="one">%1$d vidéo</item>
