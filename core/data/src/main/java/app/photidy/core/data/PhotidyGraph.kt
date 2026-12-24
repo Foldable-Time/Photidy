@@ -24,7 +24,10 @@ object PhotidyGraph {
     lateinit var photoRepository: PhotoRepository
         private set
 
-    fun init(context: Context) {
+    lateinit var updateRepository: UpdateRepository
+        private set
+
+    fun init(context: Context, versionName: String) {
         if (initialized) return
         synchronized(this) {
             if (initialized) return
@@ -35,6 +38,11 @@ object PhotidyGraph {
                 mediaLibrary = AndroidMediaLibrary(appContext),
                 mediaEditor = AndroidMediaEditor(appContext),
                 settings = settingsRepository.settings,
+                scope = scope,
+            )
+            updateRepository = UpdateRepository(
+                settingsRepository = settingsRepository,
+                currentVersion = versionName,
                 scope = scope,
             )
             initialized = true

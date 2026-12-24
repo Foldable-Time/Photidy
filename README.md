@@ -111,28 +111,30 @@ Installing:
 - 🌙 **Dark mode**: follow system, light or dark.
 - 🫧 **Calm by default**: no animated buttons, tabs or decorative effects — only short bar and card transitions that respect the system “reduce motion” setting.
 - 🌍 **9 languages**: Simplified Chinese, Traditional Chinese, English, Deutsch, 日本語, 한국어, Español, Français, Italiano. The app language can differ from the system language.
+- ⬆️ **Updates**: checks GitHub Releases at most once a day, shows a dialog when a newer version is available, and lets you review or start the update from Settings.
 
 ## 🔒 Privacy and permissions
 
-> **No sign-up, no uploads, no ads, no analytics or crash-reporting SDKs.** Photidy does not request the `INTERNET` permission at all.
+> **No sign-up, no uploads, no ads, no analytics or crash-reporting SDKs.** The only network request checks GitHub Releases for app updates.
 
 | Permission | Why |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Read photos and videos on Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Support “select photos only” on Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Read photos on Android 10–12 |
+| `INTERNET` | Check GitHub Releases for app updates only |
 | `VIBRATE` | Optional swipe haptics only; can be turned off in Settings |
 
 If permission is denied or only some photos are shared, the app says so explicitly instead of showing an empty library or a wrong count.
 
 Photidy never edits files directly. Deletions and album moves are queued in the UI, then confirmed through Android's system dialog one at a time; the app updates its state and rescans only after the system reports success. Photos in the system trash can still be restored within Android's window, and the delete-list screen shows how many are restorable and for how many days.
 
-All local helpers use metadata only — no image decoding, no model files and no network. Screenshot counts read only file and album names. Nothing ever leaves your device.
+Local helpers use metadata only — no image decoding and no model files. The only network request checks GitHub Releases for a newer version; no photos or personal data are sent. Screenshot counts read only file and album names.
 
 ## ❓ FAQ
 
 **Are my photos uploaded anywhere?** 🌐
-No. There is no upload code path, and Photidy does not even request the `INTERNET` permission.
+No. There is no upload code path. Photidy only contacts GitHub Releases to check for app updates.
 
 **Can a deleted photo be restored?** 🗑️
 Deletion goes through the Android system trash. Whether it can be restored depends on the OS version and the remaining time; Photidy shows the days left in the delete list, and the system gallery's trash works too.

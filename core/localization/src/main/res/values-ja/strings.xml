@@ -266,6 +266,21 @@
     <string name="settings_support_title">開発者を応援する</string>
     <string name="settings_support_body">小さなご支援が、Photidy を静かで無料のまま保ちます。</string>
     <string name="settings_support_button">コーヒーをごちそうする</string>
+    <string name="settings_update_title">アプリの更新</string>
+    <string name="settings_update_idle">まだ確認していません。</string>
+    <string name="settings_update_checking">更新を確認中…</string>
+    <string name="settings_update_up_to_date">最新バージョンです。</string>
+    <string name="settings_update_available">バージョン %1$s が利用可能です。</string>
+    <string name="settings_update_failed">更新を確認できませんでした。</string>
+    <string name="settings_update_check">更新を確認</string>
+    <string name="settings_update_retry">再試行</string>
+    <string name="settings_update_action">%1$s に更新</string>
+    <string name="settings_update_auto">自動で確認</string>
+    <string name="settings_update_auto_desc">1 日に 1 回、GitHub Releases で新しいバージョンを確認します。</string>
+    <string name="update_dialog_title">Photidy %1$s が利用可能です</string>
+    <string name="update_dialog_message">新しいバージョンの準備ができました。リリースページを開いてダウンロードし、インストールしてください。写真はこの端末に残ります。</string>
+    <string name="update_dialog_update">更新する</string>
+    <string name="update_dialog_later">あとで</string>
 
     <!-- Photo detail -->
     <string name="detail_title">写真</string>

@@ -111,28 +111,30 @@ Instalación:
 - 🌙 **Modo oscuro**: seguir al sistema, claro u oscuro.
 - 🫧 **Calma por defecto**: sin botones, pestañas ni efectos decorativos animados; solo transiciones breves de barras y tarjetas que respetan “reducir movimiento”.
 - 🌍 **9 idiomas**: chino simplificado, chino tradicional, inglés, alemán, japonés, coreano, español, francés e italiano. El idioma de la app puede ser distinto del sistema.
+- ⬆️ **Actualizaciones**: comprueba GitHub Releases como máximo una vez al día, muestra un diálogo cuando hay una versión nueva y permite revisar o iniciar la actualización desde Ajustes.
 
 ## 🔒 Privacidad y permisos
 
-> **Sin registro, sin subidas, sin anuncios, sin SDK de analítica ni de informes de fallos.** Photidy no solicita el permiso `INTERNET` en absoluto.
+> **Sin registro, sin subidas, sin anuncios, sin SDK de analítica ni de informes de fallos.** La única solicitud de red comprueba GitHub Releases para buscar actualizaciones de la app.
 
 | Permiso | Por qué |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Leer fotos y vídeos en Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Soportar “elegir solo fotos” en Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Leer fotos en Android 10–12 |
+| `INTERNET` | Solo para comprobar GitHub Releases en busca de actualizaciones de la app |
 | `VIBRATE` | Solo vibración opcional al deslizar; se puede apagar en Ajustes |
 
 Si se deniega el permiso o solo se comparten algunas fotos, la app lo dice explícitamente en lugar de mostrar una biblioteca vacía o un recuento incorrecto.
 
 Photidy nunca edita archivos directamente. Los borrados y movimientos de álbum se encolan en la interfaz y se confirman uno a uno con el diálogo del sistema de Android; la app actualiza su estado y vuelve a escanear solo cuando el sistema informa de éxito. Las fotos de la papelera del sistema aún se pueden restaurar dentro del plazo de Android, y la pantalla de lista de borrado muestra cuántas son restaurables y durante cuántos días.
 
-Todas las funciones locales de ayuda usan solo metadatos: sin decodificación de imágenes, sin archivos de modelo y sin red. Los recuentos de capturas solo leen nombres de archivo y de álbum. Nada sale nunca de tu dispositivo.
+Todas las funciones locales de ayuda usan solo metadatos: sin decodificación de imágenes y sin archivos de modelo. La única solicitud de red comprueba GitHub Releases para ver si hay una versión más reciente; no se envían fotos ni datos personales. Los recuentos de capturas solo leen nombres de archivo y de álbum.
 
 ## ❓ Preguntas frecuentes
 
 **¿Se suben mis fotos a algún sitio?** 🌐
-No. No existe ninguna ruta de código para subir fotos y Photidy ni siquiera solicita el permiso `INTERNET`.
+No. No existe ninguna ruta de código para subir fotos. Photidy solo se comunica con GitHub Releases para comprobar si hay actualizaciones de la app.
 
 **¿Se puede restaurar una foto borrada?** 🗑️
 El borrado pasa por la papelera del sistema Android. Si se puede restaurar depende de la versión del sistema y del tiempo restante; Photidy muestra los días que quedan en la lista de borrado y la papelera de la galería del sistema también funciona.

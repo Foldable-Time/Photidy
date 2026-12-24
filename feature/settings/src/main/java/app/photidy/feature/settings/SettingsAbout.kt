@@ -29,15 +29,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.photidy.core.data.UpdateState
 import app.photidy.core.designsystem.artwork.PhotidyIcons
+import app.photidy.core.designsystem.components.PhotidyDivider
 import app.photidy.core.designsystem.components.PhotidyPrimaryButton
 import app.photidy.core.designsystem.components.PhotidySecondaryButton
 import app.photidy.core.designsystem.components.PhotidySectionHeader
+import app.photidy.core.designsystem.components.PhotidySettingRow
 import app.photidy.core.designsystem.components.PhotidySurface
+import app.photidy.core.designsystem.components.PhotidySwitch
 import app.photidy.core.designsystem.theme.PhotidySpacing
 import app.photidy.core.designsystem.theme.PhotidyTheme as Theme
 import app.photidy.core.localization.R as LocR
 import app.photidy.core.model.AppLanguage
+import app.photidy.core.model.AppRelease
 import app.photidy.core.model.AppSettings
 
 @Composable
@@ -131,7 +136,14 @@ internal fun languageLabel(language: AppLanguage): String = stringResource(
 )
 
 @Composable
-internal fun AboutCard(appVersion: String) {
+internal fun AboutCard(
+    appVersion: String,
+    updateState: UpdateState,
+    autoUpdateCheck: Boolean,
+    onCheckUpdate: () -> Unit,
+    onAutoUpdateToggled: (Boolean) -> Unit,
+    onOpenUpdate: (AppRelease) -> Unit,
+) {
     val colors = Theme.colors
     PhotidySurface(
         modifier = Modifier.fillMaxWidth(),
@@ -149,6 +161,64 @@ internal fun AboutCard(appVersion: String) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.textSecondary,
         )
+        Spacer(Modifier.height(PhotidySpacing.sm))
+        PhotidyDivider()
+        Spacer(Modifier.height(PhotidySpacing.sm))
+        Text(
+            text = stringResource(LocR.string.settings_update_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textPrimary,
+        )
+        Text(
+            text = when (updateState) {
+                UpdateState.Idle -> stringResource(LocR.string.settings_update_idle)
+                UpdateState.Checking -> stringResource(LocR.string.settings_update_checking)
+                UpdateState.UpToDate -> stringResource(LocR.string.settings_update_up_to_date)
+                UpdateState.Failed -> stringResource(LocR.string.settings_update_failed)
+                is UpdateState.Available -> stringResource(
+                    LocR.string.settings_update_available,
+                    updateState.release.versionName,
+                )
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (updateState is UpdateState.Failed) colors.danger else colors.textSecondary,
+        )
+        Spacer(Modifier.height(PhotidySpacing.xs))
+        when (updateState) {
+            is UpdateState.Available -> PhotidyPrimaryButton(
+                text = stringResource(
+                    LocR.string.settings_update_action,
+                    updateState.release.versionName,
+                ),
+                onClick = { onOpenUpdate(updateState.release) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            else -> PhotidySecondaryButton(
+                text = stringResource(
+                    if (updateState is UpdateState.Failed) {
+                        LocR.string.settings_update_retry
+                    } else {
+                        LocR.string.settings_update_check
+                    },
+                ),
+                onClick = onCheckUpdate,
+                enabled = updateState !is UpdateState.Checking,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        PhotidySettingRow(
+            title = stringResource(LocR.string.settings_update_auto),
+            subtitle = stringResource(LocR.string.settings_update_auto_desc),
+            trailing = {
+                PhotidySwitch(
+                    checked = autoUpdateCheck,
+                    onCheckedChange = onAutoUpdateToggled,
+                )
+            },
+        )
+        Spacer(Modifier.height(PhotidySpacing.sm))
+        PhotidyDivider()
         Spacer(Modifier.height(PhotidySpacing.sm))
         Text(
             text = stringResource(LocR.string.settings_privacy_title),

@@ -111,28 +111,30 @@ Installation :
 - 🌙 **Mode sombre** : suivre le système, clair ou sombre.
 - 🫧 **Calme par défaut** : aucun bouton, onglet ou effet décoratif animé — seulement de courtes transitions de barres et de cartes respectant « réduire les animations ».
 - 🌍 **9 langues** : chinois simplifié, chinois traditionnel, anglais, allemand, japonais, coréen, espagnol, français et italien. La langue de l’app peut différer de celle du système.
+- ⬆️ **Mises à jour** : vérifie GitHub Releases au plus une fois par jour, affiche une boîte de dialogue lorsqu’une version plus récente est disponible, et vous permet de consulter ou lancer la mise à jour depuis Réglages.
 
 ## 🔒 Confidentialité et autorisations
 
-> **Pas d’inscription, pas d’envoi, pas de publicité, pas de SDK d’analyse ou de rapport de crash.** Photidy ne demande même pas l’autorisation `INTERNET`.
+> **Pas d’inscription, pas d’envoi, pas de publicité, pas de SDK d’analyse ou de rapport de crash.** La seule requête réseau vérifie les mises à jour de l’app sur GitHub Releases.
 
 | Autorisation | Pourquoi |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Lire photos et vidéos sur Android 13+ |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | Prendre en charge « choisir seulement certaines photos » sur Android 14+ |
 | `READ_EXTERNAL_STORAGE` | Lire les photos sur Android 10–12 |
+| `INTERNET` | Vérifier uniquement les mises à jour de l’app sur GitHub Releases |
 | `VIBRATE` | Retours haptiques optionnels au balayage uniquement ; désactivable dans Réglages |
 
 Si l’autorisation est refusée ou si seulement certaines photos sont partagées, l’app le dit clairement au lieu d’afficher une bibliothèque vide ou un mauvais comptage.
 
 Photidy ne modifie jamais les fichiers directement. Les suppressions et déplacements d’album sont mis en file dans l’interface, puis confirmés un par un via le dialogue système d’Android ; l’app met à jour son état et relance le scan uniquement quand le système signale un succès. Les photos de la corbeille système restent restaurables pendant la fenêtre Android, et l’écran de liste de suppression indique combien sont restaurables et pendant combien de jours.
 
-Tous les assistants locaux n’utilisent que des métadonnées — aucun décodage d’image, aucun fichier de modèle, aucun réseau. Les comptages de captures ne lisent que les noms de fichier et d’album. Rien ne quitte jamais votre appareil.
+Tous les assistants locaux n’utilisent que des métadonnées — aucun décodage d’image, aucun fichier de modèle. La seule requête réseau vérifie sur GitHub Releases si une version plus récente existe ; aucune photo ni donnée personnelle n’est envoyée. Les comptages de captures ne lisent que les noms de fichier et d’album.
 
 ## ❓ FAQ
 
 **Mes photos sont-elles envoyées quelque part ?** 🌐
-Non. Il n’existe aucun chemin de code d’envoi, et Photidy ne demande même pas l’autorisation `INTERNET`.
+Non. Il n’existe aucun chemin de code d’envoi. Photidy contacte uniquement GitHub Releases pour vérifier les mises à jour de l’app.
 
 **Une photo supprimée peut-elle être restaurée ?** 🗑️
 La suppression passe par la corbeille système d’Android. La restauration dépend de la version de l’OS et du temps restant ; Photidy affiche les jours restants dans la liste de suppression, et la corbeille de la galerie système fonctionne aussi.
