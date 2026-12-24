@@ -111,28 +111,30 @@ Installation:
 - 🌙 **Dunkelmodus**: System, hell oder dunkel.
 - 🫧 **Standardmäßig ruhig**: keine animierten Buttons, Tabs oder Dekoeffekte – nur kurze Balken- und Kartenübergänge, die „Bewegung reduzieren“ respektieren.
 - 🌍 **9 Sprachen**: Vereinfachtes Chinesisch, Traditionelles Chinesisch, Englisch, Deutsch, Japanisch, Koreanisch, Spanisch, Französisch, Italienisch. Die App-Sprache kann von der Systemsprache abweichen.
+- ⬆️ **Updates**: Prüft GitHub Releases höchstens einmal pro Tag, zeigt einen Dialog, wenn eine neuere Version verfügbar ist, und lässt dich das Update in den Einstellungen prüfen oder starten.
 
 ## 🔒 Datenschutz und Berechtigungen
 
-> **Keine Anmeldung, keine Uploads, keine Werbung, keine Analyse- oder Absturz-SDKs.** Photidy fordert die `INTERNET`-Berechtigung gar nicht an.
+> **Keine Anmeldung, keine Uploads, keine Werbung, keine Analyse- oder Absturz-SDKs.** Die einzige Netzwerkanfrage prüft GitHub Releases auf App-Updates.
 
 | Berechtigung | Zweck |
 | --- | --- |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | Fotos und Videos auf Android 13+ lesen |
 | `READ_MEDIA_VISUAL_USER_SELECTED` | „Nur ausgewählte Fotos“ auf Android 14+ unterstützen |
 | `READ_EXTERNAL_STORAGE` | Fotos auf Android 10–12 lesen |
+| `INTERNET` | Nur zum Prüfen von GitHub Releases auf App-Updates |
 | `VIBRATE` | Nur optionale Wisch-Haptik; in den Einstellungen abschaltbar |
 
 Wird die Berechtigung verweigert oder nur ein Teil der Fotos freigegeben, sagt die App das ausdrücklich, statt eine leere Bibliothek oder eine falsche Anzahl zu zeigen.
 
 Photidy ändert Dateien nie direkt. Löschen und Album-Verschieben werden in der Oberfläche vorgemerkt und dann einzeln über den Systemdialog von Android bestätigt; die App aktualisiert ihren Zustand und scannt erst neu, wenn das System Erfolg meldet. Fotos im System-Papierkorb lassen sich innerhalb des Android-Zeitfensters wiederherstellen, und die Löschliste zeigt, wie viele Fotos noch wie viele Tage lang wiederherstellbar sind.
 
-Alle lokalen Helfer nutzen nur Metadaten – kein Bild-Dekodieren, keine Modelldateien, kein Netzwerk. Screenshot-Zahlen lesen nur Datei- und Albumnamen. Nichts verlässt jemals dein Gerät.
+Alle lokalen Helfer nutzen nur Metadaten – kein Bild-Dekodieren, keine Modelldateien. Die einzige Netzwerkanfrage prüft GitHub Releases auf eine neuere Version; dabei werden keine Fotos und keine persönlichen Daten gesendet. Screenshot-Zahlen lesen nur Datei- und Albumnamen.
 
 ## ❓ FAQ
 
 **Werden meine Fotos irgendwohin hochgeladen?** 🌐
-Nein. Es gibt keinen Upload-Codepfad, und Photidy fordert die `INTERNET`-Berechtigung nicht einmal an.
+Nein. Es gibt keinen Upload-Codepfad. Photidy kontaktiert nur GitHub Releases, um auf App-Updates zu prüfen.
 
 **Kann ein gelöschtes Foto wiederhergestellt werden?** 🗑️
 Löschen geht über den Android-System-Papierkorb. Ob es wiederhergestellt werden kann, hängt von der OS-Version und der verbleibenden Zeit ab; Photidy zeigt die verbleibenden Tage in der Löschliste, und der Papierkorb der Systemgalerie funktioniert ebenfalls.

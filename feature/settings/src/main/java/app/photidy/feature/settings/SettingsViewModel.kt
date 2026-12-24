@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.photidy.core.data.LibraryState
 import app.photidy.core.data.PhotidyGraph
+import app.photidy.core.data.UpdateState
 import app.photidy.core.localization.LocaleController
 import app.photidy.core.model.Album
 import app.photidy.core.model.AnimationStyle
@@ -34,6 +35,25 @@ class SettingsViewModel : ViewModel() {
 
     /** Every album on the device, so excluded ones can be turned back on. */
     val albums: StateFlow<List<Album>> = photoRepository.allAlbums
+
+    val updateState: StateFlow<UpdateState> = PhotidyGraph.updateRepository.state
+
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            PhotidyGraph.updateRepository.checkNow()
+        }
+    }
+
+    fun setAutoUpdateCheck(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.update { it.copy(autoUpdateCheck = enabled) }
+            if (enabled) PhotidyGraph.updateRepository.checkIfDue()
+        }
+    }
+
+    fun markUpdateHandled(versionName: String) {
+        PhotidyGraph.updateRepository.dismiss(versionName)
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         update { it.copy(themeMode = mode) }

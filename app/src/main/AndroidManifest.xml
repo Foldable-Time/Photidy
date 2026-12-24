@@ -9,6 +9,8 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- Only used to check GitHub Releases for app updates; photos and data are never uploaded. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Optional swipe haptics; users can turn them off in Settings. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

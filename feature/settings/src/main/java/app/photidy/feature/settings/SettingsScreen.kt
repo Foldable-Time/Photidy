@@ -19,12 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.photidy.core.data.LibraryState
+import app.photidy.core.data.UpdateState
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.components.PhotidyTopBar
 import app.photidy.core.designsystem.theme.PhotidySpacing
@@ -52,7 +54,9 @@ fun SettingsRoute(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
@@ -67,8 +71,15 @@ fun SettingsRoute(
         settings = settings,
         library = library,
         albums = albums,
+        updateState = updateState,
         appVersion = appVersion,
         onBack = onBack,
+        onCheckUpdate = viewModel::checkForUpdates,
+        onAutoUpdateToggled = viewModel::setAutoUpdateCheck,
+        onOpenUpdate = { release ->
+            uriHandler.openUri(release.downloadUrl ?: release.releaseUrl)
+            viewModel.markUpdateHandled(release.versionName)
+        },
         onThemeSelected = viewModel::setThemeMode,
         onStyleSelected = viewModel::setVisualStyle,
         onIntensityChanged = viewModel::setEffectIntensity,
@@ -92,8 +103,12 @@ fun SettingsScreen(
     settings: AppSettings,
     library: LibraryState,
     albums: List<Album>,
+    updateState: UpdateState,
     appVersion: String,
     onBack: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onAutoUpdateToggled: (Boolean) -> Unit,
+    onOpenUpdate: (app.photidy.core.model.AppRelease) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onStyleSelected: (VisualStyle) -> Unit,
     onIntensityChanged: (Float) -> Unit,
@@ -179,7 +194,14 @@ fun SettingsScreen(
                                 settings = settings,
                                 onLanguageSelected = onLanguageSelected,
                             )
-                            AboutCard(appVersion = appVersion)
+                            AboutCard(
+                                appVersion = appVersion,
+                                updateState = updateState,
+                                autoUpdateCheck = settings.autoUpdateCheck,
+                                onCheckUpdate = onCheckUpdate,
+                                onAutoUpdateToggled = onAutoUpdateToggled,
+                                onOpenUpdate = onOpenUpdate,
+                            )
                         }
                     }
                 } else {
@@ -218,7 +240,14 @@ fun SettingsScreen(
                             settings = settings,
                             onLanguageSelected = onLanguageSelected,
                         )
-                        AboutCard(appVersion = appVersion)
+                        AboutCard(
+                            appVersion = appVersion,
+                            updateState = updateState,
+                            autoUpdateCheck = settings.autoUpdateCheck,
+                            onCheckUpdate = onCheckUpdate,
+                            onAutoUpdateToggled = onAutoUpdateToggled,
+                            onOpenUpdate = onOpenUpdate,
+                        )
                     }
                 }
                 Spacer(Modifier.height(PhotidySpacing.xxxl))
@@ -235,8 +264,12 @@ private fun SettingsScreenPreview() {
             settings = AppSettings(),
             library = LibraryState(),
             albums = emptyList(),
+            updateState = UpdateState.Idle,
             appVersion = "0.1.0",
             onBack = {},
+            onCheckUpdate = {},
+            onAutoUpdateToggled = {},
+            onOpenUpdate = {},
             onThemeSelected = {},
             onStyleSelected = {},
             onIntensityChanged = {},

@@ -42,6 +42,7 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 | 架构 | 多模块、Navigation Compose、Coroutines / StateFlow、ViewModel |
 | 本地存储 | DataStore（设置与当前整理快照）、MediaStore（只读媒体） |
 | 图片 | Coil（网格按目标尺寸解码缩略图） |
+| 应用更新 | GitHub Releases API（`UpdateRepository`，`HttpURLConnection`，每天最多一次 GET，无第三方 SDK） |
 | 视觉风格 | 九套纯配色令牌（Liquid Glass 默认 / Swiss Minimal / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan / Ink Wash / Porcelain），每套独立明暗配色、字体、圆角、描边与阴影，统一纯色背景与单强调色，不含装饰图案 |
 | 构建 | Gradle Kotlin DSL、版本目录、`build-logic` 约定插件 |
 
@@ -72,6 +73,7 @@ feature/
 - **持久化与性能**：`LibraryStore` 与 `SettingsRepository` 以内存 `StateFlow` 为准，共享 `JsonDocumentStore` 在 `Dispatchers.Default` 编码并防抖合并，`MainActivity.onStop` 触发 `flush`，开始会话 / 删除 / 移动等关键操作立即落盘；序列化省略默认值（`encodeDefaults = false`）。整理快照拆分为会话与审阅状态两个独立 JSON 文档，滑动只重写小文档，历史单文档数据启动时自动迁移。`PhotoRepository.photos` 是所有页面共享的 `StateFlow` 并在后台线程生成，未变化的 `PhotoWithState` 对象跨快照复用；首页统计与时间线直接使用 `catalog` + `snapshot.states`，避免全量 join。批量状态写入使用单次 `toMutableMap()`（不再逐张复制整张 Map）。大型列表的计算在 `Dispatchers.Default` 执行，整理页只按 ID 索引解析光标附近的卡片。`PhotoImage` 缩略图按实际布局尺寸解码、详情页限制为屏幕像素的两倍；模型与 UI 状态通过 `compose-stability.conf` 标记为稳定。
 - **纯函数优先**：筛选、时间线分组、统计、会话状态机与截图名称判断都在 `core:model`，可直接 JVM 单测。
 - **系统确认式文件操作**：删除 / 移动只通过 `MediaEditor` 发起 `MediaStore.createDeleteRequest` / `createWriteRequest`，应用不直接改动文件。
+- **应用更新**：`core:model` 的 `AppVersions.isNewer` 比较点分版本号；`core:data` 的 `UpdateRepository` 请求 `https://api.github.com/repos/Foldable-Time/Photidy/releases/latest`（10 秒连接 / 15 秒读取超时，带 `User-Agent: Photidy/<version>`），解析 tag、release 页面与 APK 资产（优先正式签名 APK，跳过 `-debug-signed`）。启动时 `checkIfDue` 在开启自动检查且距上次成功检查超过 24 小时时运行一次；设置页可随时手动检查。发现新版本后弹窗提示（同一版本只提醒一次），设置页「应用更新」显示状态并提供更新按钮，统一下载或跳转通过 `LocalUriHandler` 交给系统浏览器。应用不下载文件、不申请安装权限、不上传任何照片或设备数据。
 - **搜索**：`PhotoSearch.search` 只匹配文件名、相册与日期片段，不解码图片、不联网；`SearchViewModel` 对输入做 150ms 防抖。搜索页进入时不自动聚焦输入框，不弹出输入法，点击搜索框后才获取焦点。
 - **视觉风格**：`photidyStyleTokens(style, dark)` 为九套风格提供完整令牌（Liquid Glass 默认 / Swiss Minimal / Fluid Cloud / Editorial / Neo-Brutalist / Doraemon / Detective Conan / Ink Wash / Porcelain）；采用 Tailwind 式中性灰阶 + 单一强调色 + 语义色（`danger` / `success` / `favorite` / `album`），柔和阴影、细描边与大圆角。非玻璃风格使用纯色背景，Liquid Glass / Fluid Cloud 使用第一层静态双色对角渐变（无动画、无着色器、无光斑）；风格差异只来自配色、中性色温、圆角、描边与字体，Doraemon / Detective Conan 不再内置任何头像或图案。Ink Wash（水墨古画）使用宣纸底色、淡墨文字与朱砂强调；Porcelain（青花瓷）使用白釉底色与钴蓝强调。
 - **动作配色**：`photidyActionColor` / `photidyActionIcon` / `PhotidySwipeActionOverlay` 位于 `core:designsystem`；删除 = 红（`danger`）、保留 = 绿（`success`）、收藏 = 粉（`favorite`）、相册 = 蓝/紫（`album`），四向滑动颜色互不相同。首页快捷卡片图标与手势设置行也按语义取色。
@@ -124,13 +126,17 @@ feature/
 
 用户反馈本地 AI、重复照片检测与智能筛选价值有限且增加复杂度，同时哆啦A梦 / 名侦探柯南主题的内置头像图案不好看。决策：彻底删除 AI 模型管理 / 推理 / 标签 / 搜索同义词 / 设置与筛选 UI、重复照片页面与分组算法、感知哈希与 `HashCoordinator`、`SmartFilter` 与相关资源字符串，移除 `feature:duplicates` 模块、TensorFlow Lite 依赖、ImageNet 资源与 `INTERNET` 权限；`PhotoState` 只保留审阅决策、收藏与相册覆盖字段，`LibraryStore` 改为会话与审阅状态两个 JSON 文档（原 analysis 文档不再读取，旧设备上残留文件会被忽略）；`SmartInsights` 仅保留纯元数据的截图名称判断供洞察统计使用。设计侧删除 `PhotidyStyleAvatars`、两张 CC0 头像与首页问候区头像，Doraemon / Conan 只保留配色；新增只使用配色的 `INK_WASH`（水墨古画：宣纸底色、淡墨文字、朱砂强调、衬线标题）与 `PORCELAIN`（青花瓷：白釉底色、钴蓝强调）两套主题，全部九套风格可在设置即时切换；`AppSettings.visualStyle` 默认值改为 `LIQUID_GLASS`。修复 `PhotidyGlassSurface` 未居中内容导致玻璃主 / 次按钮文字偏移的问题，增加 `contentAlignment` 参数并在按钮中居中。设置页支持链接改用可访问的 `https://www.buymeacoffee.com/fdjiehuae`，并新增 `.github/FUNDING.yml` 配置 GitHub Sponsor 按钮。README（9 语言）、DEVELOPMENT、CHANGELOG 与工程规则同步更新。
 
+### ADR-021：应用内更新检查与 `INTERNET` 权限的有限恢复
+
+1.2.8 移除了 AI 模型下载，因此也移除了 `INTERNET` 权限；随后用户要求补充标准化的版本更新提示与设置页更新入口。决策：`AppSettings` 新增 `autoUpdateCheck`（默认开启）、`lastUpdateCheckAtMillis` 与 `dismissedUpdateVersion`；`UpdateRepository` 只访问 GitHub Releases 公共 API 的最新 Release 接口，使用 `HttpURLConnection` 并设置超时，不引入 HTTP / JSON 第三方库；`AppVersions.isNewer` 与 `parseRelease` 作为纯函数并补充单测。新版本只弹窗提示并打开 Release 页面或正式 APK 链接，不在后台下载、不申请安装未知应用权限，也不收集设备信息。`AndroidManifest` 仅为此恢复 `INTERNET` 权限。同一版本用户选择“稍后 / 前往更新”后不再弹窗，但设置页始终显示更新通知；设置页同时提供「自动检查更新」开关。
+
 ## 已知限制
 
 - Android 14+ 选择「仅允许部分照片」时，Photidy 只能看到并整理用户勾选的照片，其余照片不会出现在任何页面。
 - 删除通过 Android 系统回收站完成，能否在系统保留期内恢复取决于 Android 版本与系统设置；应用不直接删除文件。
 - 单次扫描最多加载 20,000 张照片与 200 个相册，超出部分不会进入整理列表。
 - 相册移动需要 Android 11+ 且目标相册在 MediaStore 中可写；Android 10 上仅记录整理计划，不移动文件。
-- 应用不申请网络权限，也不包含 AI 识别、重复照片检测或智能筛选功能；所有本地辅助判断只使用元数据。
+- 唯一的网络请求是检查 GitHub Releases 是否有新版本（每天最多一次，可在设置中关闭）；应用不包含 AI 识别、重复照片检测或智能筛选功能，所有本地辅助判断只使用元数据。
 
 ## 测试要求
 
@@ -150,8 +156,8 @@ feature/
 发版前修改：
 
 ```properties
-photidy.versionCode=20
-photidy.versionName=1.2.8
+photidy.versionCode=21
+photidy.versionName=1.2.9
 ```
 
 签名通过仓库 Secrets 注入；未配置时自动回退 debug 签名（产物名带 `-debug-signed`，仅供测试）：

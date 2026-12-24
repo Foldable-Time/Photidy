@@ -10,7 +10,7 @@ class PhotidyApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        PhotidyGraph.init(this)
+        PhotidyGraph.init(this, BuildConfig.VERSION_NAME)
     }
 
     /**

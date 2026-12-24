@@ -267,6 +267,21 @@
     <string name="settings_support_title">Apoya al desarrollador</string>
     <string name="settings_support_body">Una pequeña propina mantiene Photidy gratis y tranquila.</string>
     <string name="settings_support_button">Invítame a un café</string>
+    <string name="settings_update_title">Actualizaciones de la app</string>
+    <string name="settings_update_idle">Aún no se ha comprobado.</string>
+    <string name="settings_update_checking">Buscando actualizaciones…</string>
+    <string name="settings_update_up_to_date">Estás en la última versión.</string>
+    <string name="settings_update_available">La versión %1$s está disponible.</string>
+    <string name="settings_update_failed">No se pudieron buscar actualizaciones.</string>
+    <string name="settings_update_check">Buscar actualizaciones</string>
+    <string name="settings_update_retry">Reintentar</string>
+    <string name="settings_update_action">Actualizar a %1$s</string>
+    <string name="settings_update_auto">Comprobar automáticamente</string>
+    <string name="settings_update_auto_desc">Una vez al día, busca una versión más reciente en GitHub Releases.</string>
+    <string name="update_dialog_title">Photidy %1$s está disponible</string>
+    <string name="update_dialog_message">Hay una versión más reciente lista. Abre la página de la versión para descargarla e instalarla. Tus fotos permanecen en este dispositivo.</string>
+    <string name="update_dialog_update">Obtener actualización</string>
+    <string name="update_dialog_later">Más tarde</string>
 
     <!-- Photo detail -->
     <string name="detail_title">Foto</string>

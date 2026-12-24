@@ -266,6 +266,21 @@
     <string name="settings_support_title">支持开发者</string>
     <string name="settings_support_body">一点小小的心意，让 Photidy 保持安静与免费。</string>
     <string name="settings_support_button">请我喝杯咖啡</string>
+    <string name="settings_update_title">应用更新</string>
+    <string name="settings_update_idle">尚未检查更新。</string>
+    <string name="settings_update_checking">正在检查更新…</string>
+    <string name="settings_update_up_to_date">已是最新版本。</string>
+    <string name="settings_update_available">发现新版本 %1$s。</string>
+    <string name="settings_update_failed">检查更新失败。</string>
+    <string name="settings_update_check">检查更新</string>
+    <string name="settings_update_retry">重试</string>
+    <string name="settings_update_action">更新到 %1$s</string>
+    <string name="settings_update_auto">自动检查更新</string>
+    <string name="settings_update_auto_desc">每天检查一次 GitHub Releases 是否有新版本。</string>
+    <string name="update_dialog_title">发现新版本 Photidy %1$s</string>
+    <string name="update_dialog_message">新版本已就绪，前往发布页面下载并安装。照片始终留在本机。</string>
+    <string name="update_dialog_update">前往更新</string>
+    <string name="update_dialog_later">稍后</string>
 
     <!-- 照片详情 -->
     <string name="detail_title">照片</string>

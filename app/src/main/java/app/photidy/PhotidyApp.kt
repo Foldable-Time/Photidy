@@ -13,17 +13,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.photidy.core.data.PhotidyGraph
+import app.photidy.core.data.UpdateState
+import app.photidy.core.designsystem.components.PhotidyConfirmDialog
 import app.photidy.core.designsystem.components.PhotidyScreen
 import app.photidy.core.designsystem.theme.PhotidyTheme
 import app.photidy.core.localization.LocaleController
 import app.photidy.core.model.AppSettings
 import app.photidy.core.model.ThemeMode
+import app.photidy.core.localization.R as LocR
 
 @Composable
 fun PhotidyApp() {
@@ -74,8 +79,30 @@ fun PhotidyApp() {
         loadedSettings?.let { LocaleController.apply(it.language) }
     }
 
+    val updateState by PhotidyGraph.updateRepository.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        PhotidyGraph.updateRepository.checkIfDue()
+    }
+
     PhotidyTheme(settings = settings) {
         PhotidyNavHost()
+        val available = (updateState as? UpdateState.Available)?.release
+        if (available != null && available.versionName != settings.dismissedUpdateVersion) {
+            val uriHandler = LocalUriHandler.current
+            PhotidyConfirmDialog(
+                title = stringResource(LocR.string.update_dialog_title, available.versionName),
+                message = stringResource(LocR.string.update_dialog_message),
+                confirmLabel = stringResource(LocR.string.update_dialog_update),
+                dismissLabel = stringResource(LocR.string.update_dialog_later),
+                onConfirm = {
+                    uriHandler.openUri(available.downloadUrl ?: available.releaseUrl)
+                    PhotidyGraph.updateRepository.dismiss(available.versionName)
+                },
+                onDismiss = {
+                    PhotidyGraph.updateRepository.dismiss(available.versionName)
+                },
+            )
+        }
     }
 }
 

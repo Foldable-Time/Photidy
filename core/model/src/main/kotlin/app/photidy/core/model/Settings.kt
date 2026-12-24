@@ -77,4 +77,10 @@ data class AppSettings(
     val recentFilters: List<PhotoFilter> = emptyList(),
     /** How the Photos timeline groups photos: by month or by day. */
     val timelineGrouping: TimelineGrouping = TimelineGrouping.MONTH,
+    /** Whether the app checks GitHub Releases for a newer version once a day. */
+    val autoUpdateCheck: Boolean = true,
+    /** Timestamp of the last successful update check, used to throttle automatic checks. */
+    val lastUpdateCheckAtMillis: Long = 0L,
+    /** Version the user already chose to skip, so the same update is not prompted again. */
+    val dismissedUpdateVersion: String? = null,
 )
